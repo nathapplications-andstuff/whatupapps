@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PhingPhong — Help</title>
+<meta name="theme-color" content="#6750A4">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; min-height: 100%; background: #1C1B1F; color: #FFFBFE;
+    font-family: system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 420px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0 0 8px; }
+  h2 { font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: #D0BCFF; margin: 28px 0 8px; }
+  p, li { color: #CAC4D0; font-size: 15px; }
+  a { color: #D0BCFF; }
+  ol { padding-left: 1.2em; }
+  .back {
+    display: inline-block; margin-bottom: 20px; text-decoration: none;
+    border: 1px solid #938F99; border-radius: 24px; padding: 10px 18px; color: #D0BCFF;
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Back to PhingPhong</a>
+  <h1>How to play</h1>
+  <p>PhingPhong is a two-phone table-tennis game. You swing your phone like a paddle; the other phone feels the incoming ball with haptic buzz.</p>
+
+  <h2>Setup</h2>
+  <ol>
+    <li>Both players open this page over HTTPS (scan the first QR on a desktop, or share the link).</li>
+    <li>Player 1 taps <strong>Host Game</strong> and shows the join QR.</li>
+    <li>Player 2 scans that QR (or opens the join link) to connect over PeerJS / WebRTC.</li>
+  </ol>
+
+  <h2>Play</h2>
+  <ol>
+    <li>Allow motion / orientation when asked (required on iOS).</li>
+    <li>On your serve, swing the phone to start the rally.</li>
+    <li>When the ball is incoming, tilt toward the quiet zone (less buzz) and swing in time.</li>
+    <li>Keep the screen on — sensors pause when the phone locks.</li>
+  </ol>
+
+  <h2>Tips</h2>
+  <ul>
+    <li>Use two phones on the same network when possible; PeerJS still needs internet for signaling.</li>
+    <li>English / Français / Español are on the home screen.</li>
+  </ul>
+</main>
+</body>
+</html>

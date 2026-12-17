@@ -1,0 +1,13 @@
+{
+  "title": "PhingPhong",
+  "lang": "Idioma",
+  "openQrCaption": "1) Usuario 1: escanea para abrir el juego",
+  "idleHint": "2) Luego toca Anfitrión. Tu amigo escanea el siguiente QR.",
+  "host": "Ser anfitrión",
+  "howto": "Ayuda",
+  "hostQrCaption": "3) Usuario 2: escanea para unirte",
+  "waitingOpponent": "Esperando a un amigo…",
+  "waitingLobby": "Abriendo sala…",
+  "joining": "Uniéndose…",
+  "debugZone": "mostrar zona prevista (debug)"
+}

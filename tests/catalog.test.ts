@@ -90,6 +90,19 @@ describe('loadCatalog', () => {
     expect(park?.media.logo).toMatch(/logo\.svg$/)
   })
 
+  it('loads PhingPhong as featured live carousel app', () => {
+    const apps = loadCatalog()
+    const phing = findAppBySlug(apps, 'phing-phong')
+    expect(phing).toBeDefined()
+    expect(phing?.title).toBe('PhingPhong')
+    expect(phing?.tagline).toMatch(/buzz/i)
+    expect(phing?.status).toBe('live')
+    expect(phing?.featured).toBe(true)
+    expect(phing?.urls.play).toMatch(/PhingPhong/)
+    expect(phing?.media.capsule).toMatch(/\.png$/)
+    expect(phing?.media.logo).toMatch(/logo\.svg$/)
+  })
+
   it('carousel lists only real owned apps (no invented placeholders)', () => {
     const apps = loadCatalog()
     const carousel = getCarouselApps(apps)
@@ -97,6 +110,7 @@ describe('loadCatalog', () => {
       'bouncy-rail',
       'slip-this-punch',
       'wooden-park-scan',
+      'phing-phong',
     ])
     expect(findAppBySlug(apps, 'pulse-lane')).toBeUndefined()
     expect(findAppBySlug(apps, 'sky-dock')).toBeUndefined()
@@ -105,6 +119,7 @@ describe('loadCatalog', () => {
     }
   })
 })
+
 
 describe('catalog selectors', () => {
   it('hides hidden apps from visible lists', () => {

@@ -59,4 +59,24 @@ describe('store listing media', () => {
     expect(listing.media.hero).toBe('/media/wooden-park-scan/hero.png')
     expect(listing.media.logo).toBe('/media/wooden-park-scan/logo.svg')
   })
+
+  it('ships PhingPhong media in Material You purple', () => {
+    const dir = join(root, 'public', 'media', 'phing-phong')
+    for (const file of [
+      'capsule.png',
+      'hero.png',
+      'shot-1.png',
+      'shot-2.png',
+      'logo.svg',
+    ]) {
+      expect(existsSync(join(dir, file))).toBe(true)
+    }
+    const listing = JSON.parse(
+      readFileSync(join(root, 'apps', 'phing-phong.json'), 'utf8'),
+    ) as { media: { capsule: string; hero: string; logo?: string } }
+    expect(listing.media.capsule).toBe('/media/phing-phong/capsule.png')
+    expect(listing.media.hero).toBe('/media/phing-phong/hero.png')
+    expect(listing.media.logo).toBe('/media/phing-phong/logo.svg')
+  })
 })
+
