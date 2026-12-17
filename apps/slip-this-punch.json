@@ -1,0 +1,23 @@
+{
+  "slug": "slip-this-punch",
+  "title": "Slip This Punch",
+  "tagline": "Prop the phone. Slip the glove.",
+  "description": "Prop the phone at your distance. The glove lands at a random time. Slip it. Try as a guest in the browser, then download the Android app to save the clip.",
+  "status": "live",
+  "urls": {
+    "play": "https://whatupapps.com/SlipThisPunch"
+  },
+  "media": {
+    "capsule": "/media/slip-this-punch/capsule.png",
+    "hero": "/media/slip-this-punch/hero.png",
+    "logo": "/media/slip-this-punch/logo.png",
+    "screenshots": [
+      "/media/slip-this-punch/shot-1.png",
+      "/media/slip-this-punch/shot-2.png"
+    ]
+  },
+  "tags": ["sports", "boxing", "mobile"],
+  "featured": true,
+  "carouselOrder": 2,
+  "releasedAt": "2026-08-25"
+}

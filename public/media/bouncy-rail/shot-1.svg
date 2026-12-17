@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-  <rect width="640" height="360" fill="#121b28"/>
-  <path d="M40 260 C160 120 280 280 400 180 S560 120 600 200" fill="none" stroke="#66c0f4" stroke-width="12"/>
-  <circle cx="400" cy="180" r="16" fill="#9fe870"/>
-  <text x="32" y="48" fill="#9aacbf" font-family="Sora, sans-serif" font-size="20">Screenshot · track view</text>
-</svg>

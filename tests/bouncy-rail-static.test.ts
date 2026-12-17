@@ -45,4 +45,11 @@ describe('Bouncy Rail static publish', () => {
     ) as { urls: { play: string } }
     expect(listing.urls.play).toMatch(/BouncyRail/)
   })
+
+  it('exposes brand favicon/logo assets on the published site', () => {
+    expect(existsSync(join(siteRoot, 'favicon.svg'))).toBe(true)
+    expect(existsSync(join(siteRoot, 'logo.png'))).toBe(true)
+    const html = readFileSync(join(siteRoot, 'index.html'), 'utf8')
+    expect(html).toContain('href="favicon.svg"')
+  })
 })

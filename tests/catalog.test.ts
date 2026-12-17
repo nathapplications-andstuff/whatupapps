@@ -59,13 +59,30 @@ describe('loadCatalog', () => {
     expect(bouncy?.title).toBe('Bouncy Rail')
     expect(bouncy?.featured).toBe(true)
     expect(bouncy?.urls.play).toMatch(/BouncyRail/)
+    expect(bouncy?.media.capsule).toMatch(/\.png$/)
+    expect(bouncy?.media.hero).toMatch(/\.png$/)
+    expect(bouncy?.media.logo).toMatch(/logo\.svg$/)
   })
 
-  it('includes coming-soon carousel slides so chrome can show', () => {
+  it('loads Slip This Punch as featured live carousel app', () => {
+    const apps = loadCatalog()
+    const slip = findAppBySlug(apps, 'slip-this-punch')
+    expect(slip).toBeDefined()
+    expect(slip?.title).toBe('Slip This Punch')
+    expect(slip?.tagline).toMatch(/Slip the glove/i)
+    expect(slip?.status).toBe('live')
+    expect(slip?.featured).toBe(true)
+    expect(slip?.urls.play).toMatch(/SlipThisPunch/)
+    expect(slip?.media.capsule).toMatch(/\.png$/)
+    expect(slip?.media.logo).toMatch(/logo\.png$/)
+  })
+
+  it('includes live + coming-soon carousel slides so chrome can show', () => {
     const apps = loadCatalog()
     const carousel = getCarouselApps(apps)
     expect(carousel.map((a) => a.slug)).toEqual([
       'bouncy-rail',
+      'slip-this-punch',
       'pulse-lane',
       'sky-dock',
     ])
