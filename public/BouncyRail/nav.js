@@ -182,5 +182,104 @@ if (typeof fetch === "function") {
   }).catch(() => {});
 }
 
-bar.append(brand, current, accountLink, themeBtn, button);
+const qrBtn = document.createElement("button");
+qrBtn.type = "button";
+qrBtn.className = "site-qr";
+qrBtn.textContent = "QR";
+qrBtn.setAttribute("aria-label", "Show QR code to open this site on a phone");
+qrBtn.setAttribute("aria-haspopup", "dialog");
+
+let qrDialog = null;
+let qrLibs = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) {
+      if (existing.dataset.loaded === "1") resolve();
+      else existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("Failed to load " + src)), { once: true });
+      return;
+    }
+    const node = document.createElement("script");
+    node.src = src;
+    node.onload = () => {
+      node.dataset.loaded = "1";
+      resolve();
+    };
+    node.onerror = () => reject(new Error("Failed to load " + src));
+    (document.head || document.documentElement).appendChild(node);
+  });
+}
+
+function ensureQrLibs() {
+  if (qrLibs) return qrLibs;
+  qrLibs = (async () => {
+    const g = typeof globalThis !== "undefined" ? globalThis : window;
+    if (typeof g.qrcode !== "function") await loadScript(prefix + "qrcode-lib.js");
+    if (!g.QrKit) await loadScript(prefix + "qr.js");
+  })();
+  return qrLibs;
+}
+
+function pageHref() {
+  try {
+    if (typeof location.href === "string" && location.href) return location.href;
+  } catch (e) {}
+  return "";
+}
+
+function paintQrDialog(url) {
+  if (!qrDialog) {
+    qrDialog = document.createElement("dialog");
+    qrDialog.className = "site-qr-dialog";
+    qrDialog.innerHTML =
+      "<form method=\"dialog\">" +
+      "<h2>Open on mobile</h2>" +
+      "<p class=\"site-qr-lede\">Scan with your phone camera to open Bouncy Rail.</p>" +
+      "<div class=\"site-qr-frame\" aria-hidden=\"true\"></div>" +
+      "<p class=\"site-qr-url\"></p>" +
+      "<button type=\"submit\" class=\"site-qr-close\">Close</button>" +
+      "</form>";
+    document.body.appendChild(qrDialog);
+  }
+  const frame = qrDialog.querySelector(".site-qr-frame");
+  const urlEl = qrDialog.querySelector(".site-qr-url");
+  const kit = (typeof globalThis !== "undefined" ? globalThis : window).QrKit;
+  frame.innerHTML = kit.toSvg(url, { cellSize: 4, margin: 2 });
+  urlEl.textContent = url;
+  if (typeof qrDialog.showModal === "function") qrDialog.showModal();
+  else qrDialog.setAttribute("open", "");
+}
+
+qrBtn.addEventListener("click", () => {
+  ensureQrLibs()
+    .then(() => {
+      const kit = (typeof globalThis !== "undefined" ? globalThis : window).QrKit;
+      const url = kit.mobileUrl(pageHref());
+      paintQrDialog(url);
+    })
+    .catch(() => {
+      const g = typeof globalThis !== "undefined" ? globalThis : window;
+      const fallback = g.QrKit ? g.QrKit.LIVE_ROOT : "https://whatupapps.com/BouncyRail/";
+      if (!qrDialog) {
+        qrDialog = document.createElement("dialog");
+        qrDialog.className = "site-qr-dialog";
+        qrDialog.innerHTML =
+          "<form method=\"dialog\">" +
+          "<h2>Open on mobile</h2>" +
+          "<p class=\"site-qr-lede\">QR drawing failed. Open this link on your phone:</p>" +
+          "<p class=\"site-qr-url\"></p>" +
+          "<button type=\"submit\" class=\"site-qr-close\">Close</button>" +
+          "</form>";
+        document.body.appendChild(qrDialog);
+      }
+      const urlEl = qrDialog.querySelector(".site-qr-url");
+      if (urlEl) urlEl.textContent = fallback;
+      if (typeof qrDialog.showModal === "function") qrDialog.showModal();
+      else qrDialog.setAttribute("open", "");
+    });
+});
+
+bar.append(brand, current, accountLink, qrBtn, themeBtn, button);
 document.body.prepend(bar, menu);
