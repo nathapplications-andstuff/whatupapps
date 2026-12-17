@@ -1,0 +1,22 @@
+{
+  "slug": "bouncy-rail",
+  "title": "Bouncy Rail",
+  "tagline": "Ride the rails. Bounce hard. Don’t wipe out.",
+  "description": "A fast, physics-y rail ride — build speed, stick the landings, and chase a cleaner run. Play instantly in the browser.",
+  "status": "live",
+  "urls": {
+    "play": "https://whatupapps.com/BouncyRail"
+  },
+  "media": {
+    "capsule": "/media/bouncy-rail/capsule.svg",
+    "hero": "/media/bouncy-rail/hero.svg",
+    "screenshots": [
+      "/media/bouncy-rail/shot-1.svg",
+      "/media/bouncy-rail/shot-2.svg"
+    ]
+  },
+  "tags": ["action", "physics", "arcade"],
+  "featured": true,
+  "carouselOrder": 1,
+  "releasedAt": "2024-01-01"
+}
