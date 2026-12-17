@@ -46,9 +46,12 @@ export function resumeCarousel(state: CarouselState): CarouselState {
   return { ...state, paused: false }
 }
 
-/** Whether Steam-style chrome (arrows/dots/progress) should render. */
+/**
+ * Whether Steam-style chrome (arrows/dots/progress) should render.
+ * Show for any real featured slide — never invent placeholder apps to pad the carousel.
+ */
 export function shouldShowCarouselChrome(length: number): boolean {
-  return length > 1
+  return length >= 1
 }
 
 /**

@@ -48,11 +48,10 @@ describe('carousel index logic', () => {
 })
 
 describe('carousel chrome and auto-advance progress', () => {
-  it('shows chrome only when there are 2+ slides', () => {
+  it('shows chrome for one or more real slides (never pad with fakes)', () => {
     expect(shouldShowCarouselChrome(0)).toBe(false)
-    expect(shouldShowCarouselChrome(1)).toBe(false)
+    expect(shouldShowCarouselChrome(1)).toBe(true)
     expect(shouldShowCarouselChrome(2)).toBe(true)
-    expect(shouldShowCarouselChrome(3)).toBe(true)
   })
 
   it('maps elapsed time into a 0..1 progress fraction', () => {
