@@ -26,6 +26,8 @@ describe('Bouncy Rail static publish', () => {
     for (const file of [
       'nav.js',
       'nav.css',
+      'qr.js',
+      'qrcode-lib.js',
       'home.js',
       'rails.js',
       'prices.js',
@@ -37,6 +39,16 @@ describe('Bouncy Rail static publish', () => {
     ]) {
       expect(existsSync(join(siteRoot, file))).toBe(true)
     }
+  })
+
+  it('ships a QR button in the shared site nav for mobile open', () => {
+    const nav = readFileSync(join(siteRoot, 'nav.js'), 'utf8')
+    const css = readFileSync(join(siteRoot, 'nav.css'), 'utf8')
+    const qr = readFileSync(join(siteRoot, 'qr.js'), 'utf8')
+    expect(nav).toContain('className = "site-qr"')
+    expect(nav).toContain('qrcode-lib.js')
+    expect(css).toContain('.site-qr-dialog')
+    expect(qr).toContain('https://whatupapps.com/BouncyRail/')
   })
 
   it('catalog play URL still points at /BouncyRail', () => {
