@@ -45,11 +45,12 @@ describe('Slip This Punch static publish', () => {
     expect(appJs).toContain("loadImage('../img/glove.png')")
   })
 
-  it('catalog play URL points at /SlipThisPunch', () => {
+  it('catalog play URL points at slipthispunch.com (not store subpath)', () => {
     const listing = JSON.parse(
       readFileSync(join(root, 'apps', 'slip-this-punch.json'), 'utf8'),
     ) as { urls: { play: string }; featured: boolean; carouselOrder: number }
-    expect(listing.urls.play).toMatch(/SlipThisPunch/)
+    expect(listing.urls.play).toBe('https://slipthispunch.com/')
+    expect(listing.urls.play).not.toMatch(/whatupapps\.com\/SlipThisPunch/)
     expect(listing.featured).toBe(true)
     expect(listing.carouselOrder).toBe(2)
   })

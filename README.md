@@ -70,17 +70,11 @@ Authoritative source remains `Documents\bouncy rail`. Re-copy into `public/Bounc
 
 Store capsule/hero art lives under [`public/media/bouncy-rail/`](public/media/bouncy-rail/) (real rider-scene PNGs + brand logo/favicon).
 
-### Slip This Punch on Pages
+### Slip This Punch
 
-Static web guest play + landing ships from [`public/SlipThisPunch/`](public/SlipThisPunch/) → **`/SlipThisPunch/`** (and `/SlipThisPunch/app/` for guest trials). Source: `Documents\slipthispunch.com` (not Firebase). Android APK remains on GitHub Releases for the `slip-this-punch` repo.
+**Play / store CTAs** go to the product domain: **https://slipthispunch.com/** (not `/SlipThisPunch/` on this store).
 
-| URL | Notes |
-|-----|--------|
-| https://whatupapps.com/SlipThisPunch/ | Landing + APK download |
-| https://whatupapps.com/SlipThisPunch/app/ | Try as guest |
-| https://nathapplications-andstuff.github.io/whatupapps/SlipThisPunch/ | Same on default Pages host |
-
-Paths under `SlipThisPunch/` are relative (no Firebase `/app` rewrite). Re-copy from `Documents\slipthispunch.com` when updating; keep absolute `/…` links converted for the subpath.
+An optional mirror still exists under [`public/SlipThisPunch/`](public/SlipThisPunch/) on Pages, but it is **not** the catalog play link. Android APK remains on GitHub Releases for the `slip-this-punch` repo.
 
 ## Add an app to the catalog
 
@@ -106,4 +100,4 @@ List **only real apps you own**. Never invent placeholder / “coming soon” ti
 ## Listings
 
 - **Bouncy Rail** — featured + carousel — play URL `https://whatupapps.com/BouncyRail` (static files in `public/BouncyRail/`; source `Documents\bouncy rail`)
-- **Slip This Punch** — featured + carousel — play URL `https://whatupapps.com/SlipThisPunch` (static files in `public/SlipThisPunch/`; web source `Documents\slipthispunch.com`)
+- **Slip This Punch** — featured + carousel — play URL `https://slipthispunch.com/`

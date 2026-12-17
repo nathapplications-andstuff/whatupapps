@@ -72,7 +72,7 @@ describe('loadCatalog', () => {
     expect(slip?.tagline).toMatch(/Slip the glove/i)
     expect(slip?.status).toBe('live')
     expect(slip?.featured).toBe(true)
-    expect(slip?.urls.play).toMatch(/SlipThisPunch/)
+    expect(slip?.urls.play).toBe('https://slipthispunch.com/')
     expect(slip?.media.capsule).toMatch(/\.png$/)
     expect(slip?.media.logo).toMatch(/logo\.png$/)
   })
