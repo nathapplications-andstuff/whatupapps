@@ -60,6 +60,19 @@ describe('loadCatalog', () => {
     expect(bouncy?.featured).toBe(true)
     expect(bouncy?.urls.play).toMatch(/BouncyRail/)
   })
+
+  it('includes coming-soon carousel slides so chrome can show', () => {
+    const apps = loadCatalog()
+    const carousel = getCarouselApps(apps)
+    expect(carousel.map((a) => a.slug)).toEqual([
+      'bouncy-rail',
+      'pulse-lane',
+      'sky-dock',
+    ])
+    expect(carousel.length).toBeGreaterThanOrEqual(2)
+    expect(findAppBySlug(apps, 'pulse-lane')?.status).toBe('coming-soon')
+    expect(findAppBySlug(apps, 'sky-dock')?.status).toBe('coming-soon')
+  })
 })
 
 describe('catalog selectors', () => {

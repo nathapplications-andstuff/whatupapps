@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215" viewBox="0 0 460 215" role="img" aria-label="Pulse Lane capsule">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a9fff"/>
+      <stop offset="55%" stop-color="#152238"/>
+      <stop offset="100%" stop-color="#0b121c"/>
+    </linearGradient>
+  </defs>
+  <rect width="460" height="215" fill="url(#g)"/>
+  <path d="M40 170 L230 50 L420 170" fill="none" stroke="#66c0f4" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="230" cy="90" r="14" fill="#e8eef6"/>
+  <text x="28" y="42" fill="#e8eef6" font-family="Oxanium, sans-serif" font-size="26" font-weight="700">Pulse Lane</text>
+  <text x="28" y="72" fill="#9aacbf" font-family="Sora, sans-serif" font-size="14">Coming soon</text>
+</svg>
