@@ -1,0 +1,23 @@
+{
+  "slug": "wooden-park-scan",
+  "title": "Wooden park scan",
+  "tagline": "Orbit a real-scale LiDAR skatepark.",
+  "description": "An interactive 3D viewer for a phone LiDAR scan of an indoor wooden skatepark with plywood ramps and metal coping. Orbit, zoom and pan around the textured model, switch to a top-down plan view and read its size in meters against a one-meter grid. Captured with Scaniverse on 15 Dec 2026.",
+  "status": "live",
+  "urls": {
+    "play": "https://whatupapps.com/WoodenParkScan"
+  },
+  "media": {
+    "capsule": "/media/wooden-park-scan/capsule.png",
+    "hero": "/media/wooden-park-scan/hero.png",
+    "logo": "/media/wooden-park-scan/logo.svg",
+    "screenshots": [
+      "/media/wooden-park-scan/shot-1.png",
+      "/media/wooden-park-scan/shot-2.png"
+    ]
+  },
+  "tags": ["3d", "lidar", "skate"],
+  "featured": true,
+  "carouselOrder": 3,
+  "releasedAt": "2026-12-15"
+}

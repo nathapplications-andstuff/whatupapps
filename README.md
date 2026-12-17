@@ -76,6 +76,17 @@ Store capsule/hero art lives under [`public/media/bouncy-rail/`](public/media/bo
 
 An optional mirror still exists under [`public/SlipThisPunch/`](public/SlipThisPunch/) on Pages, but it is **not** the catalog play link. Android APK remains on GitHub Releases for the `slip-this-punch` repo.
 
+### Wooden park scan on Pages
+
+Self-contained HTML (embedded GLB + JPEG texture; Three.js from CDN) ships from [`public/WoodenParkScan/`](public/WoodenParkScan/) → **`/WoodenParkScan/`** on the same Pages deploy.
+
+| URL | Notes |
+|-----|--------|
+| https://nathapplications-andstuff.github.io/whatupapps/WoodenParkScan/ | Live once this branch is on `master` |
+| https://whatupapps.com/WoodenParkScan/ | Same path after DNS points at Pages |
+
+Store capsule/hero art is cropped from the scan texture under [`public/media/wooden-park-scan/`](public/media/wooden-park-scan/).
+
 ## Add an app to the catalog
 
 1. Prefer keeping large app sources in their own folder; for apps hosted on this Pages site, also place static files under `public/<AppPath>/` (see Bouncy Rail).
@@ -101,3 +112,4 @@ List **only real apps you own**. Never invent placeholder / “coming soon” ti
 
 - **Bouncy Rail** — featured + carousel — play URL `https://whatupapps.com/BouncyRail` (static files in `public/BouncyRail/`; source `Documents\bouncy rail`)
 - **Slip This Punch** — featured + carousel — play URL `https://slipthispunch.com/`
+- **Wooden park scan** — featured + carousel — play URL `https://whatupapps.com/WoodenParkScan` (static files in `public/WoodenParkScan/`)
