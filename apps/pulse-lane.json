@@ -1,0 +1,21 @@
+{
+  "slug": "pulse-lane",
+  "title": "Pulse Lane",
+  "tagline": "Rhythm racing on neon highways — coming soon.",
+  "description": "Weave through pulse gates, chain perfect lanes, and ride the beat. A forthcoming WhatUpApps arcade title — wishlist the vibe now, play when it drops.",
+  "status": "coming-soon",
+  "urls": {
+    "play": ""
+  },
+  "media": {
+    "capsule": "/media/pulse-lane/capsule.svg",
+    "hero": "/media/pulse-lane/hero.svg",
+    "screenshots": [
+      "/media/pulse-lane/shot-1.svg"
+    ]
+  },
+  "tags": ["arcade", "rhythm", "racing"],
+  "featured": true,
+  "carouselOrder": 2,
+  "releasedAt": "2026-06-01"
+}

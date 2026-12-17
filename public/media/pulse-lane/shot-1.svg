@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Pulse Lane screenshot">
+  <rect width="640" height="360" fill="#0f1826"/>
+  <path d="M40 300 L320 80 L600 300" fill="none" stroke="#66c0f4" stroke-width="10"/>
+  <text x="40" y="48" fill="#9aacbf" font-family="Sora, sans-serif" font-size="18">Pulse Lane preview</text>
+</svg>
