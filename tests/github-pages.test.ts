@@ -30,4 +30,9 @@ describe('GitHub Pages hosting', () => {
     expect(workflow).toContain('actions/deploy-pages')
     expect(workflow).toContain('path: dist')
   })
+
+  it('uses a relative Vite base for project Pages and custom domain', () => {
+    const vite = readFileSync(join(root, 'vite.config.ts'), 'utf8')
+    expect(vite).toMatch(/base:\s*['"]\.\/['"]/)
+  })
 })

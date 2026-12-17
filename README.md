@@ -54,7 +54,8 @@ Then in the GitHub repo: **Settings → Pages → Custom domain** → `whatupapp
 
 Until DNS is updated, the store is also available at the default Pages URL shown under **Settings → Pages** (or the deploy job’s environment URL).
 
-**Note:** GitHub’s Free plan does **not** enable Pages for **private** repos. This repo is private under `nathapplications-andstuff` — either upgrade to **GitHub Pro**, or make the repo **public**, then enable Pages (Source: GitHub Actions) and re-run **Deploy storefront to GitHub Pages**.
+**Live Pages URL (until DNS):** https://nathapplications-andstuff.github.io/whatupapps/  
+Repo is **public** under `nathapplications-andstuff` so Free-plan Pages works. Custom domain `whatupapps.com` is prepared via `public/CNAME` — point DNS when ready (see table above); do not wipe live `/BouncyRail`.
 
 **Do not** wipe or redeploy live `/BouncyRail` from this repo. That path is a separate app deploy; this store only links to it.
 
