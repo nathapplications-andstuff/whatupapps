@@ -40,4 +40,23 @@ describe('store listing media', () => {
     const html = readFileSync(join(root, 'public', 'BouncyRail', 'index.html'), 'utf8')
     expect(html).toContain('href="favicon.svg"')
   })
+
+  it('ships Wooden park scan media from the LiDAR texture', () => {
+    const dir = join(root, 'public', 'media', 'wooden-park-scan')
+    for (const file of [
+      'capsule.png',
+      'hero.png',
+      'shot-1.png',
+      'shot-2.png',
+      'logo.svg',
+    ]) {
+      expect(existsSync(join(dir, file))).toBe(true)
+    }
+    const listing = JSON.parse(
+      readFileSync(join(root, 'apps', 'wooden-park-scan.json'), 'utf8'),
+    ) as { media: { capsule: string; hero: string; logo?: string } }
+    expect(listing.media.capsule).toBe('/media/wooden-park-scan/capsule.png')
+    expect(listing.media.hero).toBe('/media/wooden-park-scan/hero.png')
+    expect(listing.media.logo).toBe('/media/wooden-park-scan/logo.svg')
+  })
 })

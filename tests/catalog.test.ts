@@ -77,12 +77,26 @@ describe('loadCatalog', () => {
     expect(slip?.media.logo).toMatch(/logo\.png$/)
   })
 
+  it('loads Wooden park scan as featured live carousel app', () => {
+    const apps = loadCatalog()
+    const park = findAppBySlug(apps, 'wooden-park-scan')
+    expect(park).toBeDefined()
+    expect(park?.title).toBe('Wooden park scan')
+    expect(park?.tagline).toMatch(/LiDAR/i)
+    expect(park?.status).toBe('live')
+    expect(park?.featured).toBe(true)
+    expect(park?.urls.play).toMatch(/WoodenParkScan/)
+    expect(park?.media.capsule).toMatch(/\.png$/)
+    expect(park?.media.logo).toMatch(/logo\.svg$/)
+  })
+
   it('carousel lists only real owned apps (no invented placeholders)', () => {
     const apps = loadCatalog()
     const carousel = getCarouselApps(apps)
     expect(carousel.map((a) => a.slug)).toEqual([
       'bouncy-rail',
       'slip-this-punch',
+      'wooden-park-scan',
     ])
     expect(findAppBySlug(apps, 'pulse-lane')).toBeUndefined()
     expect(findAppBySlug(apps, 'sky-dock')).toBeUndefined()
