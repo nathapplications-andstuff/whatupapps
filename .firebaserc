@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "TODO_SET_WHATUPAPPS_FIREBASE_PROJECT_ID"
-  }
+    "default": "DO_NOT_DEPLOY_STORE_USE_GITHUB_PAGES"
+  },
+  "_warning": "Soft-deprecated. Storefront hosting is GitHub Pages. See FIREBASE.WARNING.md and README.md. Do not firebase deploy this repo."
 }
