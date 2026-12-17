@@ -77,18 +77,18 @@ describe('loadCatalog', () => {
     expect(slip?.media.logo).toMatch(/logo\.png$/)
   })
 
-  it('includes live + coming-soon carousel slides so chrome can show', () => {
+  it('carousel lists only real owned apps (no invented placeholders)', () => {
     const apps = loadCatalog()
     const carousel = getCarouselApps(apps)
     expect(carousel.map((a) => a.slug)).toEqual([
       'bouncy-rail',
       'slip-this-punch',
-      'pulse-lane',
-      'sky-dock',
     ])
-    expect(carousel.length).toBeGreaterThanOrEqual(2)
-    expect(findAppBySlug(apps, 'pulse-lane')?.status).toBe('coming-soon')
-    expect(findAppBySlug(apps, 'sky-dock')?.status).toBe('coming-soon')
+    expect(findAppBySlug(apps, 'pulse-lane')).toBeUndefined()
+    expect(findAppBySlug(apps, 'sky-dock')).toBeUndefined()
+    for (const app of apps) {
+      expect(app.title).not.toMatch(/Pulse Lane|Sky Dock/i)
+    }
   })
 })
 

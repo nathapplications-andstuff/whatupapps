@@ -99,7 +99,11 @@ Catalog fields (minimum): `slug`, `title`, `tagline`, `description`, `status` (`
 
 Use Firebase later only for **individual apps** that need Auth, Firestore, etc. Bouncy Rail’s current backend is local Node + SQLite (`_serve.mjs`), not Firebase; its static front is on GitHub Pages under `/BouncyRail`.
 
-## First listing
+## Catalog policy
 
-- **Bouncy Rail** — featured + carousel — play URL `https://whatupapps.com/BouncyRail` (static files in `public/BouncyRail/`)
-- Source of truth: sibling folder `Documents\bouncy rail`
+List **only real apps you own**. Never invent placeholder / “coming soon” titles (e.g. fake carousel filler) to pad the store. Carousel chrome stays visible even with a single real slide.
+
+## Listings
+
+- **Bouncy Rail** — featured + carousel — play URL `https://whatupapps.com/BouncyRail` (static files in `public/BouncyRail/`; source `Documents\bouncy rail`)
+- **Slip This Punch** — featured + carousel — play URL `https://whatupapps.com/SlipThisPunch` (static files in `public/SlipThisPunch/`; web source `Documents\slipthispunch.com`)
