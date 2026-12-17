@@ -1,0 +1,43 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const root = process.cwd()
+
+describe('store listing media', () => {
+  it('ships real PNG media for Bouncy Rail (not SVG placeholders)', () => {
+    const dir = join(root, 'public', 'media', 'bouncy-rail')
+    for (const file of ['capsule.png', 'hero.png', 'shot-1.png', 'shot-2.png', 'logo.svg', 'favicon.svg']) {
+      expect(existsSync(join(dir, file))).toBe(true)
+    }
+    expect(existsSync(join(dir, 'capsule.svg'))).toBe(false)
+    const listing = JSON.parse(
+      readFileSync(join(root, 'apps', 'bouncy-rail.json'), 'utf8'),
+    ) as {
+      media: { capsule: string; hero: string; logo?: string; screenshots: string[] }
+    }
+    expect(listing.media.capsule).toBe('/media/bouncy-rail/capsule.png')
+    expect(listing.media.hero).toBe('/media/bouncy-rail/hero.png')
+    expect(listing.media.logo).toBe('/media/bouncy-rail/logo.svg')
+    expect(listing.media.screenshots.every((s) => s.endsWith('.png'))).toBe(true)
+  })
+
+  it('ships Slip This Punch media from glove branding', () => {
+    const dir = join(root, 'public', 'media', 'slip-this-punch')
+    for (const file of ['capsule.png', 'hero.png', 'shot-1.png', 'shot-2.png', 'logo.png']) {
+      expect(existsSync(join(dir, file))).toBe(true)
+    }
+    const listing = JSON.parse(
+      readFileSync(join(root, 'apps', 'slip-this-punch.json'), 'utf8'),
+    ) as { media: { capsule: string; logo?: string } }
+    expect(listing.media.capsule).toBe('/media/slip-this-punch/capsule.png')
+    expect(listing.media.logo).toBe('/media/slip-this-punch/logo.png')
+  })
+
+  it('publishes Bouncy Rail site favicon next to the live app', () => {
+    expect(existsSync(join(root, 'public', 'BouncyRail', 'favicon.svg'))).toBe(true)
+    expect(existsSync(join(root, 'public', 'BouncyRail', 'logo.png'))).toBe(true)
+    const html = readFileSync(join(root, 'public', 'BouncyRail', 'index.html'), 'utf8')
+    expect(html).toContain('href="favicon.svg"')
+  })
+})

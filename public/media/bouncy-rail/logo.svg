@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Bouncy Rail">
+  <rect width="512" height="512" fill="#14202b"/>
+  <path d="M48 360 C140 120 240 140 300 280 S420 220 470 300" fill="none" stroke="#e2591b" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="300" cy="268" r="28" fill="#e8eef6"/>
+  <circle cx="300" cy="268" r="14" fill="#e2591b"/>
+  <text x="40" y="72" fill="#e8eef6" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="64" font-weight="700" letter-spacing="2">BOUNCY</text>
+  <text x="40" y="140" fill="#e2591b" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="64" font-weight="700" letter-spacing="2">RAIL</text>
+</svg>

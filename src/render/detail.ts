@@ -30,6 +30,11 @@ export function renderAppDetail(app: CatalogApp): string {
       <div class="detail__hero" style="--detail-art: url('${escapeHtml(app.media.hero)}')"></div>
       <div class="detail__body">
         <p class="detail__brand">WhatUpApps</p>
+        ${
+          app.media.logo
+            ? `<img class="detail__logo" src="${escapeHtml(app.media.logo)}" alt="" width="72" height="72" />`
+            : ''
+        }
         <h1 class="detail__title">${escapeHtml(app.title)}</h1>
         <p class="detail__tagline">${escapeHtml(app.tagline)}</p>
         <p class="detail__desc">${escapeHtml(app.description)}</p>

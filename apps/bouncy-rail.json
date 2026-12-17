@@ -1,18 +1,19 @@
 {
   "slug": "bouncy-rail",
   "title": "Bouncy Rail",
-  "tagline": "Ride the rails. Bounce hard. Don’t wipe out.",
-  "description": "A fast, physics-y rail ride — build speed, stick the landings, and chase a cleaner run. Play instantly in the browser.",
+  "tagline": "A grind rail that is also a spring.",
+  "description": "A grind rail that is also a spring. A landing bends it, the bend stores the energy, and the rail gives that energy back as pop. Ride the scroll rail in the browser, explore steel rail shapes, and open Flex Rail Studio.",
   "status": "live",
   "urls": {
     "play": "https://whatupapps.com/BouncyRail"
   },
   "media": {
-    "capsule": "/media/bouncy-rail/capsule.svg",
-    "hero": "/media/bouncy-rail/hero.svg",
+    "capsule": "/media/bouncy-rail/capsule.png",
+    "hero": "/media/bouncy-rail/hero.png",
+    "logo": "/media/bouncy-rail/logo.svg",
     "screenshots": [
-      "/media/bouncy-rail/shot-1.svg",
-      "/media/bouncy-rail/shot-2.svg"
+      "/media/bouncy-rail/shot-1.png",
+      "/media/bouncy-rail/shot-2.png"
     ]
   },
   "tags": ["action", "physics", "arcade"],

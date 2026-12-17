@@ -68,6 +68,20 @@ Static site ships from [`public/BouncyRail/`](public/BouncyRail/) → **`/Bouncy
 
 Authoritative source remains `Documents\bouncy rail`. Re-copy into `public/BouncyRail/` when updating (exclude `node_modules`, `server/`, `data/`, `_serve.mjs`, `.env.local`, `tests/`). Account/order **API** needs the local Node server; it is not Firebase and is not on Pages.
 
+Store capsule/hero art lives under [`public/media/bouncy-rail/`](public/media/bouncy-rail/) (real rider-scene PNGs + brand logo/favicon).
+
+### Slip This Punch on Pages
+
+Static web guest play + landing ships from [`public/SlipThisPunch/`](public/SlipThisPunch/) → **`/SlipThisPunch/`** (and `/SlipThisPunch/app/` for guest trials). Source: `Documents\slipthispunch.com` (not Firebase). Android APK remains on GitHub Releases for the `slip-this-punch` repo.
+
+| URL | Notes |
+|-----|--------|
+| https://whatupapps.com/SlipThisPunch/ | Landing + APK download |
+| https://whatupapps.com/SlipThisPunch/app/ | Try as guest |
+| https://nathapplications-andstuff.github.io/whatupapps/SlipThisPunch/ | Same on default Pages host |
+
+Paths under `SlipThisPunch/` are relative (no Firebase `/app` rewrite). Re-copy from `Documents\slipthispunch.com` when updating; keep absolute `/…` links converted for the subpath.
+
 ## Add an app to the catalog
 
 1. Prefer keeping large app sources in their own folder; for apps hosted on this Pages site, also place static files under `public/<AppPath>/` (see Bouncy Rail).

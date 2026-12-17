@@ -8,6 +8,8 @@ export interface AppMedia {
   capsule: string
   hero: string
   screenshots: string[]
+  /** Optional brand mark / favicon art for listings that ship a logo. */
+  logo?: string
 }
 
 export interface CatalogApp {

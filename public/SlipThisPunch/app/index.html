@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E10600">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Slip This Punch</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../img/glove.png" type="image/png">
+<link rel="apple-touch-icon" href="../img/glove.png">
+<style>
+  :root { --red: #E10600; --bg: #0A0A0A; --text: #fff; --muted: #ccc; --dim: #888; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #app { height: 100%; background: var(--bg); color: var(--text); }
+  body { font-family: system-ui, sans-serif; }
+  #app { position: relative; }
+  .screen.setup {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 28px;
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+    min-height: 100%;
+    overflow: auto;
+  }
+  .screen.setup > .btn { margin-top: auto; }
+  .screen.trial, .screen.result { height: 100%; overflow: hidden; }
+  .stack.center { text-align: center; }
+  h1 { font-size: 1.7rem; letter-spacing: 0.06em; font-weight: 900; }
+  h2 { font-size: 1.15rem; margin: 1.1rem 0 0.6rem; }
+  .home { color: var(--muted); font-size: 0.9rem; display: inline-block; margin-bottom: 0.6rem; }
+  .muted, .note { color: var(--dim); font-size: 0.9rem; margin-top: 0.6rem; }
+  .preview-glove { width: 160px; max-height: 160px; object-fit: contain; margin: 0.4rem auto; display: block; }
+  .swatches { display: flex; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap; }
+  .swatch {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid #66ffffff;
+    background: none; padding: 0; cursor: pointer;
+  }
+  .swatch.selected { border: 3px solid #fff; }
+  input[type=range] { width: 100%; accent-color: var(--red); }
+  .btn, .retry {
+    display: block;
+    width: 100%;
+    background: var(--red);
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.05rem;
+    border: 0;
+    border-radius: 0.4rem;
+    padding: 0.9rem 1rem;
+    margin-top: 0.7rem;
+    cursor: pointer;
+  }
+  .btn.gray { background: #3a3a3a; }
+  .actions { display: flex; gap: 12px; margin-top: 0.7rem; }
+  .actions .btn { margin-top: 0; }
+  .screen.trial video, .screen.result video, .screen.result canvas.review {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; transform: scaleX(-1); background: #000;
+  }
+  .overlay { position: absolute; inset: 0; pointer-events: none; }
+  .hold {
+    position: absolute; top: 48px; left: 0; right: 0;
+    text-align: center; font-size: 1.35rem;
+  }
+  .glove {
+    position: absolute; left: 50%; top: 50%;
+    width: min(52vw, 52vh); height: auto;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .hud {
+    position: absolute; left: 0; right: 0;
+    background: rgba(0,0,0,0.7);
+    padding: 20px;
+    z-index: 2;
+  }
+  .hud.top { top: 0; }
+  .hud.bottom { bottom: 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .brand { font-weight: 900; }
+  .reaction { font-size: 2.1rem; font-weight: 900; }
+  .red { color: var(--red); font-weight: 700; }
+  .frames { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+  .frame-btn {
+    background: none; border: 0; color: #fff; font-size: 2.6rem; width: 64px; height: 64px; cursor: pointer;
+  }
+  .screen.error { display: grid; place-items: center; padding: 28px; }
+  .retry { white-space: pre-wrap; max-width: 24rem; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="../js/app.js?v=4"></script>
+</body>
+</html>

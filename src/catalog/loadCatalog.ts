@@ -20,6 +20,7 @@ function normalizeApp(raw: CatalogApp): CatalogApp {
       screenshots: Array.isArray(raw.media?.screenshots)
         ? raw.media.screenshots
         : [],
+      ...(raw.media?.logo ? { logo: raw.media.logo } : {}),
     },
     urls: {
       play: raw.urls?.play ?? '',
