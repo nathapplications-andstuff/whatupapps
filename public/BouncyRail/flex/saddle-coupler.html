@@ -1,0 +1,194 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+</head><body>
+<title>Flex Rail Saddle Coupler</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: drafting sheet; three linked views (side, plan, end) driven by one set of angle sliders */
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4;
+  --glass:#7fb3a6; --skin:#4d8577; --saddle:#8a63a8; --saddle2:#cdb6e0; --key:#33393f;
+  --pu:#d9a521; --accent:#e2591b; --warn:#c7362a; --ok:#2f8a4c;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --glass:#4f8d7e; --skin:#86c2b2; --saddle:#b48ad6; --saddle2:#4a3560; --key:#0b0d10;
+  --pu:#c8961c; --accent:#ff7a3d; --warn:#ff6a5c; --ok:#5cc47e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --glass:#4f8d7e; --skin:#86c2b2; --saddle:#b48ad6; --saddle2:#4a3560; --key:#0b0d10;
+  --pu:#c8961c; --accent:#ff7a3d; --warn:#ff6a5c; --ok:#5cc47e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(36px,7vw,60px)/.95 var(--display);margin:0;text-wrap:balance}
+h2{font:700 26px/1.05 var(--display);margin:0;text-wrap:balance}
+.lede{max-width:65ch;color:var(--muted);margin:0}
+.plate{background:var(--sheet);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
+.plate-h{display:flex;gap:14px;align-items:baseline}
+.num{font:700 32px/1 var(--display);color:var(--accent);min-width:1.4em}
+.plate p{margin:0;max-width:68ch}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctl label{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ctl output{font:600 18px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--saddle)}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ro{border-left:3px solid var(--line);padding:4px 10px;min-width:0}
+.ro span{display:block;font:11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ro b{font:600 20px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.ro.ok{border-color:var(--ok)} .ro.mid{border-color:var(--pu)} .ro.bad{border-color:var(--warn)} .ro.bad b{color:var(--warn)}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.view{border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.view h3{margin:0;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.view svg{width:100%;height:auto;display:block}
+.wide{grid-column:1/-1}
+svg text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+svg .lbl{fill:var(--muted);font-size:11px}
+svg .hot{fill:var(--accent)}
+ul.rules,ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+.note{font-size:13px;color:var(--muted)}
+.ask{border-left:3px solid var(--accent);padding:8px 12px;font-size:14px}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Coupler concept C · from your sketch · 2026-11-02</div>
+  <h1>Flex Rail Saddle Coupler</h1>
+  <p class="lede">A flexible composite saddle drops over the ends of two rails set back to back. It is open underneath like an upside-down U, overlaps each rail, spans the gap between their C-legs, and bends on site to follow any angle between the units. The rails are not modified at all.</p>
+</header>
+
+<section class="plate" aria-labelledby="p1">
+  <div class="plate-h"><div class="num">01</div><h2 id="p1">Set the angle between units</h2></div>
+  <p>Unit A stays put, and unit B is set by the sliders. All three views update together. The saddle's bending strain is checked against glass limits: up to 0.5% is safe for repeated riding, up to 1.0% is acceptable as a fixed set bend, and anything above that needs a pre-shaped saddle.</p>
+  <div class="calc">
+    <div class="ctl"><label for="pit">Pitch of unit B</label><output id="pito"></output><input id="pit" type="range" min="-35" max="35" step="1" value="12"></div>
+    <div class="ctl"><label for="yaw">Yaw of unit B</label><output id="yawo"></output><input id="yaw" type="range" min="-35" max="35" step="1" value="0"></div>
+    <div class="ctl"><label for="rol">Roll of unit B</label><output id="rolo"></output><input id="rol" type="range" min="-30" max="30" step="1" value="0"></div>
+    <div class="ctl"><label for="gap">Free span over gap</label><output id="gapo"></output><input id="gap" type="range" min="0.3" max="0.9" step="0.05" value="0.5"></div>
+  </div>
+  <div class="readout">
+    <div class="ro"><span>Total bend</span><b id="tb"></b></div>
+    <div class="ro" id="rp"><span>Strain, pitch</span><b id="sp"></b></div>
+    <div class="ro" id="ry"><span>Strain, yaw</span><b id="sy"></b></div>
+    <div class="ro" id="rr"><span>Strain, twist</span><b id="sr"></b></div>
+    <div class="ro" id="rv"><span>Verdict</span><b id="vd"></b></div>
+  </div>
+  <div class="views">
+    <div class="view wide"><h3>Side view · pitch</h3><svg id="vside" viewBox="0 0 760 300" role="img" aria-label="Side view with saddle over two rails"></svg></div>
+    <div class="view"><h3>Plan view · yaw</h3><svg id="vplan" viewBox="0 0 380 240" role="img" aria-label="Plan view"></svg></div>
+    <div class="view"><h3>End view at unit B · roll</h3><svg id="vend" viewBox="0 0 380 240" role="img" aria-label="End view of saddle on rail"></svg></div>
+  </div>
+</section>
+
+<section class="plate" aria-labelledby="p2">
+  <div class="plate-h"><div class="num">02</div><h2 id="p2">Saddle cross-section</h2></div>
+  <p>This is your bottom drawing, dimensioned. The saddle wraps about 200° around the rail, so its lips snap past the widest point and hold on. The key pad along the inside top is the dark mark in your sketch. It gives grip, takes up gaps from slight misalignment, and adds a little give.</p>
+  <div class="views"><div class="view wide"><svg viewBox="0 0 760 300" role="img" aria-label="Saddle cross-section">
+    <circle cx="250" cy="160" r="80" fill="var(--glass)" stroke="var(--ink)"/>
+    <circle cx="250" cy="160" r="64" fill="var(--sheet)" stroke="var(--ink)"/>
+    <text x="250" y="164" text-anchor="middle" class="lbl">rail Ø60</text>
+    <path d="M150 190 A106 106 0 1 1 350 190" fill="none" stroke="var(--saddle)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M178 186 A84 84 0 1 1 322 186" fill="none" stroke="var(--saddle2)" stroke-width="3" opacity=".9"/>
+    <rect x="232" y="70" width="36" height="12" rx="4" fill="var(--key)"/>
+    <line x1="268" y1="76" x2="420" y2="60" stroke="var(--muted)"/><text x="426" y="58">key pad · 85A urethane, 4 mm, full length</text>
+    <line x1="350" y1="120" x2="420" y2="110" stroke="var(--muted)"/><text x="426" y="108">saddle wall 5 mm · ±45° + 0° glass</text>
+    <line x1="160" y1="196" x2="420" y2="180" stroke="var(--muted)"/><text x="426" y="178">lips past centre line: snap fit</text>
+    <line x1="330" y1="200" x2="420" y2="226" stroke="var(--muted)"/><text x="426" y="230">optional strap slots every 150 mm</text>
+    <text x="426" y="152" class="hot">grind OD ≈ 78 mm over the joint</text>
+    <line x1="140" y1="54" x2="360" y2="54" stroke="var(--muted)"/><line x1="140" y1="48" x2="140" y2="60" stroke="var(--muted)"/><line x1="360" y1="48" x2="360" y2="60" stroke="var(--muted)"/>
+    <text x="250" y="44" text-anchor="middle">≈ 78 mm</text>
+    <text x="40" y="290" class="lbl">ends of the saddle taper to a feather edge over 120 mm so wheels and pegs ride up onto it smoothly</text>
+  </svg></div></div>
+</section>
+
+<section class="plate" aria-labelledby="p3">
+  <div class="plate-h"><div class="num">03</div><h2 id="p3">How it behaves</h2></div>
+  <ul class="rules">
+    <li><b>Roll is easy.</b> An open U-section twists with little resistance, so up to ±30° roll keeps strain low.</li>
+    <li><b>Pitch and yaw are the limit.</b> Bending a 1 m saddle into a sharp kink overstrains the glass. A one-piece flexible saddle safely covers roughly ±10–15°. Beyond that, use a saddle pre-shaped close to the angle, so on-site flex only has to cover the last few degrees.</li>
+    <li><b>Flex during riding.</b> When one unit is loaded, its end rotates and the saddle bends with it. Keep the set bend low so that repeated strain stays under 0.5%.</li>
+    <li><b>Grind step.</b> The saddle sits about 9 mm proud of the rail. That's why the ends taper over 120 mm.</li>
+  </ul>
+  <div class="ask"><b>Still to confirm from you:</b> is the dark mark a urethane pad, a rib, or a fastener? And should the saddle be one flexible piece only, or a kit of pre-shaped angles?</div>
+</section>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a,p,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;if(p)p.appendChild(e);return e};
+const $=id=>document.getElementById(id);
+const R=0.035,C_P=0.022,C_Y=0.035,TW=0.005,D2R=Math.PI/180;
+
+function legC(s,x,y,dir){ // C leg from rail end (x,y) curving down, dir=+1 legs bulge right
+  const G=270;
+  el("path",{d:`M${x} ${y} C${x+dir*55} ${y+5} ${x+dir*65} ${y+80} ${x+dir*30} ${G-40} C${x+dir*8} ${G-14} ${x-dir*30} ${G-8} ${x-dir*60} ${G-8}`,stroke:"var(--skin)","stroke-width":10,fill:"none","stroke-linecap":"round"},s);
+  el("path",{d:`M${x-dir*95} ${G-4} Q${x-dir*60} ${G+6} ${x-dir*25} ${G-4} Z`,fill:"var(--pu)",stroke:"var(--ink)"},s);
+}
+function draw(){
+  const p=+$("pit").value,y=+$("yaw").value,r=+$("rol").value,L=+$("gap").value;
+  $("pito").textContent=(p>0?"+":"")+p+"° "+(p>0?"up":p<0?"down":"level");
+  $("yawo").textContent=(y>0?"+":"")+y+"° "+(y>0?"left":y<0?"right":"straight");
+  $("rolo").textContent=(r>0?"+":"")+r+"°";$("gapo").textContent=(L*1000).toFixed(0)+" mm";
+  const tot=Math.acos(Math.cos(p*D2R)*Math.cos(y*D2R))/D2R;
+  const ep=Math.abs(p*D2R)/L*C_P*100,ey=Math.abs(y*D2R)/L*C_Y*100,er=Math.abs(r*D2R)/L*TW*100;
+  $("tb").textContent=tot.toFixed(1)+"°";$("sp").textContent=ep.toFixed(2)+" %";$("sy").textContent=ey.toFixed(2)+" %";$("sr").textContent=er.toFixed(2)+" %";
+  const cls=v=>"ro "+(v<=0.5?"ok":v<=1?"mid":"bad");
+  $("rp").className=cls(ep);$("ry").className=cls(ey);$("rr").className=cls(er);
+  const mx=Math.max(ep+ey,er);
+  $("vd").textContent=mx<=0.5?"flex saddle":mx<=1?"flex, set bend":"pre-shape";$("rv").className=cls(mx);
+
+  /* side view */
+  const s=$("vside");s.innerHTML="";const G=270,top=120,gx0=300,gx1=gx0+L*300;
+  el("line",{x1:10,y1:G,x2:750,y2:G,stroke:"var(--muted)"},s);
+  el("line",{x1:10,y1:top,x2:gx0,y2:top,stroke:"var(--glass)","stroke-width":14,"stroke-linecap":"round"},s);
+  legC(s,gx0,top,1);
+  const a=-p*D2R,len=760-gx1,bx2=gx1+Math.cos(a)*len,by2=top+Math.sin(a)*len;
+  el("line",{x1:gx1,y1:top,x2:bx2,y2:by2,stroke:"var(--glass)","stroke-width":14,"stroke-linecap":"round"},s);
+  // leg B from its rail end, drawn level for ground contact
+  el("path",{d:`M${gx1} ${top} C${gx1-55} ${top+5} ${gx1-65} ${top+80} ${gx1-30} ${G-40} C${gx1-8} ${G-14} ${gx1+30} ${G-8} ${gx1+60} ${G-8}`,stroke:"var(--skin)","stroke-width":10,fill:"none","stroke-linecap":"round",transform:`rotate(${-p*0.25} ${gx1} ${G})`},s);
+  el("path",{d:`M${gx1+25} ${G-4} Q${gx1+60} ${G+6} ${gx1+95} ${G-4} Z`,fill:"var(--pu)",stroke:"var(--ink)"},s);
+  // saddle: overlap 0.3 m each side on top of rails
+  const ov=0.3*300,off=-11,sA=gx0-ov,eB=[gx1+Math.cos(a)*ov,top+Math.sin(a)*ov];
+  const c1=[gx0+ (gx1-gx0)*0.5,top+off],c2=[gx1-Math.cos(a)*40,top+off-Math.sin(-a)*40];
+  el("path",{d:`M${sA} ${top+off+4} L${gx0} ${top+off} C${c1} ${gx1} ${top+off} ${eB[0]+off*Math.sin(a)} ${eB[1]+off*Math.cos(a)}`,stroke:"var(--saddle)","stroke-width":9,fill:"none","stroke-linecap":"round"},s);
+  el("text",{x:(gx0+gx1)/2,y:top-34,"text-anchor":"middle",class:"hot"},s,"saddle · bend "+Math.abs(p)+"°");
+  el("text",{x:40,y:top-20,class:"lbl"},s,"unit A");el("text",{x:Math.min(bx2,700)-60,y:Math.max(Math.min(by2,250),30)-14,class:"lbl"},s,"unit B");
+  el("line",{x1:gx0,y1:G+14,x2:gx1,y2:G+14,stroke:"var(--muted)"},s);
+  el("text",{x:(gx0+gx1)/2,y:G+28,"text-anchor":"middle",class:"lbl"},s,"free span "+(L*1000).toFixed(0)+" mm");
+  el("text",{x:sA,y:top+38,class:"lbl"},s,"300 mm overlap");
+
+  /* plan view */
+  const v=$("vplan");v.innerHTML="";const py=120,px0=140,px1=px0+L*110,ay=-y*D2R;
+  el("line",{x1:10,y1:py,x2:px0,y2:py,stroke:"var(--glass)","stroke-width":12,"stroke-linecap":"round"},v);
+  const bl=380-px1,qx=px1+Math.cos(ay)*bl,qy=py+Math.sin(ay)*bl;
+  el("line",{x1:px1,y1:py,x2:qx,y2:qy,stroke:"var(--glass)","stroke-width":12,"stroke-linecap":"round"},v);
+  el("rect",{x:px0-30,y:py-28,width:16,height:56,fill:"var(--pu)",opacity:.7},v);
+  el("rect",{x:px1+14,y:py-28,width:16,height:56,fill:"var(--pu)",opacity:.7,transform:`rotate(${-y} ${px1} ${py})`},v);
+  const o2=50;el("path",{d:`M${px0-o2} ${py} L${px0} ${py} Q${px1-20} ${py} ${px1+Math.cos(ay)*o2} ${py+Math.sin(ay)*o2}`,stroke:"var(--saddle)","stroke-width":18,fill:"none","stroke-linecap":"round",opacity:.75},v);
+  el("text",{x:10,y:228,class:"lbl"},v,"saddle (purple) bends sideways over the gap");
+
+  /* end view */
+  const e=$("vend");e.innerHTML="";const ex=190,ey0=120;
+  el("line",{x1:20,y1:220,x2:360,y2:220,stroke:"var(--muted)"},e);
+  const g=el("g",{transform:`rotate(${r} ${ex} ${ey0})`},e);
+  el("circle",{cx:ex,cy:ey0,r:42,fill:"var(--glass)",stroke:"var(--ink)"},g);
+  el("circle",{cx:ex,cy:ey0,r:34,fill:"var(--sheet)",stroke:"var(--ink)"},g);
+  el("path",{d:`M${ex-56} ${ey0+14} A57 57 0 1 1 ${ex+56} ${ey0+14}`,fill:"none",stroke:"var(--saddle)","stroke-width":9,"stroke-linecap":"round"},g);
+  el("rect",{x:ex-9,y:ey0-49,width:18,height:6,rx:2,fill:"var(--key)"},g);
+  el("line",{x1:ex,y1:ey0,x2:ex,y2:ey0+100,stroke:"var(--skin)","stroke-width":8},g);
+  el("line",{x1:ex-60,y1:ey0+100,x2:ex+60,y2:ey0+100,stroke:"var(--pu)","stroke-width":8},g);
+  el("text",{x:20,y:24,class:"lbl"},e,"saddle twists to follow unit B's roll");
+}
+["pit","yaw","rol","gap"].forEach(i=>$(i).addEventListener("input",draw));draw();
+</script>
+
+</body></html>

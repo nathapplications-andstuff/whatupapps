@@ -1,0 +1,213 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+</head><body>
+<title>Z-Spring Rail 3-Part</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: steel-shop drawing sheet; 3D viewport hero with bounce, then spec readout, parts, cost and a numbered manufacturing plan */
+:root{
+  --bg:#eceeef; --sheet:#f8f9fa; --ink:#15191d; --muted:#57606a; --line:#c8cfd6; --sky:#e3e7ea;
+  --accent:#d1561b; --ok:#2f8a4c; --warn:#c7362a;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111417; --sheet:#181d21; --ink:#e4e9ee; --muted:#95a0ab; --line:#2e363e; --sky:#161b1f;
+  --accent:#ff7a3d; --ok:#5cc47e; --warn:#ff6a5c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111417; --sheet:#181d21; --ink:#e4e9ee; --muted:#95a0ab; --line:#2e363e; --sky:#161b1f;
+  --accent:#ff7a3d; --ok:#5cc47e; --warn:#ff6a5c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(40px,8vw,66px)/.92 var(--display);margin:0}
+h2{font:700 26px/1.05 var(--display);margin:0}
+.lede{max-width:68ch;color:var(--muted);margin:0}
+.plate{background:var(--sheet);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
+.plate p{margin:0;max-width:70ch}
+#view{position:relative;width:100%;height:min(62vh,560px);min-height:340px;border:1px solid var(--line);background:var(--sky);touch-action:none}
+#view canvas{display:block;width:100%!important;height:100%!important}
+.hint{position:absolute;left:10px;bottom:8px;font:11px var(--mono);color:var(--muted);background:var(--sheet);padding:2px 6px;pointer-events:none}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button{font:500 12px var(--mono);padding:7px 11px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.bar label{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.bar input{flex:1;min-width:140px;accent-color:var(--accent)}
+.bar output{font:600 13px var(--mono);font-variant-numeric:tabular-nums;min-width:4ch}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fact{border-left:3px solid var(--accent);padding:4px 10px;min-width:0}
+.fact span{display:block;font:11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.fact b{font:600 19px/1.25 var(--mono);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums;width:100%;min-width:560px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+td.r,th.r{text-align:right}
+tr.tot td{font-weight:600;border-top:2px solid var(--ink)}
+ol.plan{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:0}
+ol.plan li{counter-increment:s;display:grid;grid-template-columns:3em 1fr auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+ol.plan li::before{content:counter(s,decimal-leading-zero);font:700 26px/1 var(--display);color:var(--accent)}
+ol.plan b{display:block}
+ol.plan span.who{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+ol.plan p{grid-column:2/4;font-size:14px;color:var(--muted);margin:0}
+.fig{overflow-x:auto;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding-block:8px}
+.fig svg{display:block;min-width:620px;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+svg .lbl{fill:var(--muted);font-size:11px}
+svg .hot{fill:var(--accent)}
+.warnbox{border-left:3px solid var(--warn);padding:6px 12px;font-size:14px}
+.warnbox b{color:var(--warn)}
+.note{font-size:13px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept F · 3-part rev B · C-legs, no base plates · 5160 spring steel</div>
+  <h1>Z-Spring Rail 3-Part</h1>
+  <p class="lede">Three heat-treated springs bolted at the corners: a 3 m taper-rolled rail leaf and two wide C-legs. Each leg is a 300 mm top run, one big R250 bend, and a 300 mm foot run that lies directly on the ground, so there are no base plates. The legs are width-tapered: 150 mm where they meet the rail and the ground, 300 mm at the far side of the bend where bending peaks, so every part works equally hard. The legs and rail both flex. Sized for a 180 lb rider landing at 5× bodyweight, rail 50 cm high. These are first-pass estimates, especially for the legs; strain-gauge the bends in the proof test.</p>
+</header>
+
+<section class="plate" aria-labelledby="v">
+  <h2 id="v">3D model</h2>
+  <div id="view"><div class="hint">drag to orbit · right-drag or two fingers to pan · scroll or pinch to zoom</div></div>
+  <div class="bar">
+    <button type="button" id="bounce" aria-pressed="false">▶ Bounce</button>
+    <button type="button" id="vIso">3/4</button><button type="button" id="vSide">Side</button><button type="button" id="vEnd">End</button>
+    <label for="ld">Load</label><input id="ld" type="range" min="0" max="100" value="0"><output id="ldo">0 %</output>
+  </div>
+</section>
+
+<section class="plate" aria-labelledby="sp">
+  <h2 id="sp">Spec</h2>
+  <div class="facts">
+    <div class="fact"><span>Rail leaf</span><b>60 mm, 8 → 25 → 8</b></div>
+    <div class="fact"><span>Rail span</span><b>3.0 m</b></div>
+    <div class="fact"><span>C-legs</span><b>8 mm, 150 → 300 → 150 wide</b></div>
+    <div class="fact"><span>Leg shape</span><b>2 runs, R250</b></div>
+    <div class="fact"><span>Rail flex + leg squash</span><b>≈ 30 + 12 cm</b></div>
+    <div class="fact"><span>Pop (75% return)</span><b>≈ 37 cm</b></div>
+    <div class="fact"><span>Bolts</span><b>corners only</b></div>
+    <div class="fact"><span>T-feet</span><b>450 mm wide</b></div>
+    <div class="fact"><span>Weight</span><b>≈ 77 kg</b></div>
+  </div>
+  <div class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="Side elevation of rail on C-legs">
+    <text x="20" y="22" class="lbl">SIDE ELEVATION</text>
+    <line x1="20" y1="215" x2="740" y2="215" stroke="var(--muted)"/>
+    <path d="M190 72 Q380 76 570 72" stroke="var(--ink)" stroke-width="4" fill="none"/>
+    <path d="M240 74 Q380 88 520 74" stroke="var(--ink)" stroke-width="8" fill="none"/>
+    <g fill="none" stroke="var(--ink)" stroke-width="5">
+      <path d="M190 70 L120 70 A72 72 0 0 0 120 213 L190 213"/>
+      <path d="M570 70 L640 70 A72 72 0 0 1 640 213 L570 213"/></g>
+    <rect x="178" y="60" width="28" height="20" fill="var(--accent)" opacity=".85"/><rect x="554" y="60" width="28" height="20" fill="var(--accent)" opacity=".85"/>
+    <line x1="190" y1="42" x2="570" y2="42" stroke="var(--muted)"/><text x="380" y="36" text-anchor="middle">rail span 3000 mm</text>
+    <line x1="730" y1="70" x2="730" y2="213" stroke="var(--muted)"/><text x="724" y="146" text-anchor="end">500 mm</text>
+    <text x="380" y="108" text-anchor="middle" class="lbl">rail leaf 8 → 25 → 8 mm, 60 mm wide</text>
+    <text x="40" y="150" class="lbl">R250</text>
+    <text x="200" y="200" class="lbl">foot run ends in a 450 mm T-foot under the rail corner</text>
+    <text x="440" y="56" class="hot">corner clamp, 4 × M12</text>
+  </svg></div>
+  <p class="note">Not to scale. The foot run is the base. Leg width follows the bending load: narrow (150 mm) at the clamp, widest (300 mm) at the outside of the R250 bend. The last 100 mm of each foot run flares into a 450 mm T-foot directly under the rail corner, which is where the load comes down and where bending is almost zero, so it adds stability without adding stress. Leg flex is a first-pass curved-beam estimate; the proof test sets the real number.</p>
+</section>
+
+<section class="plate" aria-labelledby="pr">
+  <h2 id="pr">Price, one unit (CAD estimates)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Detail</th><th class="r">Low</th><th class="r">High</th></tr></thead>
+    <tbody>
+      <tr><td>5160 spring steel</td><td>rail bar 75 × 28 mm + 8 mm leg plate, ≈ 90 kg bought</td><td class="r">$285</td><td class="r">$440</td></tr>
+      <tr><td>Waterjet blanks</td><td>2 width-tapered legs (≈ 1385 mm long) + rail, holes cut in</td><td class="r">$150</td><td class="r">$250</td></tr>
+      <tr><td>Rail: taper-roll, heat treat, peen</td><td>spring shop, 3.2 m part</td><td class="r">$400</td><td class="r">$900</td></tr>
+      <tr><td>Legs: roll R250, heat treat, peen</td><td>spring shop, 2 parts</td><td class="r">$350</td><td class="r">$800</td></tr>
+      <tr><td>Clamp plates + bolts</td><td>mild steel 12 mm, 8 × M12 grade 8, urethane liner</td><td class="r">$80</td><td class="r">$140</td></tr>
+      <tr><td>Coating</td><td>zinc-flake or powder coat</td><td class="r">$170</td><td class="r">$280</td></tr>
+      <tr><td>Your assembly + testing</td><td>≈ 6 h at $45/h</td><td class="r">$270</td><td class="r">$270</td></tr>
+      <tr class="tot"><td>Cost</td><td></td><td class="r">$1,705</td><td class="r">$3,080</td></tr>
+      <tr class="tot"><td>Price × 1.4</td><td></td><td class="r">$2,390</td><td class="r">$4,310</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">One-offs carry the shop's setup cost. For batches of 10, expect roughly 40–50% less per unit once taper-roll and bending dies are set.</p>
+</section>
+
+<section class="plate" aria-labelledby="mp">
+  <h2 id="mp">Manufacturing plan</h2>
+  <ol class="plan">
+    <li><b>Drawings</b><span class="who">you · 3 h</span><p>Rail DXF (60 mm wide, 8 → 25 → 8 mm parabolic, clamp holes only in the last 100 mm). Leg flat pattern about 1385 mm long: width 150 mm at the clamp end, widening along the top run to 300 mm at the middle of the R250 bend zone, then narrowing along the foot run and ending in a 450 × 100 mm T-foot. Round the T's inside corners to R20 so they don't start cracks. Clamp holes at the top. Clamp plates.</p></li>
+    <li><b>Buy steel</b><span class="who">you</span><p>5160 flat bar 75 × 28 mm × 3.2 m for the rail, 5160 plate 8 mm for the legs, mild steel 12 mm for the clamps.</p></li>
+    <li><b>Cut blanks and holes</b><span class="who">waterjet shop</span><p>Waterjet both leg blanks and every hole. Round the foot-run corners to 25 mm so they don't dig into the ground.</p></li>
+    <li><b>Taper-roll the rail</b><span class="who">spring shop</span><p>Hot-roll from 25 mm at the centre down to 8 mm over the last 300 mm at each end, then straighten.</p></li>
+    <li><b>Roll the C-legs</b><span class="who">spring shop</span><p>While soft, roll each leg through a 180° bend at R250 on a plate roll, checked against a full-size template so the top run sits exactly 500 mm above the foot run.</p></li>
+    <li><b>Harden and temper</b><span class="who">spring shop</span><p>All three springs: austenitize at about 845 °C, oil-quench in a fixture, temper to 44–48 HRC.</p></li>
+    <li><b>Shot-peen</b><span class="who">spring shop</span><p>Peen the rail's underside and the inside of each C-bend.</p></li>
+    <li><b>Coat</b><span class="who">coater</span><p>Zinc-flake or powder coat. No hot-dip galvanizing.</p></li>
+    <li><b>Assemble</b><span class="who">you · 2 h</span><p>At each corner: bottom clamp plate, leg top run, 3 mm urethane liner, rail end, top clamp plate, 4 × M12 grade 8, torqued in a cross pattern.</p></li>
+    <li><b>Proof test</b><span class="who">you · 4 h</span><p>150 kg static for 10 min, then 200 sandbag drops. Strain-gauge the inside of one C-bend and keep it under 700 MPa. Measure the real leg squash, and check the rail keeps at least 5 cm of clearance. Push the rail sideways at the top to check the T-feet stop it rocking, and check for sliding on concrete (add rubber dots if it slides). Re-torque the bolts.</p></li>
+  </ol>
+  <div class="warnbox"><b>Ask the spring shop:</b> one 3.2 m taper-rolled leaf plus two 300 mm-wide C-springs rolled at R250 from 8 mm 5160 plate, with fixture quench, temper and shot peening.</div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const L=3.0,H=0.508,RW=0.06,RWC=0.06,TC=0.025,TE=0.008,LW=0.30,LWMIN=0.15,TFW=0.45,TFL=0.10,LT=0.008,A=0.30,RB=0.25,TRAV=0.30,SQ=0.12;
+const host=$("view"),scene=new THREE.Scene(),renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;host.prepend(renderer.domElement);
+const cam=new THREE.PerspectiveCamera(35,1,0.05,100),ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.495;
+scene.add(new THREE.HemisphereLight(0xffffff,0x707880,0.7));const sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:20});scene.add(sun);
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.22}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;scene.add(gnd);
+let grid=null;const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function theme(){scene.background=new THREE.Color(css("--sky"));if(grid)scene.remove(grid);grid=new THREE.GridHelper(12,24,new THREE.Color(css("--muted")),new THREE.Color(css("--line")));grid.position.y=.001;scene.add(grid)}
+const mSteel=new THREE.MeshStandardMaterial({color:0x3b434b,roughness:.45,metalness:.6,side:THREE.DoubleSide});
+const mBase=new THREE.MeshStandardMaterial({color:0x6d757d,roughness:.6,metalness:.4});
+const mPU=new THREE.MeshStandardMaterial({color:0xd9a521,roughness:.85});
+const mCap=new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:.5,side:THREE.DoubleSide});
+const mClamp=new THREE.MeshStandardMaterial({color:0xd1561b,roughness:.5,metalness:.3});
+const part=new THREE.Group();scene.add(part);
+
+function ribbon(pts,mat){ // pts: {x,y,w,t} outer surface; thickness toward right-hand normal
+  const n=pts.length,nr=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],tx=b.x-a.x,ty=b.y-a.y,l=Math.hypot(tx,ty)||1;return[ty/l,-tx/l]});
+  const V=(p,k,s,inr)=>[p.x+nr[k][0]*(inr?p.t:0),p.y+nr[k][1]*(inr?p.t:0),s*p.w/2],arr=[];
+  for(let i=0;i<n-1;i++){const p=pts[i],q=pts[i+1],a0=V(p,i,-1,0),a1=V(p,i,1,0),b0=V(q,i+1,-1,0),b1=V(q,i+1,1,0),c0=V(p,i,-1,1),c1=V(p,i,1,1),d0=V(q,i+1,-1,1),d1=V(q,i+1,1,1);
+    arr.push(...a0,...b0,...b1,...a0,...b1,...a1, ...c0,...d1,...d0,...c0,...c1,...d1, ...a1,...b1,...d1,...a1,...d1,...c1, ...a0,...c0,...d0,...a0,...d0,...b0)}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(arr,3));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;part.add(m);
+}
+function leg(side,f){ // C-spring: top run outward, R250 bend down, foot run back inward on the ground
+  const x0=side*L/2,r=RB-SQ*f/2,yTop=2*r+LT,pts=[],t=LT,dmax=A+RB,push=(x,y)=>{const d=Math.abs(x-x0),foot=y<LT+0.03&&d<TFL+1e-6;pts.push({x,y,w:foot?TFW:Math.max(LWMIN,LW*d/dmax),t})};
+  for(let i=0;i<=14;i++)push(x0+side*A*i/14,yTop);
+  const cx=x0+side*A,cy=yTop-r;
+  for(let i=1;i<=24;i++){const a=i/24*Math.PI,ang=Math.PI/2-a;push(cx+side*Math.cos(ang)*r,cy+Math.sin(ang)*r)}
+  for(let i=1;i<=14;i++){const xx=cx-side*A*i/14;if(Math.abs(xx-x0)<TFL&&Math.abs(xx-x0)>TFL-A/14)push(x0+side*(TFL+0.002),yTop-2*r);push(xx,yTop-2*r)}
+  ribbon(pts,mSteel);
+  [0.014,-0.022].forEach(dy=>{const c=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.012,LW+0.04),mClamp);c.position.set(x0+side*0.03,yTop+dy,0);c.scale.z=(LWMIN+0.04)/(LW+0.04);c.castShadow=true;part.add(c)});
+}
+function build(f){
+  while(part.children.length){const o=part.children.pop();o.geometry&&o.geometry.dispose()}
+  const sag=TRAV*f,yEnd=2*(RB-SQ*f/2)+LT,rail=[];
+  for(let i=0;i<=120;i++){const x=-L/2+i/120*L,u=1-Math.abs(x)/(L/2),t=Math.max(TE,TC*Math.sqrt(Math.max(0,1-Math.abs(x)/(L/2))));
+    rail.push({x,y:yEnd-sag*(1-(2*x/L)**2),w:RW+(RWC-RW)*u,t})}
+  ribbon(rail,mSteel);
+  leg(1,f);leg(-1,f);
+}
+function fit(v){const d=v==="side"?[0,0.15,1]:v==="end"?[1,0.25,0.001]:[0.9,0.55,1];ctl.target.set(0,0.25,0);cam.position.copy(ctl.target).add(new THREE.Vector3(...d).normalize().multiplyScalar(4.6));
+  const on={side:"vSide",end:"vEnd",iso:"vIso"};["vSide","vEnd","vIso"].forEach(id=>$(id).setAttribute("aria-pressed",String(id===on[v])))}
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(host);
+let bouncing=false,t0=0;
+function frame(now){ctl.update();if(bouncing){const ph=((now-t0)/1500)%1,f=ph<0.5?Math.sin(ph*2*Math.PI):0;$("ld").value=Math.round(f*100);$("ldo").textContent=Math.round(f*100)+" %";build(f)}renderer.render(scene,cam);requestAnimationFrame(frame)}
+$("ld").addEventListener("input",()=>{$("ldo").textContent=$("ld").value+" %";build($("ld").value/100)});
+$("bounce").onclick=()=>{bouncing=!bouncing;$("bounce").setAttribute("aria-pressed",bouncing);$("bounce").textContent=bouncing?"❚❚ Pause":"▶ Bounce";t0=performance.now()};
+$("vIso").onclick=()=>fit("iso");$("vSide").onclick=()=>fit("side");$("vEnd").onclick=()=>fit("end");
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)$("bounce").hidden=true;
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",theme);new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+theme();resize();build(0);fit("iso");requestAnimationFrame(frame);
+</script>
+
+</body></html>

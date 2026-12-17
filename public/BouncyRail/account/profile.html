@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="account.css">
+<script src="../nav.js" defer></script>
+<script src="../auth.js" defer></script>
+<script src="account.js" defer></script>
+</head>
+<body data-account="profile">
+<div class="wrap">
+<header>
+  <div class="eyebrow">Account</div>
+  <h1>Profile</h1>
+  <p class="lede">The name and email you are signed in with.</p>
+</header>
+<div id="profileOut" class="sheet">
+  <p>You are not signed in.</p>
+  <div class="row">
+    <a class="btn" href="sign-in.html">Sign in</a>
+    <a class="btn ghost" href="create.html">Create account</a>
+  </div>
+</div>
+<div id="profileIn" class="sheet" hidden>
+  <p>You are signed in as</p>
+  <p id="profileName"></p>
+  <p class="note" id="profileEmail"></p>
+  <p class="note" id="profileVerified"></p>
+  <button type="button" id="signOutBtn">Sign out</button>
+</div>
+</div>
+</body>
+</html>

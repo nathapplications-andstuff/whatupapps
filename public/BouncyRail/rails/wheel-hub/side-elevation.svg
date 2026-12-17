@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="900" viewBox="0 0 1680 900">
+<rect width="1680" height="900" fill="#fff"/>
+<rect x="16" y="16" width="1648" height="868" fill="none" stroke="#111" stroke-width="2"/>
+<text x="40" y="54" font-family="Arial, sans-serif" font-size="28" font-weight="700">WISHBONE WHEEL-HUB</text>
+<text x="40" y="82" font-family="Consolas, monospace" font-size="16">SIDE ELEVATION · factory shock eye · to scale · FR-WH2</text>
+<text x="40" y="112" font-family="Arial, sans-serif" font-size="16">2 in pipe through the knuckle bore. Split sleeve. Left bolt, right bore slides. Shock drained. Pop ≈ 14 cm. Mass ≈ 92 kg.</text>
+<text x="40" y="138" font-family="Arial, sans-serif" font-size="16">Soft solder will not hold a landing. No welds on the pipe. Hub stays in the pile.</text>
+<line x1="40" y1="620" x2="1560" y2="620" stroke="#333"/>
+<rect x="59.3" y="525.5" width="264.6" height="94.5" fill="#2a2e32" stroke="#111"/>
+<rect x="1116.1" y="525.5" width="264.6" height="94.5" fill="#2a2e32" stroke="#111"/>
+<rect x="90.0" y="415.7" width="1260.0" height="25.4" fill="#e7ebef" stroke="#111"/>
+<line x1="139.1" y1="525.5" x2="300.0" y2="443.5" stroke="#24303a" stroke-width="6"/><line x1="219.5" y1="525.5" x2="219.5" y2="484.5" stroke="#8a5a3c" stroke-width="5"/><line x1="1300.9" y1="525.5" x2="1140.0" y2="443.5" stroke="#24303a" stroke-width="6"/><line x1="1220.5" y1="525.5" x2="1220.5" y2="484.5" stroke="#8a5a3c" stroke-width="5"/>
+<text x="720" y="401" text-anchor="middle" font-family="Arial" font-size="16">pipe 3000 · knuckles 2000 · overhang 500 · rail top 486</text>
+<text x="40" y="860" font-family="Arial" font-size="15">Mag height 225. Eye about 127 above the mag. A stop bracket holds the wishbone. Factory eye only: the 41% hole meets the mag.</text>
+</svg>

@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bouncy Rail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4;
+  --accent:#e2591b; --glass:#5f9e8f; --saddle:#8a63a8; --ok:#2f8a4c;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --accent:#ff7a3d; --glass:#5aa894; --saddle:#b48ad6; --ok:#5cc47e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --accent:#ff7a3d; --glass:#5aa894; --saddle:#b48ad6; --ok:#5cc47e; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));
+  padding-top:max(28px,env(safe-area-inset-top));padding-bottom:max(64px,env(safe-area-inset-bottom))}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+a{color:inherit}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(52px,10vw,88px)/.9 var(--display);margin:0}
+.lede{max-width:62ch;margin:0;font-size:18px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:1px solid var(--line);padding:8px 10px;background:var(--sheet)}
+nav a:hover{border-color:var(--accent);color:var(--accent)}
+h2{font:700 clamp(28px,4vw,40px)/1 var(--display);margin:0}
+h3{font:700 26px/1.05 var(--display);margin:0}
+h3 a{text-decoration:none}
+.plate{background:var(--sheet);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
+.concept{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:22px;align-items:center}
+@media (max-width:800px){.concept{grid-template-columns:1fr}}
+.concept p{margin:0;max-width:62ch}
+.scheme{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line)}
+.scheme text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{border-left:3px solid var(--ink);padding:2px 10px}
+.kpi b{display:block;font:700 28px/1 var(--display);font-variant-numeric:tabular-nums}
+.kpi span{font:11px/1.3 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.callout{border-left:4px solid var(--accent);padding:2px 14px;display:flex;flex-direction:column;gap:6px}
+.callout b{font:700 28px/1.05 var(--display)}
+.callout p{margin:0;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:500 13px/1 var(--mono);text-decoration:none;background:var(--accent);color:#fff;border:1px solid var(--accent);padding:10px 12px}
+.btn:hover{color:#fff;filter:brightness(1.05)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--sheet);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.card img{width:100%;height:168px;object-fit:cover;object-position:center 30%;background:#fff;border-bottom:1px solid var(--line);display:block}
+.card .body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;font:12px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.facts span{color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.files a{font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:1px solid var(--line);padding:6px 8px}
+.files a:hover{border-color:var(--accent);color:var(--accent)}
+.mark{width:14px;height:8px;display:inline-block;margin-right:6px;vertical-align:baseline}
+table{border-collapse:collapse;width:100%;font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+td.n,th.n{text-align:right}
+.note{font-size:13px;color:var(--muted);margin:0;max-width:75ch}
+footer{border-top:1px solid var(--line);padding-top:12px}
+.stage-head{display:flex;flex-direction:column;gap:6px}
+.stage-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:14px;align-items:stretch}
+@media (max-width:800px){.stage-grid{grid-template-columns:1fr}}
+#rideView{position:relative;height:min(62vh,520px);min-height:300px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+#rideView canvas{display:block;width:100%!important;height:100%!important}
+.hint{position:absolute;left:10px;bottom:8px;font:11px/1.3 var(--mono);color:var(--muted);background:var(--sheet);padding:2px 6px;pointer-events:none}
+.studio-peek{display:flex;flex-direction:column;min-height:220px;text-decoration:none;color:inherit;background:var(--sheet);border:1px solid var(--line)}
+.studio-peek:hover{border-color:var(--accent);color:inherit}
+#studioView{position:relative;flex:1;min-height:220px;background:var(--bg)}
+#studioView canvas{display:block;width:100%!important;height:100%!important;pointer-events:none}
+.peek-copy{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-top:1px solid var(--line)}
+.peek-copy b{font:700 26px/1 var(--display)}
+.ride-tools,.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ride-prefs{display:flex;flex-direction:column;gap:12px;margin:0;border:1px solid var(--line);background:var(--sheet);padding:12px}
+.ride-prefs legend{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 4px}
+.ride-views{display:flex;gap:6px;flex-wrap:wrap}
+.ride-views button{font:500 12px/1 var(--mono);padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ride-views button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.ctl{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ctl label{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums}
+.ride-prefs select{font:13px var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:4px}
+.ride-prefs input[type=range]{width:100%;accent-color:var(--accent)}
+.ro{display:flex;flex-wrap:wrap;gap:6px 20px;font:13px/1.4 var(--mono);color:var(--muted)}
+.ro b{color:var(--ink);font-variant-numeric:tabular-nums}
+.part-colors{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.part-colors .note{flex-basis:100%;margin:0}
+.swatch{display:flex;align-items:center;gap:6px;font:500 11px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.swatch input[type=color]{width:36px;height:24px;padding:0;border:1px solid var(--line);background:transparent;cursor:pointer}
+.share{gap:6px}
+.share .note{flex-basis:100%;margin:0}
+.share button{font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;background:var(--sheet);color:var(--ink);border:1px solid var(--line);padding:6px 8px;cursor:pointer}
+.share button:hover{border-color:var(--accent);color:var(--accent)}
+.check{display:flex;gap:6px;align-items:center;font:500 12px/1.2 var(--mono)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.estimate-line{margin:0}
+.estimate{font:700 28px/1 var(--display);text-decoration:none;color:var(--ink);font-variant-numeric:tabular-nums}
+.estimate:hover{color:var(--accent)}
+.estimate-line span{display:block;font:11px/1.3 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+td .estimate{font:500 13px/1.3 var(--mono)}
+.card .btn,.card .assembly-dl{align-self:flex-start}
+#gifResult{max-width:640px;border:1px solid var(--line);background:var(--sheet)}
+dialog{border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:18px;max-width:440px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-size:32px}
+dialog label{display:flex;flex-direction:column;gap:4px;font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+dialog input,dialog select{font:14px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:8px}
+dialog form{display:flex;flex-direction:column;gap:10px}
+[hidden]{display:none !important}
+</style>
+<link rel="stylesheet" href="nav.css">
+<script src="nav.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Flex Rail · concept index · Nov 2026</div>
+  <h1>Bouncy Rail</h1>
+  <p class="lede">A grind rail that is also a spring. A landing bends it, the bend stores the energy, and the rail gives that energy back as pop.</p>
+  <nav aria-label="On this page">
+    <a href="#ride">Ride</a>
+    <a href="#concept">Concept</a>
+    <a href="#build">What to build</a>
+    <a href="#studies">Shape studies</a>
+    <a href="#rails">Steel rails</a>
+    <a href="#flex">Flex system</a>
+    <a href="map/place-rail.html">Map</a>
+    <a href="studies/minimum-blueprint.html">Short blueprint</a>
+    <a href="shop/order.html">Order</a>
+    <a href="account/sign-in.html">Sign in</a>
+    <a href="account/create.html">Create account</a>
+    <a href="account/profile.html">Profile</a>
+    <a href="account/inbox.html">Email inbox</a>
+  </nav>
+</header>
+
+<section id="ride" aria-labelledby="ride-title">
+  <div class="stage-head">
+    <h2 id="ride-title">Ride the scroll rail</h2>
+    <p class="note">The same rider as the GIF page bounces on the rail, with the same hop, compress, and pop. The default rider stays blacked out. Set the rail, its size, and a color for the rail and each part. Upload a photo, or sign in and use one you saved from a social network, then black that out if you want. Create a GIF, add a background, then save or share it. The GIF, the <a href="studies/minimum-blueprint.html">short 3D blueprint</a>, and the scene pictures are free to post. Put <span data-shop-handle>@bouncyrail</span> in the description. At 10,000 likes that post covers the production cost of any rail. Assembly files download with a <a href="shop/order.html">paid subscription</a>. First payment is built first.</p>
+  </div>
+  <div class="stage-grid">
+    <div id="rideView" role="img" aria-label="Scroll rail with a blacked-out rider bouncing">
+      <div class="hint">drag to orbit · scroll to zoom · click a part to look close</div>
+    </div>
+    <a class="studio-peek" id="studioPeek" href="flex/flex-rail-studio.html">
+      <div id="studioView"><span class="hint">Flex units</span></div>
+      <div class="peek-copy">
+        <span class="tag">Flex Rail Studio</span>
+        <b>Draw a line of rails</b>
+        <span class="note">Open the studio</span>
+      </div>
+    </a>
+  </div>
+  <fieldset class="ride-prefs" id="ridePrefs">
+    <legend>Rail preferences</legend>
+    <div class="ride-views">
+      <button type="button" id="viewSide" aria-pressed="false">Side</button>
+      <button type="button" id="viewTop" aria-pressed="false">Top</button>
+      <button type="button" id="viewIso" aria-pressed="true">3/4</button>
+      <button type="button" id="grindCap" data-scroll aria-pressed="true">Grind cap</button>
+    </div>
+    <div class="ctrls">
+      <div class="ctl"><label for="rideKind">Rail</label><select id="rideKind"></select></div>
+      <div class="ctl"><label for="rideLoad">Load</label><output id="rideLoadOut" for="rideLoad">0 %</output><input id="rideLoad" type="range" min="0" max="100" value="0"></div>
+      <div class="ctl"><label for="rideD" id="rideDLabel">Scroll height</label><output id="rideDOut" for="rideD">50 cm</output><input id="rideD" type="range" min="0.35" max="0.8" step="0.05" value="0.5"></div>
+      <div class="ctl"><label for="rideL">Span</label><output id="rideLOut" for="rideL">3.0 m</output><input id="rideL" type="range" min="2" max="4" step="0.1" value="3"></div>
+      <div class="ctl"><label for="rideBc">Rail width</label><output id="rideBcOut" for="rideBc">60 mm</output><input id="rideBc" type="range" min="40" max="120" step="5" value="60"></div>
+      <div class="ctl"><label for="rideBe" id="rideBeLabel">Scroll width</label><output id="rideBeOut" for="rideBe">300 mm</output><input id="rideBe" type="range" min="150" max="450" step="10" value="300"></div>
+      <div class="ctl"><label for="rideM">Rider weight</label><output id="rideMOut" for="rideM">180 lb</output><input id="rideM" type="range" min="100" max="260" step="5" value="180"></div>
+    </div>
+    <div class="ro" id="rideScrollRead">
+      <span>Travel <b id="readTravel"></b></span>
+      <span>Pop <b id="readPop"></b></span>
+      <span>Centre thickness <b id="readCentre"></b></span>
+      <span><span id="readScrollLabel">Scroll thickness</span> <b id="readScroll"></b></span>
+      <span>Weight <b id="readMass"></b></span>
+    </div>
+    <p class="note" id="rideKindNote"></p>
+    <div class="part-colors" id="partColors" aria-label="Rail and part colors"></div>
+  </fieldset>
+  <div class="ride-tools">
+    <button type="button" id="pauseRide" aria-pressed="true">Pause</button>
+    <button type="button" id="uploadBtn">Upload a photo</button>
+    <input id="photoFile" type="file" accept="image/*" hidden>
+    <button type="button" id="socialBtn">Use a social photo</button>
+    <label class="check"><input id="blackout" type="checkbox" checked disabled> Black out the rider</label>
+    <button type="button" class="btn ghost" id="bgBtn">Add background image</button>
+    <input id="bgFile" type="file" accept="image/*" hidden>
+    <button type="button" id="clearBg" hidden>Remove background</button>
+    <button type="button" class="btn" id="makeGif">Create GIF</button>
+    <button type="button" class="btn ghost" id="saveGif" disabled>Save GIF to this device</button>
+  </div>
+  <div class="share" id="shareBar" hidden>
+    <p class="note" id="shareLabel">Share the GIF. Put <span data-shop-handle>@bouncyrail</span> in the description. 10,000 likes covers one rail.</p>
+    <button type="button" id="shareNative" data-share="device">Share</button>
+    <button type="button" data-share="x">X</button>
+    <button type="button" data-share="facebook">Facebook</button>
+    <button type="button" data-share="instagram">Instagram</button>
+    <button type="button" data-share="tiktok">TikTok</button>
+    <button type="button" data-share="reddit">Reddit</button>
+    <button type="button" data-share="pinterest">Pinterest</button>
+    <button type="button" data-share="linkedin">LinkedIn</button>
+    <button type="button" data-share="whatsapp">WhatsApp</button>
+    <button type="button" data-share="telegram">Telegram</button>
+    <button type="button" data-share="email">Email</button>
+  </div>
+  <p class="note" id="rideStatus" role="status">Loading the default rider.</p>
+  <img id="gifResult" alt="GIF of the rider bouncing on the scroll rail" hidden>
+  <p class="note"><a href="map/place-rail.html">Place the studio rails on a map</a></p>
+  <dialog id="socialDialog" aria-labelledby="socialTitle">
+    <div class="row">
+      <h2 id="socialTitle">Social photo</h2>
+      <button type="button" id="socialClose">Close</button>
+    </div>
+    <form id="loginForm">
+      <p class="note">Sign in with a verified email to use a photo from a social network. This does not log in to Instagram, Facebook, X, or TikTok. <a href="account/create.html">Create an account</a> with Google or email.</p>
+      <label for="loginEmail">Email <input id="loginEmail" name="email" type="email" autocomplete="email" required></label>
+      <label for="loginPass">Password <input id="loginPass" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+      <p class="note" id="loginError" role="alert"></p>
+      <div class="row">
+        <button type="submit" id="loginSubmit">Sign in</button>
+        <button type="button" id="loginGoogle">Continue with Google</button>
+      </div>
+    </form>
+    <form id="socialForm" hidden>
+      <p class="note">Signed in as <b id="signedInName"></b>. Paste a direct image link, or choose a photo you saved from that network.</p>
+      <label for="socialNetwork">Network
+        <select id="socialNetwork">
+          <option>Instagram</option>
+          <option>Facebook</option>
+          <option>X</option>
+          <option>TikTok</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label for="socialUrl">Image address <input id="socialUrl" type="url" placeholder="https://"></label>
+      <label for="socialFile">Saved photo <input id="socialFile" type="file" accept="image/*"></label>
+      <div class="row">
+        <button type="submit" id="socialUse">Use this photo</button>
+        <button type="button" id="logoutBtn">Sign out</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+
+<section class="plate" id="concept" aria-labelledby="concept-title">
+  <h2 id="concept-title">The idea</h2>
+  <div class="concept">
+    <div>
+      <p>Every page in this folder is a way to build that spring. Some pages are a single rail you can fabricate. Some are a system of short flex units joined into a line, a bank, or a corner. The studies ask a prior question: which shape and which material store the most energy for the least weight.</p>
+      <p>The steel rails share one design case so their pop can be compared. An 82 kg rider lands at about 4 kN, five times body weight. The rail stores roughly 800 J and is aimed at about 37 cm of pop. Those figures are hand calculations. Build one, then proof-test it before anyone else rides it.</p>
+    </div>
+    <svg class="scheme" viewBox="0 0 420 220" role="img" aria-label="A rail at rest, the same rail dipped under a landing, and an arrow for the pop on the way back up">
+      <line x1="24" y1="176" x2="396" y2="176" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M70 176 V150 H86 V176 M334 176 V150 H350 V176" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M86 118 C150 118 180 108 210 108 C240 108 270 118 334 118" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="M86 156 C160 156 180 150 210 150 C240 150 260 156 334 156" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <path d="M210 96 V48" stroke="var(--accent)" stroke-width="2" marker-end="url(#pop)"/>
+      <path d="M248 70 V132" stroke="currentColor" stroke-width="1.5" marker-end="url(#land)"/>
+      <defs>
+        <marker id="pop" viewBox="0 0 10 10" refX="5" refY="2" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 8 L5 2 L8 8" fill="none" stroke="var(--accent)" stroke-width="1.4"/></marker>
+        <marker id="land" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 2 L5 8 L8 2" fill="none" stroke="currentColor" stroke-width="1.4"/></marker>
+      </defs>
+      <text x="196" y="40">pop</text>
+      <text x="256" y="68">landing</text>
+      <text x="24" y="200">solid · at rest</text>
+      <text x="230" y="200" fill="var(--accent)">dashed · under the landing</text>
+    </svg>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>82 kg</b><span>rider</span></div>
+    <div class="kpi"><b>4 kN</b><span>design landing</span></div>
+    <div class="kpi"><b>~800 J</b><span>energy stored</span></div>
+    <div class="kpi"><b>~37 cm</b><span>pop, estimated</span></div>
+  </div>
+</section>
+
+<section class="plate" id="build" aria-labelledby="build-title">
+  <div class="callout">
+    <b id="build-title">Build the coil spring rail first.</b>
+    <p>It is the prototype. About $2,310 CAD and 1–2 weeks, with no spring shop: two car rear coils on swing arms, a welder, and a drill press. Swap the coils, or move them between three holes, until the pop feels right. Then order a parabolic leaf or a Z-spring once, to that feel. The leaf and the Z-spring are lighter to live with, and they wait 3–6 weeks on a spring shop.</p>
+  </div>
+  <div class="row">
+    <a class="btn" href="docs/manufacturing-comparison.html">Manufacturing comparison</a>
+    <a class="btn ghost" href="rails/coil-spring/drawing.png">Coil spring drawing</a>
+    <a class="btn ghost" href="rails/coil-spring/blueprints.pdf">Blueprints</a>
+    <a class="btn ghost" href="rails/coil-spring/assembly-steps.pdf">Assembly steps</a>
+  </div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr><th></th><th class="n">Price, CAD</th><th class="n">Calendar</th><th class="n">Mass</th><th class="n">Travel</th><th>Why it is here</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Coil spring</td><td class="n"><a class="estimate" href="docs/price-estimates.html#coil" data-rail="coil">$2,310</a></td><td class="n">1–2 wk</td><td class="n">130 kg</td><td class="n">34 cm</td><td>Bought coils, all shop work is welding. Tunable after it is built.</td></tr>
+      <tr><td>One-piece coil</td><td class="n"><a class="estimate" href="docs/price-estimates.html#one-piece" data-rail="one-piece">$2,940</a></td><td class="n">3–6 wk</td><td class="n">125 kg</td><td class="n">18 cm</td><td>One 5160 bar wound into both coils and the rail. No welds and no pins.</td></tr>
+      <tr><td>Conic coil</td><td class="n"><a class="estimate" href="docs/price-estimates.html#conic" data-rail="conic">$3,150</a></td><td class="n">3–6 wk</td><td class="n">145 kg</td><td class="n">22 cm</td><td>The same bar, wound from Ø700 at the floor to Ø300 at the rail. No welds and no pins.</td></tr>
+      <tr><td>Parabolic leaf</td><td class="n"><a class="estimate" href="docs/price-estimates.html#parabolic" data-rail="parabolic">$3,290</a></td><td class="n">3–6 wk</td><td class="n">118 kg</td><td class="n">38 cm</td><td>One custom 5160 leaf. The shape study’s best steel spring.</td></tr>
+      <tr><td>Z-spring, 3 parts</td><td class="n"><a class="estimate" href="docs/price-estimates.html#z-spring" data-rail="z-spring">$3,346</a></td><td class="n">3–6 wk</td><td class="n">77 kg</td><td class="n">42 cm</td><td>Lightest. No moving joints. Three custom springs to assemble.</td></tr>
+      <tr><td>Torsion bar</td><td class="n"><a class="estimate" href="docs/price-estimates.html#torsion" data-rail="torsion">$2,800</a></td><td class="n">2–4 wk</td><td class="n">79 kg</td><td class="n">34 cm</td><td>Two straight 5160 bars outboard of a 2 m pipe. Same pop. The shank has to stay smooth.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Each price is the make cost plus 40% profit, Québec, November 2026. <a href="docs/price-estimates.html">Open the price</a> for every line. Your own hours are extra. The coil rail’s springs sit preloaded: jack the arms down before unbolting a top stop.</p>
+</section>
+
+<section id="studies" aria-labelledby="studies-title">
+  <h2 id="studies-title">Shape studies</h2>
+  <p class="note">These pages try the spring before a rail is detailed. The 3D page has every rail type in one menu. The GIF page puts a rollerblading photo on the rail you pick.</p>
+  <div class="cards">
+    <article class="card">
+      <div class="body">
+        <div class="tag">Study</div>
+        <h3><a href="studies/pop-spring-shapes.html">Pop Spring Shapes</a></h3>
+        <p>Eight spring shapes, same 3 m span, same peak stress, same energy stored. A single parabolic leaf uses the steel hardest. Glass-faced hickory is the lightest build on the page, about 6 kg for 1 kJ.</p>
+        <div class="facts"><span>Travel <b>50 cm</b></span><span>Best steel <b>parabolic leaf</b></span></div>
+        <div class="files"><a href="studies/pop-spring-shapes.html">Open the study</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <div class="tag">Study · 3D</div>
+        <h3><a href="studies/scroll-rail-3d.html">Rail 3D</a></h3>
+        <p>Every rail in one view: the glass-faced maple scroll, the Z-spring, the parabolic leaf, the C-coil, the coil spring, the one-piece coil, the conic coil, the wheel-hub, the wishbone wheel-hub, the torsion bar, and a flex unit. Pick one from the menu and bounce it. The scroll is still one continuous part, sized live for the rider, span, and scroll height.</p>
+        <div class="facts"><span>Material <b>glass-faced maple</b></span><span>Rails <b>11</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#scroll" data-rail="scroll">$2,558</a> <span>CAD with 40% profit</span></p>
+        <div class="files"><a href="studies/scroll-rail-3d.html">Open the model</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <div class="tag">Study · GIF</div>
+        <h3><a href="studies/rider-gif.html">Rider GIF</a></h3>
+        <p>Load a photo of you rollerblading, or start from the sample cutout. The page makes a GIF of that rider bouncing on the rail you pick, or sliding the line drawn in the studio.</p>
+        <div class="facts"><span>Output <b>bouncy-rail.gif</b></span><span>Sample <b>rollerblading photo</b></span></div>
+        <div class="files"><a href="studies/rider-gif.html">Open the GIF page</a> · <a href="reference/rider-cutout.png" download="rollerblading.png">Download the sample photo</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <div class="tag">Study · catalogue</div>
+        <h3><a href="New files/Metal Spring Atlas.html">Metal Spring Atlas</a></h3>
+        <p>Fourteen metal springs, grouped by how the steel is loaded. Each one notes where it is used, how a shop makes it, and whether it could be a pop rail.</p>
+        <div class="facts"><span>Steels <b>5160, 9254</b></span><span>Shapes <b>14</b></span></div>
+        <div class="files"><a href="New files/Metal Spring Atlas.html">Open the atlas</a></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="rails" aria-labelledby="rails-title">
+  <h2 id="rails-title">Steel rails</h2>
+  <p class="note">Each design has its own folder: the interactive page, the shop drawing, the assembly sheets, and the print files. The coil spring rail was drawn as a shop sheet and has no interactive page yet.</p>
+  <div class="cards">
+    <article class="card">
+      <a href="rails/coil-spring/drawing.png"><img src="rails/coil-spring/rider-scene.png" alt="Coil spring rail scene: a round tube on swing arms, with a car coil under each arm"></a>
+      <div class="body">
+        <div class="tag">FR · prototype</div>
+        <h3><a href="rails/coil-spring/drawing.png">Coil Spring Rail</a></h3>
+        <p>A 76 mm tube on two swing arms. Each arm compresses a car rear coil. Three perch holes change the rate after the frame is welded. Four pivots will wear; the coils will not, and a wrecker spring replaces one the same day.</p>
+        <div class="facts"><span>Pop <b>~37 cm</b></span><span>Rate <b>10 N/mm</b></span><span>Mass <b>130 kg</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#coil" data-rail="coil">$2,310</a> <span>CAD with 40% profit</span></p>
+        <a class="btn ghost assembly-dl" href="rails/coil-spring/assembly-steps.pdf" download="coil-spring-assembly-blueprints.pdf">Download assembly blueprints</a>
+        <div class="files">
+          <a href="rails/coil-spring/drawing.png">Drawing</a>
+          <a href="rails/coil-spring/parts.png">Parts</a>
+          <a href="rails/coil-spring/blueprints.pdf">Blueprints</a>
+          <a href="rails/coil-spring/assembly-steps.pdf">Assembly</a>
+          <a href="rails/coil-spring/stl-pack.zip">STL pack</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a href="rails/one-piece-coil/one-piece-coil-rail.html"><img src="rails/one-piece-coil/rider-scene.png" alt="One-piece coil rail: a rider over a straight bar with a coil spring at each end"></a>
+      <div class="body">
+        <div class="tag">FR-OP1</div>
+        <h3><a href="rails/one-piece-coil/one-piece-coil-rail.html">One-Piece Coil Rail</a></h3>
+        <p>One 5160 bar, Ø34, wound hot into a coil, a straight rail, and a second coil. The pigtails bring the rail out on the coil axis. Two foot bars and six clamps hold the bottom turns. No welds on the finished bar, and no pins.</p>
+        <div class="facts"><span>Pop <b>~17 cm</b></span><span>Travel <b>~18 cm</b></span><span>Mass <b>125 kg</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#one-piece" data-rail="one-piece">$2,940</a> <span>CAD with 40% profit</span></p>
+        <a class="btn ghost assembly-dl" href="rails/one-piece-coil/assembly-steps.pdf" download="one-piece-coil-assembly-blueprints.pdf">Download assembly blueprints</a>
+        <div class="files">
+          <a href="rails/one-piece-coil/one-piece-coil-rail.html">Open the study</a>
+          <a href="rails/one-piece-coil/drawing.png">Drawing</a>
+          <a href="rails/one-piece-coil/parts.png">Parts</a>
+          <a href="rails/one-piece-coil/blueprints.pdf">Blueprints</a>
+          <a href="rails/one-piece-coil/assembly-steps.pdf">Assembly</a>
+          <a href="rails/one-piece-coil/stl-pack.zip">STL pack</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a href="rails/conic-coil/conic-coil-rail.html"><img src="rails/conic-coil/rider-scene.png" alt="Conic coil rail: a rider over a straight bar with a cone-shaped spring at each end"></a>
+      <div class="body">
+        <div class="tag">FR-CN1</div>
+        <h3><a href="rails/conic-coil/conic-coil-rail.html">Conic Coil Rail</a></h3>
+        <p>One 5160 bar, Ø34, wound hot from Ø700 at the floor to Ø300 under the rail, then straight, then down the other cone. The wide turns at the floor make each end 18.3 N/mm. Two foot bars and six clamps hold the bottom turns. No welds on the finished bar, and no pins.</p>
+        <div class="facts"><span>Pop <b>~21 cm</b></span><span>Travel <b>~22 cm</b></span><span>Mass <b>145 kg</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#conic" data-rail="conic">$3,150</a> <span>CAD with 40% profit</span></p>
+        <a class="btn ghost assembly-dl" href="rails/conic-coil/assembly-steps.pdf" download="conic-coil-assembly-blueprints.pdf">Download assembly blueprints</a>
+        <div class="files">
+          <a href="rails/conic-coil/conic-coil-rail.html">Open the study</a>
+          <a href="rails/conic-coil/drawing.png">Drawing</a>
+          <a href="rails/conic-coil/parts.png">Parts</a>
+          <a href="rails/conic-coil/blueprints.pdf">Blueprints</a>
+          <a href="rails/conic-coil/assembly-steps.pdf">Assembly</a>
+          <a href="rails/conic-coil/stl-pack.zip">STL pack</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a href="rails/parabolic-leaf/parabolic-leaf-rail.html"><img src="rails/parabolic-leaf/rider-scene.png" alt="Parabolic leaf rail scene: one arched spring-steel leaf between two stands"></a>
+      <div class="body">
+        <div class="tag">FR-PL1</div>
+        <h3><a href="rails/parabolic-leaf/parabolic-leaf-rail.html">Parabolic Leaf Rail</a></h3>
+        <p>The leaf is the spring and the grind surface. It hangs like a truck spring: a fixed eye one end, a swinging shackle the other, camber so it can flatten. Rev B stands on wide sleds with a tie bar, so it needs no floor anchors.</p>
+        <div class="facts"><span>Pop <b>~37 cm</b></span><span>Leaf <b>80 × 20 mm</b></span><span>Mass <b>118 kg</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#parabolic" data-rail="parabolic">$3,290</a> <span>CAD with 40% profit</span></p>
+        <a class="btn ghost assembly-dl" href="rails/parabolic-leaf/assembly-steps.pdf" download="parabolic-leaf-assembly-blueprints.pdf">Download assembly blueprints</a>
+        <div class="files">
+          <a href="rails/parabolic-leaf/parabolic-leaf-rail.html">Open the study</a>
+          <a href="rails/parabolic-leaf/drawing.png">Drawing</a>
+          <a href="rails/parabolic-leaf/blueprints.pdf">Blueprints</a>
+          <a href="rails/parabolic-leaf/assembly-steps.pdf">Assembly</a>
+          <a href="rails/parabolic-leaf/stl-pack.zip">STL pack</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a href="rails/z-spring/z-spring-rail.html"><img src="rails/z-spring/model-preview.png" alt="Printable model of the Z-spring rail: a leaf with a wide C-leg at each end"></a>
+      <div class="body">
+        <div class="tag">Concept F · rev B</div>
+        <h3><a href="rails/z-spring/z-spring-rail.html">Z-Spring Rail, 3 parts</a></h3>
+        <p>Three 5160 springs bolted at the corners: a taper-rolled rail leaf and two wide C-legs. The legs lie on the ground, so there are no base plates and no pivots. Lightest of the steel rails, and the simplest to assemble once the spring shop is done.</p>
+        <div class="facts"><span>Pop <b>~37 cm</b></span><span>Travel <b>~42 cm</b></span><span>Mass <b>77 kg</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#z-spring" data-rail="z-spring">$3,346</a> <span>CAD with 40% profit</span></p>
+        <a class="btn ghost assembly-dl" href="rails/z-spring/assembly-steps.pdf" download="z-spring-assembly-blueprints.pdf">Download assembly blueprints</a>
+        <div class="files">
+          <a href="rails/z-spring/z-spring-rail.html">Open the study</a>
+          <a href="New files/Z-Spring Rail 3-Part.html">3D render</a>
+          <a href="rails/z-spring/side-elevation.svg">Elevation</a>
+          <a href="rails/z-spring/blueprints.pdf">Blueprints</a>
+          <a href="rails/z-spring/assembly-steps.pdf">Assembly</a>
+          <a href="rails/z-spring/stl-pack.zip">STL pack</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a href="rails/c-coil/c-coil-rail.html"><img src="rails/c-coil/rider-scene.png" alt="C-coil rail scene: a pipe rail on C-shaped spring legs with car coils tucked inside"></a>
+      <div class="body">
+        <div class="tag">FR-CL1</div>
+        <h3><a href="rails/c-coil/c-coil-rail.html">C-Coil Rail</a></h3>
+        <p>Each end is a C bent from spring-steel plate, with car coils standing inside it. The C flexes, so the floor joint is the steel itself. A rocking saddle keeps the 2″ pipe level. Two moving joints, against four on the swing-arm coil rail. Add a second row of coils to stiffen it.</p>
+        <div class="facts"><span>Pop <b>~34 cm</b></span><span>Joints <b>2</b></span><span>Mass <b>120 kg</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#c-coil" data-rail="c-coil">$2,828</a> <span>CAD with 40% profit</span></p>
+        <a class="btn ghost assembly-dl" href="rails/c-coil/assembly-steps.pdf" download="c-coil-assembly-blueprints.pdf">Download assembly blueprints</a>
+        <div class="files">
+          <a href="rails/c-coil/c-coil-rail.html">Open the study</a>
+          <a href="rails/c-coil/drawing.png">Drawing</a>
+          <a href="rails/c-coil/blueprints.pdf">Blueprints</a>
+          <a href="rails/c-coil/assembly-steps.pdf">Assembly</a>
+          <a href="rails/c-coil/stl-pack.zip">STL pack</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a href="rails/wheel-hub/fr-wh1/drawing.png"><img src="rails/wheel-hub/fr-wh1/drawing.png" alt="Wheel-hub rail shop drawing: a round pipe on two levers, a car coil under each lever, and a flat wheel as each foot"></a>
+      <div class="body">
+        <div class="tag">FR-WH1</div>
+        <h3><a href="rails/wheel-hub/wheel-hub-rail.html">Wheel-Hub Rail</a></h3>
+        <p>A junkyard wheel lies flat as each foot. The coil sits under a short lever, close to the pivot, so 33 cm of rail travel only squeezes the coil 14 cm. That is what turns a stiff car coil into a rail with real pop. Unpin the outriggers and it rolls away on the two tyres.</p>
+        <div class="facts"><span>Pop <b>~37 cm</b></span><span>Direct-coil pop <b>~8 cm</b></span><span>Mass <b>145 kg</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#wheel-hub" data-rail="wheel-hub">$2,219</a> <span>CAD with 40% profit</span></p>
+        <a class="btn ghost assembly-dl" href="rails/wheel-hub/fr-wh1/assembly-steps.pdf" download="wheel-hub-assembly-blueprints.pdf">Download assembly blueprints</a>
+        <div class="files">
+          <a href="rails/wheel-hub/wheel-hub-rail.html">Open the study</a>
+          <a href="rails/wheel-hub/fr-wh1/drawing.png">Drawing</a>
+          <a href="rails/wheel-hub/fr-wh1/parts.png">Parts</a>
+          <a href="rails/wheel-hub/fr-wh1/blueprints.pdf">Blueprints</a>
+          <a href="rails/wheel-hub/fr-wh1/assembly-steps.pdf">Assembly</a>
+          <a href="rails/wheel-hub/fr-wh1/side-elevation.svg">Elevation</a>
+          <a href="rails/wheel-hub/fr-wh1/stl-pack.zip">STL pack</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a href="rails/wheel-hub/wishbone-rail.html"><img src="rails/wheel-hub/drawing.png" alt="Wishbone wheel-hub shop drawing: a 2 inch pipe on two flat wheels, with a wishbone and a coil at each end"></a>
+      <div class="body">
+        <div class="tag">FR-WH2</div>
+        <h3><a href="rails/wheel-hub/wishbone-rail.html">Wishbone Wheel-Hub</a></h3>
+        <p>A scrapyard double-wishbone corner, assembled the other way. The wheel is only a base. The hub stays in the pile, and the 2″ pipe slides through the knuckle bore. Drain the shock and keep the body as the coil support.</p>
+        <div class="facts"><span>Pop <b>~14 cm</b></span><span>At 41% <b>~37 cm</b></span><span>Welds <b>0</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#wishbone" data-rail="wishbone">$1,008</a> <span>CAD with 40% profit</span></p>
+        <a class="btn ghost assembly-dl" href="rails/wheel-hub/assembly-steps.pdf" download="wishbone-wheel-hub-assembly-blueprints.pdf">Download assembly blueprints</a>
+        <div class="files">
+          <a href="rails/wheel-hub/wishbone-rail.html">Open the build</a>
+          <a href="rails/wheel-hub/drawing.png">Drawing</a>
+          <a href="rails/wheel-hub/parts.png">Parts</a>
+          <a href="rails/wheel-hub/blueprints.pdf">Blueprints</a>
+          <a href="rails/wheel-hub/assembly-steps.pdf">Assembly</a>
+          <a href="rails/wheel-hub/side-elevation.svg">Elevation</a>
+          <a href="rails/wheel-hub/stl-pack.zip">STL pack</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a href="rails/torsion-bar/torsion-bar-rail.html"><img src="rails/torsion-bar/side-elevation.svg" alt="Torsion bar rail: a round pipe on two swing arms, each arm turning a straight bar"></a>
+      <div class="body">
+        <div class="tag">FR-TB1</div>
+        <h3><a href="rails/torsion-bar/torsion-bar-rail.html">Torsion Bar Rail</a></h3>
+        <p>The coil spring rail's arms, with a straight 5160 bar in place of each coil. Twist stores the landing. An 18 mm bar, 900 mm between fillets, is the one that matches the other rails. Thicker, and it becomes a bench. Thinner, and the bump stop takes the landing.</p>
+        <div class="facts"><span>Pop <b>~38 cm</b></span><span>Shank <b>750 MPa</b></span><span>Mass <b>79 kg</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#torsion" data-rail="torsion">$2,800</a> <span>CAD with 40% profit</span></p>
+        <div class="files">
+          <a href="rails/torsion-bar/torsion-bar-rail.html">Open the build</a>
+          <a href="rails/torsion-bar/side-elevation.svg">Elevation</a>
+          <a href="studies/scroll-rail-3d.html?rail=torsion">Rail 3D</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="flex" aria-labelledby="flex-title">
+  <h2 id="flex-title">Flex system</h2>
+  <p class="note">A whole line, drawn as a path. Short composite flex units do the bouncing. Saddle couplers snap over the pipe ends and take the angle between units, so the rails themselves are never cut or drilled to join.</p>
+  <div class="cards">
+    <article class="card">
+      <div class="body">
+        <div class="tag">Configurator</div>
+        <h3><a href="flex/flex-rail-studio.html">Flex Rail Studio</a></h3>
+        <p>Draw the ground line. The studio splits it into flex units and saddle couplers, prices the run, and writes the builder a cut list. Order one unit, or draw a line and order every unit on it. Pick a color for the rail and each part. Soft, medium, or stiff units follow the rider.</p>
+        <div class="facts"><span>Unit <b>3 m</b></span><span>Join <b>saddle</b></span><span>Price <b>live, CAD</b></span></div>
+        <p class="estimate-line"><a class="estimate" href="docs/price-estimates.html#flex" data-rail="flex">$1,245</a> <span>CAD with 40% profit</span></p>
+        <div class="files"><a href="flex/flex-rail-studio.html">Open the studio</a> · <a href="map/place-rail.html">Place it on a map</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <div class="tag">Coupler concept C</div>
+        <h3><a href="flex/saddle-coupler.html">Saddle Coupler</a></h3>
+        <p>An upside-down U of composite drops over two rail ends set back to back. It overlaps each pipe, spans the gap between the C-legs, and bends on site to the pitch, yaw, and roll between units. Past a safe glass strain, that joint wants a pre-shaped saddle.</p>
+        <div class="facts"><span>Safe flex <b>0.5% strain</b></span><span>Set bend <b>1.0%</b></span></div>
+        <div class="files"><a href="flex/saddle-coupler.html">Open the coupler</a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="body">
+        <div class="tag">Work order · rev A</div>
+        <h3><a href="flex/saddle-coupler-build.html">Saddle Coupler Build</a></h3>
+        <p>Layup steps for that saddle: a male tube mandrel, vacuum bag, and a caul so the grind face comes out smooth. The straight mandrel makes a flex saddle. A bent mandrel makes the pre-shaped ones. First saddle about 10 hours, each one after about 6.5.</p>
+        <div class="facts"><span>Length <b>1100 mm</b></span><span>Bore <b>Ø61 mm</b></span><span>Wall <b>4.5 mm</b></span></div>
+        <div class="files"><a href="flex/saddle-coupler-build.html">Open the build</a></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <p class="note">Flex Rail · bouncy rail studies · November 2026</p>
+</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="rails.js"></script>
+<script src="prices.js"></script>
+<script src="rider.js"></script>
+<script src="gif.js"></script>
+<script src="auth.js"></script>
+<script src="share.js"></script>
+<script src="orders.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

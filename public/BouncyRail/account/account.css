@@ -1,0 +1,35 @@
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4; --accent:#e2591b;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47; --accent:#ff7a3d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47; --accent:#ff7a3d; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));
+  padding-bottom:max(48px,env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(40px,8vw,68px)/.9 var(--display);margin:0}
+.lede,.note{margin:0;max-width:62ch}
+.note{font-size:13px;color:var(--muted)}
+.sheet{background:var(--sheet);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;max-width:440px}
+label{display:flex;flex-direction:column;gap:4px;font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+input{font:14px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:8px}
+button,.btn{font:500 13px/1 var(--mono);background:var(--accent);color:#fff;border:1px solid var(--accent);padding:10px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+a{color:inherit}
+a:hover{color:var(--accent)}
+.btn.ghost,button.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover,button.ghost:hover{color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#accountError:empty{display:none}
+#profileName{font:700 28px/1 var(--display)}
+#inboxList{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+#inboxList a{word-break:break-all}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none !important}

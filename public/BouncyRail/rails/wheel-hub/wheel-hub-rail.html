@@ -1,0 +1,256 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../../nav.css">
+<script src="../../nav.js" defer></script>
+</head><body>
+<title>Wheel-Hub Rail</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one engineering drawing sheet that scrolls — elevation first, then the numbers that justify it; temper-colour accents */
+:root{
+  --bg:#eef0f2; --paper:#f8f9fa; --ink:#1c232b; --dim:#5b6672; --rule:#cfd5db;
+  --steel:#3b4652; --steel2:#a9b3bd; --blue:#2c5a9a; --straw:#b9852a; --bronze:#8a5a3c; --bad:#a3413a; --good:#2f7a4f;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,60px);font-weight:800;font-stretch:72%;line-height:1}
+h2{font-size:24px;font-weight:750;font-stretch:80%}
+h3{font-size:18px;font-weight:700;font-stretch:85%}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+header{display:grid;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+header p{margin:0;max-width:70ch;color:var(--dim)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.kpi{background:var(--paper);padding:12px 14px;display:grid;gap:2px}
+.kpi b{font:700 26px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.kpi span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:6px;display:grid;gap:10px;padding:16px;min-width:0}
+.sheet .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.sheet .head p{margin:0;color:var(--dim);font-size:13.5px}
+.draw{overflow-x:auto}
+.draw svg{display:block;width:100%;height:auto}
+#elev{min-width:640px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+@media (max-width:420px){.two{grid-template-columns:1fr}#elev{min-width:560px}}
+svg .s{stroke:var(--steel);fill:none} svg .fs{fill:var(--steel)} svg .fl{fill:var(--steel2);stroke:var(--steel);stroke-width:1}
+svg .ld{stroke:var(--blue);fill:none;stroke-dasharray:7 5} svg .dim{stroke:var(--dim);fill:none;stroke-width:.8}
+svg .gnd{stroke:var(--dim);stroke-width:1.2} svg .zone{fill:var(--straw);opacity:.16}
+svg text{font:500 11px var(--mono);fill:var(--dim)} svg .t-ink{fill:var(--ink)} svg .t-blue{fill:var(--blue)} svg .t-straw{fill:var(--bronze)}
+svg .grid{stroke:var(--rule);stroke-width:1} svg .line{fill:none;stroke-width:2.2} svg .bad{stroke:var(--bad)} svg .blu{stroke:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+td.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;counter-increment:s;font-size:14px}
+ol.steps li::before{content:counter(s);font:700 18px var(--display);color:var(--blue);border:1.5px solid var(--blue);border-radius:4px;display:grid;place-items:center;height:30px}
+ol.steps b{font-weight:600}
+.callout{border-left:3px solid var(--straw);background:color-mix(in srgb,var(--straw) 10%,transparent);padding:10px 12px;font-size:14px}
+.callout b{font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--bronze);margin-right:6px}
+.note{font-size:12.5px;color:var(--dim);margin:0;max-width:85ch}
+.ctrls{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;max-width:620px}
+.ctrls label{font:500 12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.ctrls output{color:var(--ink);font-weight:600;margin-left:6px}
+.ctrls select,.ctrls input{font:14px var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:4px 6px;min-width:0}
+.ctrls input[type=range]{accent-color:var(--blue);padding:0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.readout div{background:var(--bg);padding:8px 12px;display:grid;gap:2px}
+.readout span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.readout b{font:700 20px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.readout b.warn{color:var(--bad)}
+svg .rail{fill:var(--steel2);stroke:var(--steel);stroke-width:1.2} svg .armL{stroke:var(--steel);stroke-linecap:round;fill:none;opacity:.85}
+svg .pin{fill:var(--paper);stroke:var(--steel);stroke-width:1.4} svg .coil{fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linejoin:round}
+svg .coilP{fill:none;stroke:var(--blue);stroke-width:2} svg .stop{fill:var(--steel)} svg .bump{fill:var(--straw);opacity:.85} svg .hole{fill:var(--paper);stroke:var(--steel)}
+td.cell-warn{background:color-mix(in srgb,var(--straw) 18%,transparent)} td.cell-good{background:color-mix(in srgb,var(--good) 14%,transparent);font-weight:600}
+@media (max-width:420px){.ctrls{grid-template-columns:1fr}}
+svg .tyre{fill:#2a2d31;stroke:var(--steel);stroke-width:1} svg .rim{fill:var(--steel2);stroke:var(--steel)}
+.cmp td.best{background:color-mix(in srgb,var(--good) 14%,transparent);font-weight:600}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">FR-WH1 · junkyard wheels as feet · car coils on levers · 2″ pipes</div>
+  <h1>Wheel-Hub Rail</h1>
+  <p>Your wheel idea, reworked for pop. Each end keeps a car wheel lying flat as its foot, with the hub bolted to a thick knuckle plate. But the coil no longer stands straight under the rail. It sits under a short lever, close to the lever's pivot, so 33 cm of rail travel only squeezes the coil 14 cm. That lever turns a stiff 30 N/mm car coil into a soft 10 N/mm rail and gives about five times the pop of a coil straight under the pipe.</p>
+  <p>A second 2″ pipe at floor level ties the two wheel ends together. For moving, unpin the outriggers, tip the rail onto its side and roll it on the two tyres.</p>
+  <p>If the parts in hand are a double wishbone corner and a single 2″ pipe, 3 m long, build the <a href="wishbone-rail.html">Wishbone Wheel-Hub</a>. The pipe goes through the knuckle bore, and the shock is drained so only the coil support remains.</p>
+  <p>Shop sheets, the same set as the other rails: <a href="fr-wh1/drawing.png">drawing</a>, <a href="fr-wh1/parts.png">parts</a>, <a href="fr-wh1/blueprints.pdf">blueprints</a>, <a href="fr-wh1/assembly-steps.pdf">assembly</a>, <a href="fr-wh1/side-elevation.svg">elevation</a>, and the <a href="fr-wh1/stl-pack.zip">STL pack</a>. The same assembly is in <a href="../../studies/scroll-rail-3d.html?rail=wheel-hub">Rail 3D</a>.</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>≈ 37 cm</b><span>pop (vs ≈ 8 cm direct)</span></div>
+  <div class="kpi"><b>≈ 34 cm</b><span>travel at 4 kN</span></div>
+  <div class="kpi"><b>≈ 10 N/mm</b><span>rate at the rail</span></div>
+  <div class="kpi"><b>58 cm</b><span>rail top at rest</span></div>
+  <div class="kpi"><b>2 + 2</b><span>wheels + car coils</span></div>
+  <div class="kpi"><b>≈ 145 kg</b><span>4.5 m · rolls on its tyres</span></div>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Why your first version barely pops</h2><p>Same 82 kg rider, 4 kN landing, 30 N/mm car coils</p></div>
+  <div class="tw"><table class="cmp">
+    <thead><tr><th>Layout</th><th>Rate at rail</th><th class="n">Travel</th><th class="n">Energy</th><th class="n">Pop (est.)</th><th class="n">Rail top</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><b>A · Coil straight under the pipe</b> (your v1, strut gutted)</td><td>60 N/mm</td><td class="n">≈ 85 mm</td><td class="n">≈ 170 J</td><td class="n">≈ 8 cm</td><td class="n">≈ 75 cm</td><td>stiff bench, tall, tippy</td></tr>
+      <tr><td><b>B · Two coils stacked per end</b> (strut rod as guide)</td><td>30 N/mm</td><td class="n">≈ 150 mm</td><td class="n">≈ 310 J</td><td class="n">≈ 15 cm</td><td class="n">≈ 110 cm</td><td>better pop, far too tall</td></tr>
+      <tr><td><b>C · Coil under a lever</b> (this page)</td><td>10 N/mm</td><td class="n">≈ 335 mm</td><td class="n">≈ 780 J</td><td class="n">≈ 37 cm</td><td class="n">58 cm</td><td class="best">best pop, normal height</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>The rule</b>Pop comes from stored energy, and energy = force × travel ÷ 2. The landing force is fixed (≈ 4 kN), so the only way to more pop is more travel. A lever with motion ratio 0.41 gives 2.4× the travel and divides the rate by about 6 (0.41²).</div>
+</section>
+
+<section class="sheet">
+  <div class="head"><h2>Side elevation · try it</h2><p>To scale. Drag the load.</p></div>
+  <div class="ctrls">
+    <label for="f">Rider force <output id="fo">4.0 kN</output></label>
+    <input id="f" type="range" min="0" max="4" step="0.1" value="4">
+    <label for="k">Coil rate</label>
+    <select id="k"><option value="20">20 N/mm</option><option value="25">25 N/mm</option><option value="30" selected>30 N/mm (typical rear coil)</option><option value="35">35 N/mm</option><option value="40">40 N/mm</option></select>
+    <label for="r">Perch hole</label>
+    <select id="r"><option value="165">A · 165 mm (softer)</option><option value="184" selected>B · 184 mm</option><option value="205">C · 205 mm (stiffer)</option></select>
+  </div>
+  <div class="draw"><svg id="elev" viewBox="0 70 1000 190" role="img" aria-label="Side elevation of the wheel-hub rail"></svg></div>
+  <div class="readout" id="ro"></div>
+</section>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h3>Detail A · one wheel end</h3><p>At rest · ≈ 1:9</p></div>
+    <div class="draw"><svg id="det" viewBox="0 0 520 300" role="img" aria-label="Detail of wheel foot, knuckle plate, lever and coil"></svg></div>
+    <p class="note">The hub housing's 4 knuckle bolts clamp it to a 12 mm knuckle plate (the dust shield can stay sandwiched in, but carries nothing). The pivot posts, top stops and the drop bracket to the coil seat are welded to that plate. The coil sits just inboard of the tyre, on a floor-level seat that also anchors the tie pipe.</p>
+  </section>
+  <section class="sheet">
+    <div class="head"><h3>Transport mode</h3><p>Side view · outriggers off, tipped on its side</p></div>
+    <div class="draw"><svg id="move" viewBox="0 120 520 160" role="img" aria-label="Rail tipped on its side rolling on its two tyres"></svg></div>
+    <p class="note">Pull the 4 outrigger pins, tip the rail 90° onto the side with the pipes, and the two tyres stand upright in line. One person at each end steadies it like a bicycle. The hub bearings do the rolling.</p>
+  </section>
+</div>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h2>Parts</h2><p>Junkyard + steel shop</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Part</th><th>Spec</th><th class="n">Qty</th><th class="n">kg</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Wheel + tyre</td><td>17–18″, any car; tyre ≈ Ø630 × 225–255</td><td class="n">2</td><td class="n">20 ea</td></tr>
+        <tr><td>2</td><td>Hub bearing unit</td><td>bolt-on hub + housing (4 knuckle bolts)</td><td class="n">2</td><td class="n">4 ea</td></tr>
+        <tr><td>3</td><td>Knuckle plate</td><td>12 mm plate drilled to the housing bolts; pivot posts, top-stop arms, drop bracket welded on</td><td class="n">2</td><td class="n">9 ea</td></tr>
+        <tr><td>4</td><td>Lever</td><td>A-frame: 2 × RHS 60×40×4 × 450, pivot tube, perch holes A/B/C, slotted tip</td><td class="n">2</td><td class="n">9 ea</td></tr>
+        <tr><td>5</td><td>Car coil spring</td><td>rear coil 25–35 N/mm, free 320–350 (damper discarded)</td><td class="n">2</td><td class="n">3 ea</td></tr>
+        <tr><td>6</td><td>Rail</td><td>2″ sch 80 DOM 60.3 × 5.54 × 2 640, end lugs 2 600 apart</td><td class="n">1</td><td class="n">20</td></tr>
+        <tr><td>7</td><td>Tie pipe</td><td>2″ sch 40 (A53 OK here) × ≈ 3 100, welded to both coil seats</td><td class="n">1</td><td class="n">17</td></tr>
+        <tr><td>8</td><td>Outriggers</td><td>RHS 80×40×3 × 1 200, pinned to each coil seat, SBR pads</td><td class="n">2</td><td class="n">6 ea</td></tr>
+        <tr><td>9</td><td>Stops, pins</td><td>top stops, car bump stops, Ø25 pivots + PU bushes, Ø20 rail pins</td><td class="n">1</td><td class="n">4</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="sheet">
+    <div class="head"><h2>Build steps</h2></div>
+    <ol class="steps">
+      <li><span><b>Junkyard run:</b> 2 matching wheels, 2 hub bearing units with their bolts, 2 rear coils from one car. Leave the struts' dampers behind.</span></li>
+      <li><span><b>Knuckle plates:</b> trace the housing bolt pattern from the dust shield, drill 12 mm plate, bolt to the hub. Wheel on, lying flat.</span></li>
+      <li><span><b>Weld the end frames:</b> pivot posts (pivot ℄ 300 above the floor, 230 inboard of the hub), top-stop arms, drop bracket to the coil seat.</span></li>
+      <li><span><b>Tie the ends:</b> weld the 2″ tie pipe between the two coil seats so pivots are 3 402 apart.</span></li>
+      <li><span><b>Levers:</b> same jig as the Coil Spring Rail, 450 pivot → tip.</span></li>
+      <li><span><b>Coils:</b> jack each lever down, drop the coil in, let it rise onto the top stop.</span></li>
+      <li><span><b>Rail:</b> pin the left lug, slide the right pin in its slot (tips move up to 100 mm closer mid-stroke).</span></li>
+      <li><span><b>Proof test:</b> 150 kg static, 200 × 75 kg drops; check it doesn't walk on the tyres.</span></li>
+    </ol>
+  </section>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Things to watch</h2></div>
+  <div class="tw"><table>
+    <tbody>
+      <tr><td><b>Hub bearing spins</b></td><td>With the wheel flat, the hub can turn under the knuckle plate. That's harmless: the tie pipe and the other end stop the frame rotating. If it bothers you, tack one wheel nut to the plate.</td></tr>
+      <tr><td><b>Tyre pressure</b></td><td>Run 15–20 psi: the tyre becomes a soft, grippy foot. Fully flat tyres let the end rock.</td></tr>
+      <tr><td><b>Stability</b></td><td>The tyres alone tip with about a 0.4 kN side push. The 1.2 m outriggers raise that to ≈ 1.1 kN (SF ≈ 2.2). Always pin them in to ride.</td></tr>
+      <tr><td><b>Pipe grade</b></td><td>Only the rail needs DOM (217 MPa at 4 kN). The tie pipe carries little load, so plumbing pipe is fine there.</td></tr>
+      <tr><td><b>Cost (CAD, est.)</b></td><td>Junkyard wheels, hubs and coils ≈ $150–350, steel and DOM ≈ $500–800, fabrication ≈ 20 h. About $1,000–1,900 made in your own shop.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Hand calculations based on the Coil Spring Rail lever geometry. Prototype and load-test before public use.</p>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const L=450, PIVX=1701, PIVY=300, PRE=26, STOP=380, TH0=27*Math.PI/180, HUBX=1931, TYR=318, TW=240;
+const SEATY=60, RAIL_OFF=50, RAIL_R=30;
+function state(F,k,r){const mr=r/L,kt=k*mr*mr,f0=k*PRE*mr;let s=F/2>f0?(F/2-f0)/kt:0;const hit=s>STOP;s=Math.min(s,STOP);
+  return {s,hit,E:2*(f0*s+.5*kt*s*s)/1000,Fs:k*(PRE+mr*s),rate:2*kt};}
+function arm(side,s){const ty=PIVY+L*Math.sin(TH0)-s, th=Math.asin(Math.max(-1,Math.min(1,(ty-PIVY)/L)));const px=side*PIVX;return {px,py:PIVY,tx:px-side*L*Math.cos(th),ty,th};}
+function coil(ax,ay,bx,by,w,n){const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;let p=`M${ax} ${ay}`;
+  for(let i=1;i<=n*2;i++){const t=i/(n*2+1),s=(i%2?1:-1)*w/2;p+=`L${(ax+dx*t+nx*s).toFixed(1)} ${(ay+dy*t+ny*s).toFixed(1)}`}return `<path class="coil" d="${p}L${bx} ${by}"/>`;}
+function ends(X,Y,S){let o='';
+  o+=`<rect class="fl" x="${X(-PIVX+170)}" y="${Y(55)}" width="${(2*PIVX-340)*S}" height="${50*S}" rx="${25*S}"/>`; // tie pipe
+  [-1,1].forEach(sd=>{const hx=sd*HUBX;
+    o+=`<rect class="tyre" x="${X(hx-TYR)}" y="${Y(TW)}" width="${2*TYR*S}" height="${TW*S}" rx="${40*S}"/>`;
+    o+=`<rect class="rim" x="${X(hx-215)}" y="${Y(TW-20)}" width="${430*S}" height="${(TW-40)*S}" opacity=".55"/>`;
+    o+=`<rect class="fs" x="${X(Math.min(hx,sd*(PIVX-60))-(sd<0?0:0))}" y="${Y(TW+40)}" width="${Math.abs(hx-sd*(PIVX-60))*S+60*S}" height="${12*S+1}"/>`;
+    o+=`<rect class="fl" x="${X(sd*PIVX-25)}" y="${Y(PIVY+20)}" width="${50*S}" height="${(PIVY+20-TW-40)*S}"/>`;
+    const sx=sd*(PIVX-184*Math.cos(TH0)); o+=`<rect class="fl" x="${X(sx-80)}" y="${Y(SEATY)}" width="${160*S}" height="${(SEATY-5)*S}"/>`;
+    o+=`<line class="s" stroke-width="2" x1="${X(sd*(PIVX-60))}" y1="${Y(TW+40)}" x2="${X(sx)}" y2="${Y(SEATY)}"/>`;
+    o+=`<path class="s" stroke-width="2" d="M${X(sd*PIVX)} ${Y(PIVY+20)} L${X(sd*PIVX)} ${Y(500)} L${X(sd*(PIVX-150))} ${Y(500)}"/><rect class="stop" x="${X(sd*(PIVX-150))-3}" y="${Y(500)}" width="6" height="${45*S}"/>`;
+    o+=`<rect class="bump" x="${X(sd*(PIVX-330)-30)}" y="${Y(180)}" width="${60*S}" height="${120*S}" rx="2"/>`;});
+  return o;}
+function scene(X,Y,S,st,r,ghost){let o='';const A=arm(-1,st.s),B=arm(1,st.s);
+  [A,B].forEach((a,i)=>{const sd=i?1:-1;const sx=a.px-sd*r*Math.cos(a.th),sy=a.py+r*Math.sin(a.th),seat=sd*(PIVX-184*Math.cos(TH0));
+    if(!ghost)o+=coil(X(seat),Y(SEATY),X(sx),Y(sy-15),120*S,7);
+    o+=`<line class="${ghost?'ld':'armL'}" x1="${X(a.px)}" y1="${Y(a.py)}" x2="${X(a.tx)}" y2="${Y(a.ty)}" stroke-width="${ghost?1.3:60*S}"/>`;
+    if(!ghost)o+=`<circle class="pin" cx="${X(a.px)}" cy="${Y(a.py)}" r="${21*S+1.5}"/>`;});
+  const ry=A.ty+RAIL_OFF;o+=`<rect class="${ghost?'ld':'rail'}" x="${X(A.tx-20)}" y="${Y(ry+RAIL_R)}" width="${2640*S}" height="${2*RAIL_R*S}" rx="${RAIL_R*S}"/>`;
+  if(!ghost)[A.tx,A.tx+2600].forEach(x=>o+=`<line class="s" stroke-width="2" x1="${X(x)}" y1="${Y(A.ty)}" x2="${X(x)}" y2="${Y(ry)}"/>`);
+  return o;}
+function drawElev(){const F=+$('f').value*1000,k=+$('k').value,r=+$('r').value;$('fo').textContent=(F/1000).toFixed(1)+' kN';
+  const st=state(F,k,r),S=0.205,X=x=>500+x*S,Y=y=>232-y*S;
+  let o=`<line class="gnd" x1="20" y1="${Y(0)}" x2="980" y2="${Y(0)}"/>`;for(let x=20;x<980;x+=14)o+=`<line class="dim" x1="${x}" y1="${Y(0)}" x2="${x-8}" y2="${Y(0)+8}"/>`;
+  o+=ends(X,Y,S); if(F>0)o+=scene(X,Y,S,state(0,k,r),r,true); o+=scene(X,Y,S,st,r,false);
+  const top=arm(-1,st.s).ty+RAIL_OFF+RAIL_R;o+=`<text class="t-ink" x="${X(0)}" y="${Y(top)-8}" text-anchor="middle">rail top ${Math.round(top/10)} cm</text>`;
+  o+=`<text x="${X(-HUBX)}" y="${Y(0)+18}" text-anchor="middle">wheel foot</text><text x="${X(HUBX)}" y="${Y(0)+18}" text-anchor="middle">wheel foot</text><text x="${X(0)}" y="${Y(0)+18}" text-anchor="middle">2″ tie pipe on the floor</text>`;
+  $('elev').innerHTML=o;
+  $('ro').innerHTML=[['Rail travel',Math.round(st.s)+' mm'+(st.hit?' · on bump stop':'')],['Rate at rail',st.rate.toFixed(1)+' N/mm'],['Coil force',(st.Fs/1000).toFixed(1)+' kN'],['Energy stored',Math.round(st.E)+' J'],['Pop (relative est.)','≈ '+Math.round(37*st.E/770)+' cm']]
+    .map(([a,b])=>`<div><span>${a}</span><b class="${st.hit&&a==='Rail travel'?'warn':''}">${b}</b></div>`).join('');}
+['f','k','r'].forEach(id=>$(id).addEventListener('input',drawElev));drawElev();
+(function(){const S=0.43,X=x=>40+(x+2260)*S,Y=y=>270-y*S;let o=`<line class="gnd" x1="20" y1="${Y(0)}" x2="510" y2="${Y(0)}"/>`;
+  const sd=-1,hx=-HUBX,a=arm(-1,0),r=184;
+  o+=`<rect class="tyre" x="${X(hx-TYR)}" y="${Y(TW)}" width="${2*TYR*S}" height="${TW*S}" rx="16"/><rect class="rim" x="${X(hx-215)}" y="${Y(TW-20)}" width="${430*S}" height="${(TW-40)*S}" opacity=".55"/>`;
+  o+=`<rect class="fl" x="${X(hx-70)}" y="${Y(TW+28)}" width="${140*S}" height="${28*S}"/>`;
+  o+=`<rect class="fs" x="${X(hx-120)}" y="${Y(TW+40)}" width="${(hx<0?(-PIVX+60-hx+120):0)*S}" height="${12*S}"/>`;
+  o+=`<rect class="fl" x="${X(-PIVX-25)}" y="${Y(PIVY+20)}" width="${50*S}" height="${(PIVY+20-TW-40)*S}"/>`;
+  const seat=-(PIVX-184*Math.cos(TH0)); o+=`<rect class="fl" x="${X(seat-80)}" y="${Y(SEATY)}" width="${160*S}" height="${(SEATY-5)*S}"/>`;
+  o+=`<line class="s" stroke-width="3" x1="${X(-PIVX+60)}" y1="${Y(TW+40)}" x2="${X(seat)}" y2="${Y(SEATY)}"/>`;
+  o+=`<rect class="fl" x="${X(seat)}" y="${Y(55)}" width="${300*S}" height="${50*S}" rx="10"/>`;
+  const sx=a.px+r*Math.cos(a.th),sy=a.py+r*Math.sin(a.th);o+=coil(X(seat),Y(SEATY),X(sx),Y(sy-15),120*S,7);
+  o+=`<line class="armL" x1="${X(a.px)}" y1="${Y(a.py)}" x2="${X(a.tx)}" y2="${Y(a.ty)}" stroke-width="${60*S}"/><circle class="pin" cx="${X(a.px)}" cy="${Y(a.py)}" r="${21*S+2}"/>`;
+  o+=`<rect class="rail" x="${X(a.tx-20)}" y="${Y(a.ty+RAIL_OFF+RAIL_R)}" width="${400*S}" height="${2*RAIL_R*S}" rx="${RAIL_R*S}"/><line class="s" stroke-width="3" x1="${X(a.tx)}" y1="${Y(a.ty)}" x2="${X(a.tx)}" y2="${Y(a.ty+RAIL_OFF)}"/>`;
+  o+=`<path class="s" stroke-width="2.5" d="M${X(-PIVX)} ${Y(PIVY+20)} L${X(-PIVX)} ${Y(500)} L${X(-PIVX+150)} ${Y(500)}"/><rect class="stop" x="${X(-PIVX+150)-5}" y="${Y(500)}" width="10" height="${45*S}"/>`;
+  o+=`<rect class="bump" x="${X(-PIVX+330-30)}" y="${Y(180)}" width="${60*S}" height="${120*S}" rx="3"/>`;
+  const lab=(x,y,t,an='start')=>`<text class="t-ink" x="${x}" y="${y}" text-anchor="${an}">${t}</text>`;
+  o+=lab(X(hx),Y(TW/2)+4,'tyre 15–20 psi','middle');o+=lab(X(hx),Y(TW+60),'hub + knuckle plate','middle');
+  o+=lab(X(seat),Y(0)+15,'car coil 30 N/mm','middle');o+=lab(X(-PIVX+40),Y(500)-8,'top stop');
+  o+=lab(X(a.tx)-4,Y(a.ty+RAIL_OFF+RAIL_R)-8,'rail 2″ DOM','end');o+=lab(X(seat)+70,Y(0)+29,'tie pipe →');o+=lab(X(-PIVX+330),Y(180)-6,'bump stop','middle');
+  $('det').innerHTML=o;})();
+(function(){const S=0.108,X=x=>260+x*S,G=230,Y=y=>G-y*S;let o=`<line class="gnd" x1="10" y1="${G}" x2="510" y2="${G}"/>`;
+  [-1,1].forEach(sd=>{const hx=sd*HUBX;o+=`<circle class="tyre" cx="${X(hx)}" cy="${Y(TYR)}" r="${TYR*S}"/><circle class="rim" cx="${X(hx)}" cy="${Y(TYR)}" r="${215*S}" opacity=".6"/><circle class="pin" cx="${X(hx)}" cy="${Y(TYR)}" r="3"/>`;});
+  o+=`<rect class="fl" x="${X(-1700)}" y="${Y(TYR+150)}" width="${3400*S}" height="${50*S}" rx="3"/>`;
+  o+=`<rect class="rail" x="${X(-1320)}" y="${Y(TYR+60)}" width="${2640*S}" height="${60*S}" rx="3"/>`;
+  o+=`<text class="t-ink" x="${X(0)}" y="${Y(TYR+150)-8}" text-anchor="middle">levers, coils + pipes lie sideways at hub height</text>`;
+  o+=`<text x="${X(0)}" y="${Y(TYR+60)+22}" text-anchor="middle">rail</text>`;
+  o+=`<path class="s" stroke-width="1.6" d="M${X(-500)} ${G+22} L${X(500)} ${G+22}" marker-end="url(#a)"/><text class="t-ink" x="${X(0)}" y="${G+40}" text-anchor="middle">rolls along its length on the two tyres</text>`;
+  o+=`<text x="${X(-HUBX)}" y="${Y(2*TYR)-8}" text-anchor="middle">person 1</text><text x="${X(HUBX)}" y="${Y(2*TYR)-8}" text-anchor="middle">person 2</text>`;
+  $('move').innerHTML='<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="currentColor"/></marker></defs>'+o;})();
+</script>
+
+</body></html>

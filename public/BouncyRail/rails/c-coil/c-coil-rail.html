@@ -1,0 +1,325 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../../nav.css">
+<script src="../../nav.js" defer></script>
+</head><body>
+<title>C-Coil Rail</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Same drawing-sheet system as the Coil Spring Rail page so the two read as one family */
+:root{
+  --bg:#eef0f2; --paper:#f8f9fa; --ink:#1c232b; --dim:#5b6672; --rule:#cfd5db;
+  --steel:#3b4652; --steel2:#a9b3bd; --blue:#2c5a9a; --straw:#b9852a; --bronze:#8a5a3c; --bad:#a3413a; --good:#2f7a4f;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,60px);font-weight:800;font-stretch:72%;line-height:1}
+h2{font-size:24px;font-weight:750;font-stretch:80%}
+h3{font-size:18px;font-weight:700;font-stretch:85%}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+header{display:grid;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+header p{margin:0;max-width:72ch;color:var(--dim)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.kpi{background:var(--paper);padding:12px 14px;display:grid;gap:2px}
+.kpi b{font:700 26px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.kpi span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:6px;display:grid;gap:10px;padding:16px;min-width:0}
+.sheet .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.sheet .head p{margin:0;color:var(--dim);font-size:13.5px}
+.draw{overflow-x:auto}
+.draw svg{display:block;width:100%;height:auto}
+#elev{min-width:640px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+@media (max-width:420px){.two{grid-template-columns:1fr}#elev{min-width:560px}}
+svg .s{stroke:var(--steel);fill:none} svg .fs{fill:var(--steel)} svg .fl{fill:var(--steel2);stroke:var(--steel);stroke-width:1}
+svg .ld{stroke:var(--blue);fill:none;stroke-dasharray:7 5} svg .dim{stroke:var(--dim);fill:none;stroke-width:.8}
+svg .gnd{stroke:var(--dim);stroke-width:1.2}
+svg text{font:500 11px var(--mono);fill:var(--dim)} svg .t-ink{fill:var(--ink)} svg .t-blue{fill:var(--blue)}
+svg .leg{fill:none;stroke:var(--bronze);stroke-linejoin:round;stroke-linecap:butt}
+svg .rail{fill:var(--steel2);stroke:var(--steel);stroke-width:1.2}
+svg .coil{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linejoin:round} svg .coilP{fill:none;stroke:var(--blue);stroke-width:2}
+svg .bump{fill:var(--straw);opacity:.85} svg .pu{fill:var(--straw);opacity:.7}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+td.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;counter-increment:s;font-size:14px}
+ol.steps li::before{content:counter(s);font:700 18px var(--display);color:var(--blue);border:1.5px solid var(--blue);border-radius:4px;display:grid;place-items:center;height:30px}
+ol.steps b{font-weight:600}
+.callout{border-left:3px solid var(--straw);background:color-mix(in srgb,var(--straw) 10%,transparent);padding:10px 12px;font-size:14px}
+.callout b{font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--bronze);margin-right:6px}
+.note{font-size:12.5px;color:var(--dim);margin:0;max-width:85ch}
+.ctrls{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;max-width:620px}
+.ctrls label{font:500 12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.ctrls output{color:var(--ink);font-weight:600;margin-left:6px}
+.ctrls select,.ctrls input{font:14px var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:4px 6px;min-width:0}
+.ctrls input[type=range]{accent-color:var(--blue);padding:0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.readout div{background:var(--bg);padding:8px 12px;display:grid;gap:2px}
+.readout span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.readout b{font:700 20px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.readout b.warn{color:var(--bad)}
+td.cell-warn{background:color-mix(in srgb,var(--straw) 18%,transparent)} td.cell-good{background:color-mix(in srgb,var(--good) 14%,transparent);font-weight:600}
+@media (max-width:420px){.ctrls{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">FR-CL1 · C-shaped spring-steel legs · car coils inside · 2″ pipe rail</div>
+  <h1>C-Coil Rail</h1>
+  <p>Each end of a 2″ pipe rail sits on a C-shaped leg bent from 5 mm spring-steel plate. The C's bend works as the hinge, so there's no pivot at the floor. Car coil springs stand inside each C and carry most of the load, so the plate only has to flex. Add or swap coils to tune it: two or four per leg.</p>
+  <p>The C's top half tips down up to 25° as it squeezes, so the pipe can't be clamped straight to it. Each end sits in a short saddle that rocks on one Ø25 pin and stays level. The pin also shifts up to 26 mm toward the middle mid-stroke, so the right pin runs in a short slot. That makes 2 joints in total, against 4 on the swing-arm coil rail.</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>2.9 m</b><span>rail · 2″ sch 80 DOM</span></div>
+  <div class="kpi"><b>4 / 8</b><span>car coils (2 rows)</span></div>
+  <div class="kpi"><b>≈ 34 cm</b><span>travel at 4 kN</span></div>
+  <div class="kpi"><b>≈ 12 N/mm</b><span>rate at the rail</span></div>
+  <div class="kpi"><b>≈ 34 cm</b><span>pop (estimate)</span></div>
+  <div class="kpi"><b>≈ 120 kg</b><span>total · 4.2 × 1.2 m</span></div>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Side elevation · try it</h2><p>To scale. Drag the load; choose coil rows and spring rate.</p></div>
+  <div class="ctrls">
+    <label for="f">Rider force <output id="fo">4.0 kN</output></label>
+    <input id="f" type="range" min="0" max="4" step="0.1" value="4">
+    <label for="k">Coil rate</label>
+    <select id="k"><option value="20">20 N/mm (soft rear coil)</option><option value="25">25 N/mm</option><option value="30" selected>30 N/mm (typical compact rear)</option><option value="35">35 N/mm</option><option value="40">40 N/mm (stiff)</option></select>
+    <label for="rw">Coil rows</label>
+    <select id="rw"><option value="A" selected>Row A · 2 coils per leg</option><option value="B">Row B · 2 coils per leg</option><option value="AB">Rows A + B · 4 coils per leg</option></select>
+  </div>
+  <div class="draw"><svg id="elev" viewBox="0 60 1000 190" role="img" aria-label="Side elevation of the C-coil rail under the selected load"></svg></div>
+  <div class="readout" id="ro"></div>
+</section>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h3>Detail A · one C-leg</h3><p>At rest, dashed at 4 kN · ≈ 1:6</p></div>
+    <div class="draw"><svg id="det" viewBox="0 0 520 325" role="img" aria-label="Detail of a C-leg with coils, stiffener, saddle and bump stop"></svg></div>
+  </section>
+  <section class="sheet">
+    <div class="head"><h3>Plan view</h3><p>Legs, coils, outriggers, rail · 1:50</p></div>
+    <div class="draw"><svg id="plan" viewBox="0 0 520 300" role="img" aria-label="Plan view of legs, coils, outriggers and rail"></svg></div>
+  </section>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>How it works</h2><p>The C's top half pivots about the bend (775 mm from the saddle). Motion ratio MR = (distance from the bend to the coil) / 775.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Formula</th><th class="n">Value (row A, 30 N/mm)</th></tr></thead>
+    <tbody>
+      <tr><td>Motion ratio, row A</td><td>MR = 200 / 775</td><td class="n">0.26</td></tr>
+      <tr><td>Rate per leg</td><td>C plate 2.0 + 2 coils · 30 · 0.26²</td><td class="n">6.0 N/mm</td></tr>
+      <tr><td>Rate at the rail</td><td>2 legs (+ pipe flex in series)</td><td class="n">12.0 N/mm</td></tr>
+      <tr><td>Travel at 4 kN</td><td>saddle pin 315 mm + pipe 20 mm</td><td class="n">≈ 335 mm</td></tr>
+      <tr><td>Top-half rotation</td><td>308 / 775 · the saddle rocks on its pin to stay level</td><td class="n">22.8° (bump stop at 24.8°)</td></tr>
+      <tr><td>Coil squeeze / force</td><td>10 preload + 0.26 · 308</td><td class="n">89 mm · 2.7 kN each</td></tr>
+      <tr><td>Energy stored</td><td>coils + plate + pipe</td><td class="n">≈ 700 J</td></tr>
+      <tr><td>Bounce frequency</td><td>√(k / m) / 2π, 82 kg</td><td class="n">1.9 Hz</td></tr>
+      <tr><td>C-plate stress at the bend</td><td>M = 2.0 · 308 · 775 = 0.48 kN·m on 300 × 5 (Z = 1 250 mm³)</td><td class="n">≈ 380 MPa (5160 Q&amp;T, yield ≈ 1 200)</td></tr>
+      <tr><td>Pipe stress</td><td>M = F·L/4 = 2.6 kN·m, 60.3 × 5.54, Z = 11.9 cm³</td><td class="n">217 MPa → needs DOM (yield ≥ 480)</td></tr>
+      <tr><td>Saddle pin sideways shift</td><td>arc about the bend, largest at ≈ 15°</td><td class="n">≤ 26 mm in, 18 mm at 4 kN</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>Why the C alone isn't enough</b>A 5 mm plate thin enough to bend safely through 25° only gives about 2 N/mm per leg, so 4 kN would flatten it. A plate thick enough to carry the load alone would crack at that bend angle. The coils carry two-thirds of the load, so the plate can stay thin.</div>
+  <div class="callout"><b>Pipe grade matters</b>“2 inch pipe” bought as A53 plumbing pipe yields at about 240 MPa and would take a permanent bend at 217 MPa plus impact. Buy 2″ sch 80 size (60.3 × 5.54) as DOM 1020/1026 tube, or A500 Gr C as a minimum. If you only have A53, use 2½″ sch 80 instead.</div>
+</section>
+
+<section class="sheet">
+  <div class="head"><h2>Tuning: coil rate × rows</h2><p>Rail rate · travel at 4 kN · verdict (bump stop ≈ 345 mm at the saddle, + pipe flex)</p></div>
+  <div class="tw"><table id="tune"></table></div>
+  <p class="note">Row A is 200 mm from the bend, row B 275 mm. Row B or A + B gives a firmer rail for BMX or heavier riders. Amber cells reach the bump stop on a hard landing: still safe, but the pop goes dead.</p>
+</section>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h2>Which car springs</h2><p>4 the same (8 for both rows)</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>Spec</th><th>Want</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Rate</td><td>25–35 N/mm (row A)</td><td>compact-car rear coils are usually here</td></tr>
+        <tr><td>Free length</td><td>330–345 mm</td><td>installed 325 mm with 10 mm preload</td></tr>
+        <tr><td>Solid height</td><td>≤ 180 mm</td><td>row A squeezes to ≈ 230 mm at the bump stop</td></tr>
+        <tr><td>Outside diameter</td><td>≤ 130 mm</td><td>two side by side on a 300 mm plate</td></tr>
+        <tr><td>Ends</td><td>closed + flat</td><td>sits on a swivel cup</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top:8px">The C's top half tilts up to 25°, so each <b>upper coil seat swivels</b> (cup on a spherical washer, like a car's top strut mount). Without that the coils bow sideways.</p>
+  </section>
+  <section class="sheet">
+    <div class="head"><h2>Parts</h2><p>One rail</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Part</th><th>Spec</th><th class="n">Qty</th><th class="n">kg</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>C-leg</td><td>5160 plate 5 × 300 × 1 750 developed, formed R175 × 180°, Q&amp;T 44–48 HRC, shot-peened</td><td class="n">2</td><td class="n">22 ea</td></tr>
+        <tr><td>2</td><td>Top stiffener</td><td>RHS 100×50×4 × 660 bolted to the top run (6 × M12), Ø25.5 cross-bore 25 above the plate</td><td class="n">2</td><td class="n">6 ea</td></tr>
+        <tr><td>2a</td><td>Rocking saddle</td><td>top plate 120 × 140 × 12, 2 cheeks 90 × 95 × 10 (left: Ø25.5 hole, right: 25.5 × 60 slot), PU liner, Ø25 pin with PU bushes</td><td class="n">2</td><td class="n">3 ea</td></tr>
+        <tr><td>3</td><td>Rail</td><td>2″ sch 80 DOM 60.3 × 5.54 × 2 900, capped ends</td><td class="n">1</td><td class="n">22</td></tr>
+        <tr><td>4</td><td>Coil springs</td><td>car rear coils 25–35 N/mm, free 330–345</td><td class="n">4 (8)</td><td class="n">3 ea</td></tr>
+        <tr><td>5</td><td>Coil seats</td><td>lower cup plate (bolted to the bottom run), upper swivel cup; rows A and B</td><td class="n">8 (16)</td><td class="n">0.8 ea</td></tr>
+        <tr><td>6</td><td>Outriggers</td><td>RHS 80×40×3 × 1 200 under each bottom run (450 apart), SBR pads</td><td class="n">4</td><td class="n">6 ea</td></tr>
+        <tr><td>7</td><td>Bump stops</td><td>PU block 130 tall on each bottom run</td><td class="n">2</td><td class="n">0.5</td></tr>
+        <tr><td>8</td><td>Rail clamps</td><td>U-bolts M12 for 2″ pipe (4), clamp the pipe tight to both saddles</td><td class="n">1</td><td class="n">1.5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h2>Build steps</h2><p>The C-legs come from a spring shop; everything else is plain welding and bolting</p></div>
+    <ol class="steps">
+      <li><span><b>Order 2 C-legs</b> from a leaf-spring shop: 5160, form R175, quench and temper, shot-peen. Holes drilled before heat treat; no welding on the C after.</span></li>
+      <li><span><b>Buy and measure the coils.</b> Pick the row and rate from the tuning table.</span></li>
+      <li><span><b>Make stiffeners, rocking saddles and seats.</b> Bolt stiffeners and seats to the C runs through the pre-drilled holes. Line-bore the pin holes after the stiffener is bolted on.</span></li>
+      <li><span><b>Weld the outriggers</b> and bolt each bottom run to its pair 450 apart.</span></li>
+      <li><span><b>Fit the coils.</b> Clamp the C 15 mm closed with a ratchet strap, drop the coils on their cups, release. Fit the bump stop.</span></li>
+      <li><span><b>Hang the saddles and set the rail.</b> Left saddle: pin through round holes. Right saddle: pin through the slot, starting at its outer end. U-bolt the pipe tight to both.</span></li>
+      <li><span><b>Proof test.</b> 150 kg static at mid-span, then 200 × 75 kg drops. Check the right pin runs freely in its slot and the coils stay upright.</span></li>
+    </ol>
+  </section>
+  <section class="sheet">
+    <div class="head"><h2>Compared with the other rails</h2></div>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>C-Coil</th><th>Coil Spring</th><th>Parabolic Leaf</th><th>Z-Spring</th></tr></thead>
+      <tbody>
+        <tr><td>Spring</td><td>2 C-legs + 4–8 coils</td><td>2 coils</td><td>1 leaf</td><td>leaf + 2 C-legs</td></tr>
+        <tr><td>Spring shop</td><td>yes (2 C's)</td><td>no</td><td>yes</td><td>yes</td></tr>
+        <tr><td>Tuning</td><td>coil rate + 2 rows</td><td>rate + 3 holes</td><td>fixed</td><td>fixed</td></tr>
+        <tr><td>Moving joints</td><td>2 (saddle pins)</td><td>4</td><td>3</td><td>0</td></tr>
+        <tr><td>Rail top at rest</td><td>56 cm</td><td>59 cm</td><td>61 cm</td><td>52 cm</td></tr>
+        <tr><td>Make cost (CAD, est.)</td><td>$1,300–2,600</td><td>$1,100–2,200</td><td>$1,750–2,950</td><td>$1,700–3,100</td></tr>
+        <tr><td>Weight</td><td>≈ 120 kg</td><td>≈ 130 kg</td><td>≈ 118 kg</td><td>≈ 77 kg</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top:8px">Only two short pins, and the coils swap with a ratchet strap. The price depends mostly on the spring shop's quote for the two C-legs. All figures are hand calculations; prototype and load-test before public use.</p>
+  </section>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CLAMP=1300,RUN=600,U0=-40,U0B=40,R=175,T=5,WID=300,YB=42.5,YT=YB+2*R,AU=RUN+R,AY=YB+R;
+const PIPE_R=30.15,PIN_Y=YT+T/2+25,PIPE_Y=PIN_Y+65+12+3+PIPE_R,PIPE_L=2900,K_C=2.0,PRE=10,KP=200;
+const SEATS={A:200,B:275},BUMP_U=300,BUMP_H=130;
+function rot(u,y,th){const x=u-AU,yy=y-AY,c=Math.cos(th),s=Math.sin(th);return [AU+x*c-yy*s,AY+x*s+yy*c]}
+const TH_MAX=(()=>{let lo=0,hi=.8;for(let i=0;i<60;i++){const m=(lo+hi)/2;rot(BUMP_U,YT-T/2,m)[1]>YB+T/2+BUMP_H?lo=m:hi=m}return lo})();
+function state(F,k,rows){
+  const rs=rows.split(''), mr=d=>d/AU;
+  const kl=K_C+rs.reduce((a,r)=>a+2*k*mr(SEATS[r])**2,0), f0=rs.reduce((a,r)=>a+2*k*PRE*mr(SEATS[r]),0);
+  let sl=Math.max(0,(F/2-f0)/kl), th=sl/AU; const hit=th>TH_MAX; th=Math.min(th,TH_MAX); sl=th*AU;
+  const sag=F/KP, E=(2*(f0*sl+.5*kl*sl*sl)+.5*F*sag)/1000;
+  const pn=rot(0,PIN_Y,th), drop=PIN_Y-pn[1];
+  const Fc=Math.max(...rs.map(r=>k*(PRE+mr(SEATS[r])*sl)));
+  return {kl,rate:2*kl,sl,th,hit,sag,E,drop,pn,total:drop+sag,Fc,sig:6*K_C*sl*AU/(WID*T*T),rs};
+}
+function legPath(th){const P=[];
+  for(let u=U0;u<=RUN;u+=15)P.push(rot(u,YT,th));
+  for(let i=1;i<36;i++){const ph=Math.PI*i/36,u=RUN+R*Math.sin(ph),y=AY+R*Math.cos(ph);P.push(ph<Math.PI/2?rot(u,y,th):[u,y])}
+  for(let u=RUN;u>=U0B;u-=14)P.push([u,YB]);return P}
+function coil(ax,ay,bx,by,w,n,cls){
+  const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;let p=`M${ax} ${ay}`;
+  for(let i=1;i<=n*2;i++){const t=i/(n*2+1),s=(i%2?1:-1)*w/2;p+=`L${(ax+dx*t+nx*s).toFixed(1)} ${(ay+dy*t+ny*s).toFixed(1)}`}
+  return `<path class="${cls}" d="${p}L${bx} ${by}"/>`;
+}
+function poly(pts,cls,extra=''){return `<polygon class="${cls}" ${extra} points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`}
+function legSVG(X,Y,S,side,st,ghost){
+  const th=st.th, px=u=>X(side*(CLAMP+u)); let o='';
+  const P=legPath(th);
+  o+=`<polyline class="${ghost?'ld':'leg'}" stroke-width="${ghost?1.3:Math.max(2.4,T*S*1.6)}" points="${P.map(([u,y])=>px(u).toFixed(1)+','+Y(y).toFixed(1)).join(' ')}"/>`;
+  if(ghost)return o;
+  const box=(u0,u1,y0,y1,cls)=>poly([[u0,y0],[u1,y0],[u1,y1],[u0,y1]].map(([u,y])=>{const q=rot(u,y,th);return [px(q[0]),Y(q[1])]}),cls);
+  o+=box(-40,620,YT+T/2,YT+T/2+50,'fl');            // stiffener (tips with the top run)
+  const [pu,py]=st.pn, sx=px(pu);                     // saddle stays level on its pin
+  o+=`<rect class="fl" x="${sx-45*S}" y="${Y(py+65)}" width="${90*S}" height="${85*S}" opacity=".75"/>`;
+  o+=`<rect class="fl" x="${sx-60*S}" y="${Y(py+77)}" width="${120*S}" height="${12*S}"/>`;
+  o+=`<circle class="fs" cx="${sx}" cy="${Y(py)}" r="${Math.max(1.6,12.5*S)}"/>`;
+  st.rs.forEach(r=>{const u=AU-SEATS[r], t=rot(u,YT-T/2-10,th);
+    o+=coil(px(u),Y(YB+T/2+10),px(t[0]),Y(t[1]),120*S,6,'coil');
+    o+=`<rect class="fs" x="${px(u)-70*S}" y="${Y(YB+T/2+10)}" width="${140*S}" height="${Math.max(2,10*S)}"/>`;});
+  o+=`<rect class="bump" x="${px(BUMP_U)-40*S}" y="${Y(YB+T/2+BUMP_H)}" width="${80*S}" height="${BUMP_H*S}" rx="2"/>`;
+  [100,550].forEach(u=>o+=`<rect class="fl" x="${px(u)-40*S}" y="${Y(40)}" width="${80*S}" height="${40*S}"/>`);
+  return o;
+}
+function pipeSVG(X,Y,S,st,ghost){
+  const yc=PIPE_Y-st.drop, n=24; let top=[],bot=[];
+  for(let i=0;i<=n;i++){const x=-PIPE_L/2+PIPE_L*i/n, y=yc-st.sag*Math.max(0,1-(x/CLAMP)**2); top.push([X(x),Y(y+PIPE_R)]); bot.unshift([X(x),Y(y-PIPE_R)])}
+  return poly(top.concat(bot),ghost?'ld':'rail');
+}
+function drawElev(){
+  const F=+$('f').value*1000, k=+$('k').value, rw=$('rw').value;
+  $('fo').textContent=(F/1000).toFixed(1)+' kN';
+  const st=state(F,k,rw), S=0.21, X=x=>500+x*S, Y=y=>232-y*S;
+  let o=`<line class="gnd" x1="20" y1="${Y(0)}" x2="980" y2="${Y(0)}"/>`;
+  for(let x=20;x<980;x+=14)o+=`<line class="dim" x1="${x}" y1="${Y(0)}" x2="${x-8}" y2="${Y(0)+8}"/>`;
+  if(F>0){const g=state(0,k,rw);[-1,1].forEach(s=>o+=legSVG(X,Y,S,s,g,true));o+=pipeSVG(X,Y,S,g,true)}
+  [-1,1].forEach(s=>o+=legSVG(X,Y,S,s,st,false));
+  o+=pipeSVG(X,Y,S,st,false);
+  const top=PIPE_Y+PIPE_R-st.total;
+  o+=`<text class="t-ink" x="${X(0)}" y="${Y(top)-8}" text-anchor="middle">rail top ${Math.round(top/10)} cm</text>`;
+  o+=`<text x="${X(-1300)}" y="${Y(0)+18}" text-anchor="middle">pin</text><text x="${X(1300)}" y="${Y(0)+18}" text-anchor="middle">pin in slot</text>`;
+  $('elev').innerHTML=o;
+  const pop=Math.round(37*st.E/770);
+  $('ro').innerHTML=[['Rail travel',Math.round(st.total)+' mm'+(st.hit?' · on bump stop':'')],['Rate at rail',st.rate.toFixed(1)+' N/mm'],['Coil force (max)',(st.Fc/1000).toFixed(1)+' kN'],['C-plate stress',Math.round(st.sig)+' MPa'],['Energy stored',Math.round(st.E)+' J'],['Pop (relative est.)','≈ '+pop+' cm']]
+    .map(([a,b])=>`<div><span>${a}</span><b class="${st.hit&&a==='Rail travel'?'warn':''}">${b}</b></div>`).join('');
+}
+['f','k','rw'].forEach(id=>$(id).addEventListener('input',drawElev));
+drawElev();
+// ---------- detail ----------
+(function(){
+  const S=0.38, X=x=>30+(x-1180)*S, Y=y=>270-y*S, st=state(0,30,'AB'), s4=state(4000,30,'A');
+  let o=`<line class="gnd" x1="20" y1="${Y(0)}" x2="510" y2="${Y(0)}"/>`;
+  o+=legSVG(X,Y,S,1,s4,true);
+  o+=legSVG(X,Y,S,1,st,false);
+  o+=`<rect class="rail" x="${X(1180)}" y="${Y(PIPE_Y+PIPE_R)}" width="${180*S}" height="${2*PIPE_R*S}"/>`;
+  o+=`<circle class="rail" cx="${X(1300)}" cy="${Y(PIPE_Y)}" r="${PIPE_R*S}"/>`;
+  const lab=(x,y,t,anc='start')=>`<text class="t-ink" x="${x}" y="${y}" text-anchor="${anc}">${t}</text>`;
+  o+=lab(X(1300)+30,Y(PIPE_Y)+4,'2″ sch 80 pipe · rocking saddle on Ø25 pin');
+  o+=lab(X(1420),Y(YT+60)-4,'stiffener RHS 100×50 bolted on');
+  o+=lab(X(CLAMP+AU)+12,Y(AY)-6,'5160 5×300');
+  o+=lab(X(CLAMP+AU)+12,Y(AY)+8,'R175 = hinge');
+  o+=lab(X(CLAMP+575),Y(YB)+24,'row A','middle');o+=lab(X(CLAMP+500),Y(YB)+38,'row B','middle');
+  o+=lab(X(CLAMP+BUMP_U),Y(YB)+24,'bump stop','middle');
+  o+=lab(X(CLAMP+100),Y(0)+16,'outriggers','start');
+  o+=`<text class="t-blue" x="${X(1330)}" y="${Y(250)}" text-anchor="start">dashed: 4 kN, row A</text>`;
+  $('det').innerHTML=o;
+})();
+// ---------- plan ----------
+(function(){
+  const S=0.112, X=x=>260+x*S, Z=z=>140-z*S; let o='';
+  [-1,1].forEach(side=>{
+    o+=`<rect class="fl" x="${X(side>0?CLAMP+U0:-(CLAMP+AU+3))}" y="${Z(150)}" width="${(AU-U0+3)*S}" height="${300*S}" style="fill:color-mix(in srgb,var(--bronze) 35%,transparent);stroke:var(--bronze)"/>`;
+    [100,550].forEach(u=>o+=`<rect class="fl" x="${X(side*(CLAMP+u))-40*S}" y="${Z(600)}" width="${80*S}" height="${1200*S}"/>`);
+    ['A','B'].forEach(r=>[-75,75].forEach(z=>o+=`<circle class="coilP" cx="${X(side*(CLAMP+AU-SEATS[r]))}" cy="${Z(z)}" r="${60*S}" ${r==='B'?'stroke-dasharray="3 3"':''}/>`));
+  });
+  o+=`<rect class="rail" x="${X(-1450)}" y="${Z(30)}" width="${2900*S}" height="${60*S}" rx="3"/>`;
+  o+=`<line class="dim" x1="${X(-2078)}" y1="${Z(-680)}" x2="${X(2078)}" y2="${Z(-680)}"/><text class="t-ink" x="${X(0)}" y="${Z(-680)+14}" text-anchor="middle">4 155 overall · 1 200 wide at the outriggers</text>`;
+  o+=`<text x="${X(0)}" y="${Z(60)-4}" text-anchor="middle">rail 2 900</text><text x="${X(0)}" y="${Z(-300)}" text-anchor="middle">C-legs 300 wide · coils: row A solid, row B dashed</text>`;
+  $('plan').innerHTML=o;
+})();
+// ---------- tuning ----------
+(function(){
+  const rows=[['A','Row A (2/leg)'],['B','Row B (2/leg)'],['AB','A + B (4/leg)']];
+  let h='<thead><tr><th>Coil rate</th>'+rows.map(r=>`<th>${r[1]}</th>`).join('')+'</tr></thead><tbody>';
+  [20,25,30,35,40].forEach(k=>{h+=`<tr><td>${k} N/mm</td>`;rows.forEach(([rw])=>{const st=state(4000,k,rw);
+    const v=st.hit?'hits stop':(st.total>=270?'good':(st.total>=190?'firm · BMX':'stiff'));
+    h+=`<td class="${st.hit?'cell-warn':(v==='good'?'cell-good':'')}">${st.rate.toFixed(1)} N/mm · ${Math.round(st.total)} mm · ${v}</td>`;});h+='</tr>';});
+  $('tune').innerHTML=h+'</tbody>';
+})();
+</script>
+
+</body></html>

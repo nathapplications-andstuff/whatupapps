@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="900" viewBox="0 0 1680 900">
+<rect width="1680" height="900" fill="#fff"/>
+<rect x="16" y="16" width="1648" height="868" fill="none" stroke="#111" stroke-width="2"/>
+<text x="40" y="54" font-family="Arial, sans-serif" font-size="28" font-weight="700">WHEEL-HUB RAIL</text>
+<text x="40" y="84" font-family="Consolas, monospace" font-size="16">SIDE ELEVATION · flat wheels · levers at 27° · to scale · FR-WH1</text>
+<text x="40" y="114" font-family="Arial, sans-serif" font-size="16">pivots 3402 · hubs 3862 · lugs 2600 · rail 2640 · rail top 584 · sch 80 DOM · slot 100 mm</text>
+<text x="40" y="144" font-family="Arial, sans-serif" font-size="16">Hole B · 10.0 N/mm at the rail · travel 335 mm · pop ≈ 37 cm · mass ≈ 145 kg · outriggers pinned to ride</text>
+<line x1="40" y1="560" x2="1600" y2="560" stroke="#333"/>
+<rect x="81.2" y="507.2" width="139.9" height="52.8" rx="8" fill="#2a2e32" stroke="#111"/><rect x="930.9" y="507.2" width="139.9" height="52.8" rx="8" fill="#2a2e32" stroke="#111"/>
+<rect x="235.0" y="547.2" width="682.0" height="11.9" fill="none" stroke="#24303a"/>
+<line x1="201.8" y1="494.0" x2="290.0" y2="449.1" stroke="#24303a" stroke-width="6"/><line x1="950.2" y1="494.0" x2="862.0" y2="449.1" stroke="#24303a" stroke-width="6"/>
+<line x1="237.8" y1="546.8" x2="237.8" y2="478.9" stroke="#2c5a9a" stroke-width="4"/><line x1="914.2" y1="546.8" x2="914.2" y2="478.9" stroke="#2c5a9a" stroke-width="4"/>
+<rect x="285.6" y="431.4" width="580.8" height="13.3" fill="#e7ebef" stroke="#111"/>
+<text x="40" y="860" font-family="Arial" font-size="15">Left lug pinned. Right lug slides. Outrigger 1200 at each coil seat. Proof at 150 kg before anyone grinds it.</text>
+</svg>

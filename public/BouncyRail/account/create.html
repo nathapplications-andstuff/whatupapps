@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create account</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="account.css">
+<script src="../nav.js" defer></script>
+<script src="../auth.js" defer></script>
+<script src="account.js" defer></script>
+</head>
+<body data-account="create">
+<div class="wrap">
+<header>
+  <div class="eyebrow">Account</div>
+  <h1>Create account</h1>
+  <p class="lede">Use Google, or an email address you can verify. The account stays locked until that email is verified.</p>
+</header>
+<form id="accountForm" class="sheet">
+  <label for="accountName">Name <input id="accountName" name="name" autocomplete="name" required></label>
+  <label for="accountEmail">Email <input id="accountEmail" name="email" type="email" autocomplete="email" required></label>
+  <label for="accountPass">Password <input id="accountPass" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+  <label for="accountConfirm">Confirm password <input id="accountConfirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required></label>
+  <p class="note" id="accountError" role="alert"></p>
+  <p class="note" id="sessionNote"></p>
+  <div class="row">
+    <button type="submit">Create account</button>
+    <button type="button" class="btn ghost" id="googleBtn">Continue with Google</button>
+    <a class="btn ghost" href="sign-in.html">Sign in</a>
+  </div>
+</form>
+<div id="pending" class="sheet" hidden>
+  <p>Check your email and open the verification link. Then sign in.</p>
+  <p class="note" id="pendingMail"></p>
+  <p class="note" id="localMail">No email sender is set, so this computer keeps the link. <a href="inbox.html">Open the inbox</a>.</p>
+  <a class="btn" href="sign-in.html">Sign in</a>
+</div>
+</div>
+</body>
+</html>

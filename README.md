@@ -55,13 +55,22 @@ Then in the GitHub repo: **Settings → Pages → Custom domain** → `whatupapp
 Until DNS is updated, the store is also available at the default Pages URL shown under **Settings → Pages** (or the deploy job’s environment URL).
 
 **Live Pages URL (until DNS):** https://nathapplications-andstuff.github.io/whatupapps/  
-Repo is **public** under `nathapplications-andstuff` so Free-plan Pages works. Custom domain `whatupapps.com` is prepared via `public/CNAME` — point DNS when ready (see table above); do not wipe live `/BouncyRail`.
+Repo is **public** under `nathapplications-andstuff` so Free-plan Pages works. Custom domain `whatupapps.com` is prepared via `public/CNAME` — point DNS when ready (see table above).
 
-**Do not** wipe or redeploy live `/BouncyRail` from this repo. That path is a separate app deploy; this store only links to it.
+### Bouncy Rail on Pages
+
+Static site ships from [`public/BouncyRail/`](public/BouncyRail/) → **`/BouncyRail/`** on the same Pages deploy as the store.
+
+| URL | Notes |
+|-----|--------|
+| https://nathapplications-andstuff.github.io/whatupapps/BouncyRail/ | Live once this branch is on `master` |
+| https://whatupapps.com/BouncyRail/ | Same path after DNS points at Pages |
+
+Authoritative source remains `Documents\bouncy rail`. Re-copy into `public/BouncyRail/` when updating (exclude `node_modules`, `server/`, `data/`, `_serve.mjs`, `.env.local`, `tests/`). Account/order **API** needs the local Node server; it is not Firebase and is not on Pages.
 
 ## Add an app to the catalog
 
-1. Keep the game/app source in its **own** project folder (do not copy it into this repo).
+1. Prefer keeping large app sources in their own folder; for apps hosted on this Pages site, also place static files under `public/<AppPath>/` (see Bouncy Rail).
 2. Add `apps/<slug>.json` using `apps/bouncy-rail.json` as a template.
 3. Drop capsule/hero/screenshot media under `public/media/<slug>/`.
 4. Set `urls.play` to the live path or absolute URL (example: `https://whatupapps.com/BouncyRail` or `/BouncyRail`).
@@ -72,11 +81,11 @@ Catalog fields (minimum): `slug`, `title`, `tagline`, `description`, `status` (`
 
 ## Firebase (optional — apps only, not this store)
 
-`firebase.json` and `.firebaserc` are **legacy placeholders** from an earlier plan. **Do not** `firebase deploy` this storefront — that could conflict with GitHub Pages and risk overwriting paths like `/BouncyRail` on a shared Firebase Hosting site.
+`firebase.json` and `.firebaserc` are **legacy placeholders** from an earlier plan. **Do not** `firebase deploy` this storefront — that could conflict with GitHub Pages.
 
-Use Firebase later only for **individual apps** that need Auth, Firestore, Hosting under their own project/path, etc. When that happens, configure Firebase **inside the app’s own repo**, not by deploying this catalog site.
+Use Firebase later only for **individual apps** that need Auth, Firestore, etc. Bouncy Rail’s current backend is local Node + SQLite (`_serve.mjs`), not Firebase; its static front is on GitHub Pages under `/BouncyRail`.
 
 ## First listing
 
-- **Bouncy Rail** — featured + carousel — play URL `https://whatupapps.com/BouncyRail`
-- Source lives separately (sibling folder `Documents\bouncy rail`); this store only links it.
+- **Bouncy Rail** — featured + carousel — play URL `https://whatupapps.com/BouncyRail` (static files in `public/BouncyRail/`)
+- Source of truth: sibling folder `Documents\bouncy rail`

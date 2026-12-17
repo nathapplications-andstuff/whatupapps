@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Torsion Bar Rail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../nav.css">
+<script src="../../nav.js" defer></script>
+<style>
+:root{
+  --bg:#eef0f2; --paper:#f8f9fa; --ink:#1c232b; --dim:#5b6672; --rule:#cfd5db;
+  --steel:#3b4652; --steel2:#a9b3bd; --blue:#2c5a9a; --straw:#b9852a; --bronze:#8a5a3c; --bad:#a3413a; --good:#2f7a4f;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));
+  padding-top:max(28px,env(safe-area-inset-top));padding-bottom:max(64px,env(safe-area-inset-bottom))}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,60px);font-weight:800;font-stretch:72%;line-height:1}
+h2{font-size:24px;font-weight:750;font-stretch:80%}
+h3{font-size:18px;font-weight:700;font-stretch:85%}
+a{color:inherit}
+a:hover{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+header{display:grid;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+header p{margin:0;max-width:72ch;color:var(--dim)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.kpi{background:var(--paper);padding:12px 14px;display:grid;gap:2px}
+.kpi b{font:700 26px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.kpi span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:6px;display:grid;gap:10px;padding:16px;min-width:0}
+.sheet .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.sheet .head p{margin:0;color:var(--dim);font-size:13.5px}
+.draw{overflow-x:auto}
+.draw svg{display:block;width:100%;height:auto}
+#elev{min-width:720px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+@media (max-width:420px){.two{grid-template-columns:1fr}#elev{min-width:640px}}
+svg .s{stroke:var(--steel);fill:none} svg .fs{fill:var(--steel)} svg .fl{fill:var(--steel2);stroke:var(--steel);stroke-width:1}
+svg .ld{stroke:var(--blue);fill:none;stroke-dasharray:7 5} svg .dim{stroke:var(--dim);fill:none;stroke-width:.8}
+svg .gnd{stroke:var(--dim);stroke-width:1.2}
+svg text{font:500 11px var(--mono);fill:var(--dim)} svg .t-ink{fill:var(--ink)} svg .t-blue{fill:var(--blue)}
+svg .rail{fill:var(--steel2);stroke:var(--steel);stroke-width:1.2}
+svg .armL{stroke:var(--steel);stroke-linecap:round;fill:none}
+svg .bar{stroke:var(--blue);stroke-linecap:round;fill:none}
+svg .pin{fill:var(--paper);stroke:var(--steel);stroke-width:1.4}
+svg .stop{fill:var(--bronze)}
+svg .shank{fill:var(--blue);stroke:var(--steel);stroke-width:1}
+svg .hex{fill:var(--steel2);stroke:var(--steel);stroke-width:1}
+.note{font-size:12.5px;color:var(--dim);margin:0;max-width:85ch}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+td.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.on td{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+td.best{background:color-mix(in srgb,var(--good) 16%,transparent);font-weight:600}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;counter-increment:s;font-size:14px}
+ol.steps li::before{content:counter(s);font:700 18px var(--display);color:var(--blue);border:1.5px solid var(--blue);border-radius:4px;display:grid;place-items:center;height:30px}
+ol.steps b{font-weight:600}
+.callout{border-left:3px solid var(--straw);background:color-mix(in srgb,var(--straw) 10%,transparent);padding:10px 12px;font-size:14px}
+.callout b{font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--bronze);margin-right:6px}
+.ctrls{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;max-width:680px}
+.ctrls label{font:500 12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.ctrls output{color:var(--ink);font-weight:600;margin-left:6px}
+.ctrls select,.ctrls input{font:14px var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:4px 6px;min-width:0}
+.ctrls input[type=range]{accent-color:var(--blue);padding:0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.readout div{background:var(--bg);padding:8px 12px;display:grid;gap:2px}
+.readout span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.readout b{font:700 20px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.readout b.warn{color:var(--bad)}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.files a{font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:1px solid var(--rule);padding:8px 10px;background:var(--bg)}
+.files a:hover{border-color:var(--blue);color:var(--blue)}
+td.cell-warn{background:color-mix(in srgb,var(--straw) 18%,transparent)}
+@media (max-width:420px){.ctrls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">FR-TB1 · 5160 torsion bars · coil-rail arms · 2″ pipe</div>
+  <h1>Torsion Bar Rail</h1>
+  <p>A torsion bar stores a landing in twist, and twist is the hardest-working way to use spring steel. The arms are the <a href="../coil-spring/drawing.png">coil spring rail</a>'s arms: 450 mm long, resting at 27°, pivots 300 mm off the floor. Each coil is replaced by a straight 5160 bar running out from the pivot, past the end of the pipe. The pipe is the 2 m between the lugs. A longer pipe would drop through the arms. The same assembly is in <a href="../../studies/scroll-rail-3d.html?rail=torsion">Rail 3D</a>.</p>
+  <p>An 18 mm bar with 900 mm of active shank is the one that bounces like the other rails. At a 4 kN landing it twists about 44°, stores about 790 J, and gives about 38 cm of pop. The shank sees 750 MPa. A 16 mm bar reaches the bump stop before the landing is done. A 20 mm bar only gives about 26 cm.</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>≈ 38 cm</b><span>pop at 4 kN</span></div>
+  <div class="kpi"><b>≈ 34 cm</b><span>travel</span></div>
+  <div class="kpi"><b>750 MPa</b><span>shank shear</span></div>
+  <div class="kpi"><b>Ø18 × 900</b><span>two 5160 bars</span></div>
+  <div class="kpi"><b>61 cm</b><span>rail top at rest</span></div>
+  <div class="kpi"><b>≈ 79 kg</b><span>with sch 80 pipe</span></div>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Which bar actually pops</h2><p>Same 82 kg rider, same 4 kN landing. Length and preload follow the sliders below.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Active shank</th><th class="n">Travel</th><th class="n">Energy</th><th class="n">Pop</th><th class="n">Shear</th><th>At 4 kN</th></tr></thead>
+    <tbody id="bars"></tbody>
+  </table></div>
+  <div class="callout"><b>The 18 mm bar</b>Pop is stored energy, and the landing force is fixed, so the bar has to be soft enough to travel and strong enough not to hit the stop. 900 mm of Ø18 is that bar. Preset it to about 71° downward, shot-peen the shank, and leave the shank free of stamps and nicks.</div>
+</section>
+
+<section class="sheet">
+  <div class="head"><h2>Side elevation · try it</h2><p>To scale. The dashed pose is rest.</p></div>
+  <div class="ctrls">
+    <label for="f">Rider force <output id="fo">4.0 kN</output></label>
+    <input id="f" type="range" min="0" max="6" step="0.1" value="4">
+    <label for="d">Bar diameter</label>
+    <select id="d">
+      <option value="16">16 mm · hits the stop</option>
+      <option value="18" selected>18 mm · the pop</option>
+      <option value="20">20 mm · stiff</option>
+      <option value="22">22 mm · bench</option>
+    </select>
+    <label for="L">Active length <output id="Lo">900 mm</output></label>
+    <input id="L" type="range" min="700" max="1100" step="10" value="900">
+    <label for="p">Preload <output id="po">10°</output></label>
+    <input id="p" type="range" min="0" max="16" step="1" value="10">
+  </div>
+  <div class="draw"><svg id="elev" viewBox="0 0 1000 280" role="img" aria-label="Side elevation of the torsion bar rail"></svg></div>
+  <div class="readout" id="ro"></div>
+</section>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h3>End view</h3><p>At rest, looking along the pipe</p></div>
+    <div class="draw"><svg id="end" viewBox="0 0 520 340" role="img" aria-label="End view of the torsion bar, the arm and the pipe"></svg></div>
+    <p class="note">Looking along the pipe. The lug stops on the underside of the pipe. The bar runs out of this view, from the pedestal to the anchor, so the grind never has to pass through it.</p>
+  </section>
+  <section class="sheet">
+    <div class="head"><h3>One bar</h3><p>Active shank between larger ends</p></div>
+    <div class="draw"><svg id="bar" viewBox="0 0 1000 160" role="img" aria-label="Torsion bar with hex ends, fillets and a journal"></svg></div>
+    <p class="note">The hexes and the journal are larger than the shank, so the twist stays in the Ø18. A 3 mm fillet at each shoulder. Shot-peen after the fillet is cut. Do not stamp the shank.</p>
+  </section>
+</div>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h2>Parts</h2><p>Spring shop for the bars, welder for the frame</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Part</th><th>Spec</th><th class="n">Qty</th><th class="n">kg</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Torsion bar</td><td>5160, Ø18 × 900 active, hex ends, R3 fillets, quenched, tempered, shot peened, preset</td><td class="n">2</td><td class="n">5</td></tr>
+        <tr><td>2</td><td>Arm</td><td>RHS 60×40×4 × 480, split clamp on the 26 mm hex, rail pin</td><td class="n">2</td><td class="n">8</td></tr>
+        <tr><td>3</td><td>Grind pipe</td><td>2″ sch 80, 60.3 × 5.54 × 2 000. A lug at each end. Right lug slotted 100 mm</td><td class="n">1</td><td class="n">15</td></tr>
+        <tr><td>4</td><td>Pedestal</td><td>pivot 300 mm high, bronze bush on the Ø28 × 60 journal</td><td class="n">2</td><td class="n">8</td></tr>
+        <tr><td>5</td><td>Anchor</td><td>hex socket for the 32 mm hex, bolted to the sled</td><td class="n">2</td><td class="n">8</td></tr>
+        <tr><td>6</td><td>Sled</td><td>700 × 250 × 6 plate under each bar</td><td class="n">2</td><td class="n">16</td></tr>
+        <tr><td>7</td><td>Tie</td><td>SHS 40×40×3 × 2 400 between the sleds</td><td class="n">1</td><td class="n">8</td></tr>
+        <tr><td>8</td><td>Outriggers</td><td>SHS 40×40×3, pads 1 200 from the centerline</td><td class="n">2</td><td class="n">8</td></tr>
+        <tr><td>9</td><td>Stops, bolts</td><td>top stop, bump stop, M12 anchors, pins</td><td class="n">1</td><td class="n">3</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">About 79 kg. The two bars are about 5 kg of that. A powder coat is fine. Do not galvanize a hardened bar: the acid can crack it later.</p>
+  </section>
+  <section class="sheet">
+    <div class="head"><h2>Build steps</h2></div>
+    <ol class="steps">
+      <li><span><b>Order the bars as a pair.</b> Ø18 active shank, 900 mm between fillets, anchor hex 32 mm across flats, journal Ø28 × 60, arm hex 26 mm. Quench, temper, shot-peen. Mark left and right. They wind in opposite directions.</span></li>
+      <li><span><b>Preset downward only.</b> Twist each bar about 71° the way the arm will go down, hold it, and release. After that it works elastically up to the landing. Twisting it back the other way throws the preset away.</span></li>
+      <li><span><b>Weld the frame.</b> Pedestals at 300 mm, pivots 2 802 apart. Anchors and sleds sit outboard of the pivots. The pipe is 2 000, with a lug on each end.</span></li>
+      <li><span><b>Seat the bar.</b> Journal in the bush, anchor hex in the socket, cap bolted. The bush must turn. Do not clamp the shank.</span></li>
+      <li><span><b>Clamp the arm on the hex.</b> Unloaded, the arm sits about 10° above the stop. Jack it down onto the stop. That 10° is the preload, about 0.8 kN on the two stops.</span></li>
+      <li><span><b>Pin the pipe.</b> Left lug bolted. Right lug in a 100 mm slot. The arms pass horizontal, and the lugs move about 98 mm closer on the way through.</span></li>
+      <li><span><b>Set the bump</b> so the pipe bottom stops at 100 mm. Then proof-test: 150 kg standing, then drops. Paint the shank first. A crack starts at a scratch.</span></li>
+    </ol>
+  </section>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Things to watch</h2></div>
+  <div class="tw"><table>
+    <tbody>
+      <tr><td><b>Diameter</b></td><td>18 mm is the pop. 16 mm is already on the stop at 4 kN, with the shank past 800 MPa. 20 mm stores about 550 J and pops about 26 cm. Measure the finished shank. A millimetre here is the whole bounce.</td></tr>
+      <tr><td class="cell-warn"><b>Shank</b></td><td>The 750 MPa is the round section, not a sharp shoulder. Keep the R3 fillets, shot-peen them, and keep wrenches, stamps and chain off the shank. Powder coat. No galvanizing.</td></tr>
+      <tr><td><b>Hands</b></td><td>The left bar and the right bar are preset opposite ways. Swap them and the preload pushes the arm into the ground instead of up onto the stop.</td></tr>
+      <tr><td><b>Pipe</b></td><td>Sch 80 is about 167 MPa at 4 kN with the lugs 2 m apart. Sch 40 is about 218 MPa, which is yield for ordinary pipe. The bar is the spring. The pipe should not be.</td></tr>
+      <tr><td><b>Slot</b></td><td>One lug slides. Bolt both ends tight and the feet walk, or the arms bend. The slot is cut for the closest the lugs get, about 100 mm, which happens as the arms pass horizontal.</td></tr>
+      <tr><td><b>Stance</b></td><td>On the 250 mm sleds alone, a sideways push of about 0.1 kN at hip height will tip it. Outriggers to 1.2 m from the center raise that to about 1.0 kN. Pin them in to ride.</td></tr>
+      <tr><td><b>Cost</b></td><td>The <a href="../../docs/price-estimates.html#torsion">line-by-line make cost</a> is $1,400–2,600, midpoint $2,000. The price with 40% profit is $2,800. Two bars and the spring shop are $500–900. The frame and the hex ends are the next largest piece. 2–4 weeks. The coil rail is still the first one to build, because it needs no spring shop.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Pop is the same estimate the other rails use, scaled by stored energy, so they can be compared. It is not a measured jump. Hand calculation for an 82 kg rider and a 4 kN landing. Proof-test a prototype before anyone else rides it.</p>
+  <div class="files">
+    <a href="side-elevation.svg">Elevation</a>
+    <a href="../../studies/scroll-rail-3d.html?rail=torsion">Rail 3D</a>
+    <a href="../coil-spring/drawing.png">Coil arm drawing</a>
+  </div>
+</section>
+</div>
+
+<script src="./torsion-calc.js"></script>
+<script>
+const { evaluate, GEO } = TorsionCalc;
+const $=id=>document.getElementById(id);
+const PIPE = GEO.pipeOd;
+
+function draw(){
+  const spec = evaluate({
+    forceN:+$('f').value*1000,
+    diameterMm:+$('d').value,
+    lengthMm:+$('L').value,
+    preloadDeg:+$('p').value,
+  });
+  $('fo').textContent=(+$('f').value).toFixed(1)+' kN';
+  $('Lo').textContent=$('L').value+' mm';
+  $('po').textContent=$('p').value+'°';
+  drawBars();
+  drawSide(spec);
+  drawEnd(spec);
+  drawBar(spec);
+  const rows=[
+    ['Rail travel', Math.round(spec.travelMm)+' mm'+(spec.hitBump?' · on the bump stop':''), spec.hitBump],
+    ['Pop', '≈ '+Math.round(spec.popCm)+' cm', spec.hitBump],
+    ['Shank shear', Math.round(spec.tauMPa)+' MPa', spec.tauMPa>800],
+    ['Rate at rail', spec.rateSecant.toFixed(1)+' N/mm', false],
+    ['Pipe stress', Math.round(spec.stressMPa)+' MPa', spec.stressMPa>200],
+    ['Pipe bottom', Math.round(spec.pipeBottomMm)+' mm', spec.pipeBottomMm<110],
+  ];
+  $('ro').innerHTML=rows.map(([a,b,bad])=>`<div><span>${a}</span><b class="${bad?'warn':''}">${b}</b></div>`).join('');
+}
+
+function drawBars(){
+  const lengthMm=+$('L').value, preloadDeg=+$('p').value, picked=+$('d').value;
+  $('bars').innerHTML=[16,18,20,22].map(d=>{
+    const s=evaluate({forceN:4000,diameterMm:d,lengthMm,preloadDeg});
+    const good=!s.hitBump && s.popCm>=35 && s.popCm<=40 && s.tauMPa<=800;
+    const note=s.hitBump?'hits the stop':good?'the pop':'stiff';
+    return `<tr class="${d===picked?'on':''}"><td>${d} mm</td><td class="n">${Math.round(s.travelMm)} mm</td><td class="n">${Math.round(s.energyJ)} J</td><td class="n${good?' best':''}">${Math.round(s.popCm)} cm</td><td class="n">${Math.round(s.tauMPa)} MPa</td><td>${note}</td></tr>`;
+  }).join('');
+}
+
+function drawSide(spec){
+  const leftPivot=-spec.pivotFromCenter;
+  const leftTip=leftPivot+spec.tip.x;
+  const rightTip=-leftTip;
+  const pipeX0=leftTip;
+  const pipeY=spec.tip.y+GEO.railAbovePin;
+  const reach=Math.abs(leftPivot)+spec.lengthMm+220;
+  const xMin=-reach, xMax=reach;
+  const yTop=spec.tipRest.y+GEO.railAbovePin+PIPE/2+80;
+  const S=940/(xMax-xMin);
+  const X=x=>30+(x-xMin)*S;
+  const Y=y=>16+(yTop-y)*S;
+  const H=16+(yTop+36)*S+24;
+  const seg=(x0,y0,x1,y1,cls,sw)=>`<line class="${cls}" stroke-width="${sw}" x1="${X(x0).toFixed(1)}" y1="${Y(y0).toFixed(1)}" x2="${X(x1).toFixed(1)}" y2="${Y(y1).toFixed(1)}"/>`;
+  let o=`<line class="gnd" x1="16" y1="${Y(0)}" x2="984" y2="${Y(0)}"/>`;
+  for(let x=24;x<980;x+=14) o+=`<line class="dim" x1="${x}" y1="${Y(0)}" x2="${x-6}" y2="${Y(0)+7}"/>`;
+
+  const restLeft=-spec.pivotFromCenter+spec.tipRest.x;
+  if(spec.travelMm>2){
+    const restY=spec.tipRest.y+GEO.railAbovePin;
+    o+=`<rect class="ld" x="${X(restLeft).toFixed(1)}" y="${Y(restY+PIPE/2).toFixed(1)}" width="${(GEO.pipeLen*S).toFixed(1)}" height="${(PIPE*S).toFixed(1)}" rx="${(PIPE/2*S).toFixed(1)}"/>`;
+    [-1,1].forEach(side=>{
+      const pivot=side*spec.pivotFromCenter;
+      o+=seg(pivot, GEO.pivotY, pivot-side*spec.tipRest.x, spec.tipRest.y, 'ld', 1.5);
+    });
+  }
+
+  [-1,1].forEach(side=>{
+    const pivot=side*spec.pivotFromCenter;
+    const anchor=pivot+side*spec.lengthMm;
+    const tipX=pivot-side*spec.tip.x;
+    const x0=Math.min(anchor,pivot)-30, x1=Math.max(anchor,pivot)+30;
+    o+=`<rect class="fl" x="${X(x0).toFixed(1)}" y="${Y(16).toFixed(1)}" width="${((x1-x0)*S).toFixed(1)}" height="${(16*S).toFixed(1)}"/>`;
+    o+=`<rect class="fl" x="${X(pivot-16).toFixed(1)}" y="${Y(GEO.pivotY-24).toFixed(1)}" width="${(32*S).toFixed(1)}" height="${((GEO.pivotY-40)*S).toFixed(1)}"/>`;
+    o+=`<rect class="fl" x="${X(anchor-14).toFixed(1)}" y="${Y(GEO.pivotY-20).toFixed(1)}" width="${(28*S).toFixed(1)}" height="${((GEO.pivotY-36)*S).toFixed(1)}"/>`;
+    o+=`<rect class="stop" x="${X(anchor-16).toFixed(1)}" y="${Y(GEO.pivotY+22).toFixed(1)}" width="${(32*S).toFixed(1)}" height="${(44*S).toFixed(1)}"/>`;
+    o+=seg(anchor, GEO.pivotY, pivot, GEO.pivotY, 'bar', Math.max(3, spec.diameterMm*S*0.7));
+  });
+
+  o+=`<rect class="rail" x="${X(pipeX0).toFixed(1)}" y="${Y(pipeY+PIPE/2).toFixed(1)}" width="${(GEO.pipeLen*S).toFixed(1)}" height="${(PIPE*S).toFixed(1)}" rx="${(PIPE/2*S).toFixed(1)}"/>`;
+  const lugTop=pipeY-PIPE/2;
+  [-1,1].forEach(side=>{
+    const pivot=side*spec.pivotFromCenter;
+    const tipX=pivot-side*spec.tip.x;
+    o+=seg(pivot, GEO.pivotY, tipX, spec.tip.y, 'armL', Math.max(2.5, 12*S));
+    o+=`<circle class="pin" cx="${X(pivot).toFixed(1)}" cy="${Y(GEO.pivotY).toFixed(1)}" r="4"/>`;
+    o+=`<circle class="pin" cx="${X(tipX).toFixed(1)}" cy="${Y(spec.tip.y).toFixed(1)}" r="3.5"/>`;
+    o+=seg(tipX, spec.tip.y, tipX, lugTop, 's', 2);
+  });
+  const slot0=Math.min(pipeX0+GEO.pipeLen, rightTip), slot1=Math.max(pipeX0+GEO.pipeLen, rightTip);
+  if(spec.slotNowMm>8) o+=seg(slot0, lugTop-8, slot1, lugTop-8, 'ld', 2);
+
+  const lab=(x,y,t,a='start')=>`<text class="t-ink" x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" text-anchor="${a}">${t}</text>`;
+  o+=lab(-spec.pivotFromCenter-spec.lengthMm/2, GEO.pivotY+36, 'torsion bar', 'middle');
+  o+=lab(0, pipeY+PIPE/2+28, '2″ pipe', 'middle');
+  o+=lab(rightTip, spec.tip.y-18, spec.slotNowMm>8?'slot':'pin', 'middle');
+  o+=lab(-spec.pivotFromCenter-spec.lengthMm, GEO.pivotY+52, 'anchor', 'middle');
+
+  const elev=$('elev');
+  elev.setAttribute('viewBox', `0 0 1000 ${H.toFixed(0)}`);
+  elev.setAttribute('aria-label', `Side elevation of the torsion bar rail, travel ${Math.round(spec.travelMm)} millimetres, shank ${Math.round(spec.tauMPa)} megapascals`);
+  elev.innerHTML=o;
+}
+
+function drawEnd(spec){
+  const pinY=spec.tipRest.y;
+  const pipeY=pinY+GEO.railAbovePin;
+  const S=0.46;
+  const cx=230;
+  const X=x=>cx+x*S;
+  const yTop=pipeY+PIPE/2+36, yBot=-36;
+  const Y=y=>18+(yTop-y)*S;
+  const H=18+(yTop-yBot)*S+28;
+  let o=`<line class="gnd" x1="16" y1="${Y(0)}" x2="504" y2="${Y(0)}"/>`;
+  o+=`<rect class="fl" x="${X(-36).toFixed(1)}" y="${Y(GEO.pivotY-28).toFixed(1)}" width="${(72*S).toFixed(1)}" height="${((GEO.pivotY-56)*S).toFixed(1)}"/>`;
+  o+=`<circle class="hex" cx="${X(0).toFixed(1)}" cy="${Y(GEO.pivotY).toFixed(1)}" r="${(GEO.journalD/2*S+2).toFixed(1)}"/>`;
+  o+=`<circle class="shank" cx="${X(0).toFixed(1)}" cy="${Y(GEO.pivotY).toFixed(1)}" r="${(spec.diameterMm/2*S).toFixed(1)}"/>`;
+  o+=`<line class="armL" stroke-width="5" x1="${X(0).toFixed(1)}" y1="${Y(GEO.pivotY).toFixed(1)}" x2="${X(0).toFixed(1)}" y2="${Y(pinY).toFixed(1)}"/>`;
+  o+=`<line class="s" stroke-width="3" x1="${X(0).toFixed(1)}" y1="${Y(pinY).toFixed(1)}" x2="${X(0).toFixed(1)}" y2="${Y(pipeY-PIPE/2).toFixed(1)}"/>`;
+  o+=`<circle class="rail" cx="${X(0).toFixed(1)}" cy="${Y(pipeY).toFixed(1)}" r="${(PIPE/2*S).toFixed(1)}"/>`;
+  o+=`<text class="t-ink" x="${X(PIPE/2+14)}" y="${Y(pipeY)+4}">pipe</text>`;
+  o+=`<text class="t-blue" x="${X(PIPE/2+14)}" y="${Y(GEO.pivotY)+4}">torsion bar, going away</text>`;
+  o+=`<text x="260" y="${H-10}" text-anchor="middle">lug stops under the pipe · the shank runs out to the anchor</text>`;
+  const end=$('end');
+  end.setAttribute('viewBox', `0 0 520 ${H.toFixed(0)}`);
+  end.setAttribute('aria-label', 'End view at rest, looking along the pipe, lug stopping under the pipe');
+  end.innerHTML=o;
+}
+
+function drawBar(spec){
+  const hexA=GEO.anchorHexLen, hexB=GEO.armHexLen, journal=GEO.journalLen;
+  const total=hexA+spec.lengthMm+journal+hexB;
+  const S=920/total;
+  const X=x=>40+x*S;
+  const mid=78;
+  const h=(d)=>Math.max(8, d*S*1.6);
+  let x=0;
+  const block=(len,d,cls)=> {
+    const hh=h(d);
+    const r=`<rect class="${cls}" x="${X(x).toFixed(1)}" y="${(mid-hh/2).toFixed(1)}" width="${(len*S).toFixed(1)}" height="${hh.toFixed(1)}" rx="2"/>`;
+    x+=len;
+    return r;
+  };
+  let o=block(hexA, GEO.anchorHexAcross, 'hex');
+  o+=block(spec.lengthMm, spec.diameterMm, 'shank');
+  o+=block(journal, GEO.journalD, 'hex');
+  o+=block(hexB, GEO.armHexAcross, 'hex');
+  const lab=(at,text)=>`<text class="t-ink" x="${X(at).toFixed(1)}" y="28" text-anchor="middle">${text}</text>`;
+  o+=lab(hexA/2, 'anchor');
+  o+=lab(hexA+spec.lengthMm/2, `Ø${spec.diameterMm} × ${spec.lengthMm}`);
+  o+=lab(hexA+spec.lengthMm+journal/2, 'bush');
+  o+=lab(total-hexB/2, 'arm');
+  o+=`<text x="40" y="132">R${GEO.filletMm} fillets · preset ${Math.round(spec.presetDeg)}° downward · shot peen · do not stamp the shank</text>`;
+  const bar=$('bar');
+  bar.setAttribute('aria-label', `Torsion bar, ${spec.diameterMm} millimetre shank, ${spec.lengthMm} millimetres active`);
+  bar.innerHTML=o;
+}
+
+['f','d','L','p'].forEach(id=>$(id).addEventListener('input',draw));
+draw();
+</script>
+</body>
+</html>
