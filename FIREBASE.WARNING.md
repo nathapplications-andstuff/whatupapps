@@ -8,4 +8,4 @@ The WhatUpApps **store** is hosted on **GitHub Pages** (see `README.md` and `.gi
 - Do **not** create a Firebase project just to host this catalog.
 - Firebase is fine later **inside app repos** that need Firebase services.
 
-Live `/BouncyRail` must not be wiped or redeployed from this storefront.
+`/BouncyRail` is static content under `public/BouncyRail/` on this same GitHub Pages deploy. Do not host or overwrite it via Firebase.

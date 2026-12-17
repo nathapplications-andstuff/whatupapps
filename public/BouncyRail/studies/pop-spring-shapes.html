@@ -1,0 +1,178 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+</head><body>
+<title>Pop Spring Shapes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: verdict up top, controls, ranked bar chart of mass needed, then a grid of shape cards with section + profile drawings */
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4;
+  --steel:#6d7c8a; --glass:#5f9e8f; --wood:#a8763e; --woodl:#d9b98a; --best:#e2591b; --warn:#c7362a; --ok:#2f8a4c; --pu:#d9a521;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --steel:#9aa8b5; --glass:#5aa894; --wood:#c99a5f; --woodl:#6b4f2c; --best:#ff7a3d; --warn:#ff6a5c; --ok:#5cc47e; --pu:#c8961c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --steel:#9aa8b5; --glass:#5aa894; --wood:#c99a5f; --woodl:#6b4f2c; --best:#ff7a3d; --warn:#ff6a5c; --ok:#5cc47e; --pu:#c8961c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--best)}
+h1{font:700 clamp(38px,7vw,62px)/.95 var(--display);margin:0;text-wrap:balance}
+h2{font:700 26px/1.05 var(--display);margin:0}
+h3{font:700 21px/1.05 var(--display);margin:0}
+.lede{max-width:66ch;color:var(--muted);margin:0}
+.plate{background:var(--sheet);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
+.verdict{border-left:4px solid var(--best);padding:4px 14px;display:flex;flex-direction:column;gap:4px}
+.verdict b{font:700 28px/1.05 var(--display)}
+.verdict span{color:var(--muted);max-width:68ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:18px;align-items:end}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{font:500 13px var(--mono);padding:7px 12px;border:0;background:none;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:200px}
+.ctl label,.lab{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ctl output{font:600 18px var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--best)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--best);outline-offset:2px}
+.chart{overflow-x:auto}
+.chart svg{display:block;min-width:600px;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+svg .lbl{fill:var(--muted);font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;background:var(--sheet)}
+.card.best{border-color:var(--best);border-width:2px}
+.rank{font:600 12px var(--mono);color:var(--muted)}
+.card.best .rank{color:var(--best)}
+.card svg{width:100%;height:auto;display:block}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font:12px var(--mono);font-variant-numeric:tabular-nums}
+.facts div{border-left:2px solid var(--line);padding-left:6px}
+.facts span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.card p{margin:0;font-size:13px;color:var(--muted)}
+.pros{font-size:13px;margin:0;padding-left:1.1em}
+.pros li.c{color:var(--warn)}
+.note{font-size:13px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Shape study · pop rail spring · 50 cm travel</div>
+  <h1>Pop Spring Shapes</h1>
+  <p class="lede">Every spring shape stores a different share of the energy its material could hold. This page compares eight shapes for the same job: a 3 m span, a centre load, the same peak stress, and the same 1 kJ stored. The less material a shape needs, the lighter and cheaper the rail.</p>
+</header>
+
+<section class="plate" aria-labelledby="v">
+  <div class="verdict"><b id="v">Best: single parabolic leaf</b><span>A wide, flat bar that tapers in thickness from the centre to the ends, like a modern truck parabolic spring but with one leaf instead of a stack. Every part of it works at the same stress, so it stores 3× more energy than a flat bar of the same weight. It has no rubbing leaves to waste the pop, and its flat top takes a bolted half-round grind cap.</span></div>
+  <div class="ctrls">
+    <div><div class="lab">Material</div><div class="seg" role="group" aria-label="Material"><button type="button" data-m="steel" aria-pressed="true">Spring steel 5160</button><button type="button" data-m="glass" aria-pressed="false">E-glass / epoxy</button><button type="button" data-m="wood" aria-pressed="false">Hickory</button><button type="button" data-m="lam" aria-pressed="false">Glass-faced hickory</button></div></div>
+    <div class="ctl"><label for="U">Energy to store</label><output id="Uo"></output><input id="U" type="range" min="0.4" max="2.5" step="0.1" value="1"></div>
+  </div>
+  <div class="chart"><svg id="bars" viewBox="0 0 760 330" role="img" aria-label="Material mass needed per shape"></svg></div>
+  <p class="note" id="basis"></p>
+</section>
+
+<section class="plate" aria-labelledby="c">
+  <h2 id="c">The eight shapes</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+
+<section class="plate" aria-labelledby="wd">
+  <h2 id="wd">Wood option: glass-faced hickory</h2>
+  <p class="note">Built like a bow limb. Thin UD glass on the top and bottom carries the peak stress and seals out water, and the hickory core fills the middle, where stress is low, cheaply. For 1 kJ and 50 cm of travel it is the lightest option on this page, at about 6 kg against 7.3 kg for all-glass and 19 kg for steel.</p>
+  <div class="chart"><svg viewBox="0 0 760 250" role="img" aria-label="Glass-faced hickory cross-section">
+    <rect x="200" y="60" width="272" height="29" fill="var(--glass)"/>
+    <rect x="200" y="89" width="272" height="86" fill="var(--wood)"/>
+    <g stroke="var(--woodl)" stroke-width="2" fill="none"><path d="M200 105 Q336 98 472 105"/><path d="M200 122 Q336 116 472 122"/><path d="M200 140 Q336 134 472 140"/><path d="M200 158 Q336 152 472 158"/></g>
+    <rect x="200" y="175" width="272" height="29" fill="var(--glass)"/>
+    <path d="M276 60 A60 60 0 0 1 396 60 Z" fill="var(--sheet)" stroke="var(--ink)"/>
+    <text x="336" y="48" text-anchor="middle" class="lbl">bolted half-round grind cap</text>
+    <line x1="180" y1="60" x2="180" y2="204" stroke="var(--muted)"/><text x="172" y="136" text-anchor="end">36 mm</text>
+    <line x1="200" y1="222" x2="472" y2="222" stroke="var(--muted)"/><text x="336" y="240" text-anchor="middle">68 mm</text>
+    <text x="490" y="78">UD E-glass face · 7 mm</text>
+    <text x="490" y="134">hickory core · 22 mm</text>
+    <text x="490" y="150" class="lbl">laminated strips, grain lengthwise</text>
+    <text x="490" y="194">UD E-glass face · 7 mm</text>
+    <text x="20" y="20" class="lbl">section at mid-span, drawn 4× · tapers in thickness toward the ends (parabolic)</text>
+  </svg></div>
+  <div class="chart"><table style="border-collapse:collapse;width:100%;min-width:560px;font:13px/1.4 var(--mono)">
+    <thead><tr><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:500">Wood</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:500">Why</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:500">Watch for</th></tr></thead>
+    <tbody>
+      <tr><td style="padding:6px 8px;border-bottom:1px solid var(--line)">1 · Hickory</td><td style="padding:6px 8px;border-bottom:1px solid var(--line)">Toughest against shock; tool-handle and bow wood</td><td style="padding:6px 8px;border-bottom:1px solid var(--line)">Moves a lot with humidity, so seal it fully</td></tr>
+      <tr><td style="padding:6px 8px;border-bottom:1px solid var(--line)">2 · White ash (frêne)</td><td style="padding:6px 8px;border-bottom:1px solid var(--line)">Classic springboard wood, available in Québec</td><td style="padding:6px 8px;border-bottom:1px solid var(--line)">Supply hit by emerald ash borer</td></tr>
+      <tr><td style="padding:6px 8px;border-bottom:1px solid var(--line)">3 · Hard maple (érable)</td><td style="padding:6px 8px;border-bottom:1px solid var(--line)">Standard core in glass-faced bow limbs; local and cheap</td><td style="padding:6px 8px;border-bottom:1px solid var(--line)">Less shock-tough than hickory</td></tr>
+      <tr><td style="padding:6px 8px;border-bottom:1px solid var(--line)">4 · Laminated bamboo</td><td style="padding:6px 8px;border-bottom:1px solid var(--line)">Very strong in tension, sold as boards</td><td style="padding:6px 8px;border-bottom:1px solid var(--line)">Glue-line quality varies by brand</td></tr>
+      <tr><td style="padding:6px 8px">5 · Hop-hornbeam (ostryer)</td><td style="padding:6px 8px">Extremely tough</td><td style="padding:6px 8px">Only small sizes, so laminate strips</td></tr>
+    </tbody></table></div>
+  <ul class="pros"><li>Plain wood creeps and takes a permanent bend under load; the glass faces largely prevent it.</li><li>Seal every face and end-grain surface in epoxy, then a UV urethane topcoat. Water is what kills wood springs.</li><li class="c">Plain wood alone (no glass) needs about 12 kg and a 210 × 35 mm plank, and wears quickly under grinding.</li></ul>
+</section>
+
+<section class="plate" aria-labelledby="w">
+  <h2 id="w">Why the shape matters</h2>
+  <p class="note">A beam in bending only stresses its outer edges fully, and only at mid-span. Material near the middle of the thickness, or near the supports, carries little stress and stores little energy. The efficiency factor is how much of the material's full energy capacity a shape actually uses: 1/9 for a flat bar, 1/3 for a beam tapered so that every cross-section works at the same peak stress, and 1/2 for an ideal thin-walled tapered tube. Multi-leaf stacks store about as much as the parabolic leaf but lose roughly 5–10% to friction between the leaves on every bounce, which is good for a truck and bad for pop.</p>
+</section>
+</div>
+
+<script>
+const MAT={steel:{name:"5160 spring steel",sig:700e6,E:200e9,rho:7850,col:"var(--steel)"},glass:{name:"E-glass / epoxy",sig:250e6,E:40e9,rho:1900,col:"var(--glass)"},
+ wood:{name:"Hickory (plain)",sig:70e6,E:12e9,rho:800,col:"var(--wood)"},
+ lam:{name:"Glass-faced hickory laminate",dens:612e3,rho:1240,col:"var(--wood)",basis:"Glass faces 20% of thickness each side (UD E-glass, 0.6% max strain ≈ 240 MPa), hickory core 60% (≈ 43 MPa at the face line), density 1240 kg/m³. Equivalent capacity applies to flat sections; round shapes are shown for reference only."}};
+const SH=[
+ {id:"para",n:"Single parabolic leaf",f:1/3,loss:0,sec:"rect",prof:"para",pros:["Constant stress, highest practical efficiency","No interleaf friction, so full pop","Flat top takes a grind cap"],cons:["Needs a taper-rolled or ground profile"]},
+ {id:"diam",n:"Width-tapered plate",f:1/3,loss:0,sec:"rect",prof:"flat",plan:"diamond",pros:["Same efficiency as parabolic","Constant thickness, easy to cut from plate"],cons:["Narrow ends are hard to support","Changing width makes a poor grind line"]},
+ {id:"stack",n:"Multi-leaf stack (truck)",f:1/3,loss:0.08,sec:"stack",prof:"stack",pros:["Off-the-shelf process at any spring shop","Fail-safe: one cracked leaf isn't total failure"],cons:["5–10% friction loss on each bounce","Heavy, and stock springs are far too stiff"]},
+ {id:"ttube",n:"Tapered thin tube",f:1/2,loss:0,sec:"tube",prof:"ttube",pros:["Highest theoretical efficiency","Round grind surface built in"],cons:["Thin walls dent under pegs and landings","Very hard to make in steel (composite vault-pole process only)"]},
+ {id:"tube",n:"Uniform tube",f:1/6,loss:0,sec:"tube",prof:"flat",pros:["Round grind surface","Easy to buy"],cons:["Wastes material near the supports","Dents if the wall is thin"]},
+ {id:"flat",n:"Flat bar, uniform",f:1/9,loss:0,sec:"rect",prof:"flat",pros:["Cheapest to buy, no shaping"],cons:["3× heavier than parabolic for the same pop"]},
+ {id:"round",n:"Solid round bar",f:1/12,loss:0,sec:"round",prof:"flat",pros:["Classic grind feel"],cons:["Its core does almost nothing","4× heavier than parabolic"]},
+ {id:"half",n:"Solid half-round",f:0.070,loss:0,sec:"half",prof:"flat",pros:["Round top for grinding, flat base to mount"],cons:["Worst efficiency of all","Peak stress sits on the round top, where grinding scratches it"]}
+];
+let mat="steel";
+const $=id=>document.getElementById(id);
+function massFor(s,U){const m=MAT[mat],dens=m.dens||m.sig*m.sig/(2*m.E),V=U/(dens*s.f*(1-s.loss));return{V,kg:V*m.rho}}
+function svgSec(t,c){
+  const o={rect:`<rect x="20" y="34" width="80" height="22" fill="${c}"/>`,
+    stack:`<g fill="${c}"><rect x="20" y="28" width="80" height="8"/><rect x="20" y="38" width="80" height="8"/><rect x="20" y="48" width="80" height="8"/><rect x="20" y="58" width="80" height="8"/></g>`,
+    tube:`<circle cx="60" cy="46" r="26" fill="${c}"/><circle cx="60" cy="46" r="20" fill="var(--sheet)"/>`,
+    round:`<circle cx="60" cy="46" r="24" fill="${c}"/>`,
+    half:`<path d="M30 62 A30 30 0 0 1 90 62 Z" fill="${c}"/>`};
+  return `<svg viewBox="0 0 120 90" aria-hidden="true"><text x="60" y="14" text-anchor="middle" class="lbl">section</text>${o[t]}<line x1="10" y1="${t==="half"?54:46}" x2="110" y2="${t==="half"?54:46}" stroke="var(--muted)" stroke-dasharray="3 3"/></svg>`}
+function svgProf(p,c,plan){
+  let body="";
+  if(p==="para"){let d="M10 50";for(let x=0;x<=1.0001;x+=0.05){const t=Math.max(3,16*Math.sqrt(2*Math.min(x,1-x)));d+=` L${10+x*240} ${50-t/2}`}for(let x=1;x>=-0.0001;x-=0.05){const t=Math.max(3,16*Math.sqrt(2*Math.min(x,1-x)));d+=` L${10+x*240} ${50+t/2}`}body=`<path d="${d}Z" fill="${c}"/>`}
+  else if(p==="stack"){body=[0,1,2,3].map(i=>`<rect x="${10+i*28}" y="${36+i*7}" width="${240-i*56}" height="6" fill="${c}"/>`).join("")}
+  else if(p==="ttube"){body=`<path d="M10 46 Q130 30 250 46 L250 54 Q130 70 10 54 Z" fill="${c}"/>`}
+  else body=`<rect x="10" y="42" width="240" height="16" fill="${c}"/>`;
+  const pl=plan==="diamond"?`<text x="270" y="30" class="lbl">plan</text><path d="M270 50 L330 38 L390 50 L330 62 Z" fill="${c}"/>`:"";
+  return `<svg viewBox="0 0 ${plan?400:260} 90" aria-hidden="true"><text x="10" y="14" class="lbl">side profile</text>${body}<path d="M10 66 l-6 10 h12 z M250 66 l-6 10 h12 z" fill="var(--pu)"/>${pl}</svg>`}
+function render(){
+  const U=+$("U").value*1000,m=MAT[mat];$("Uo").textContent=(U/1000).toFixed(1)+" kJ";
+  const rows=SH.map(s=>({s,...massFor(s,U)})).sort((a,b)=>a.kg-b.kg);
+  // bars
+  const svg=$("bars"),max=Math.max(...rows.map(r=>r.kg));let h=`<text x="0" y="16">Material needed to store ${(U/1000).toFixed(1)} kJ · ${m.name}</text>`;
+  rows.forEach((r,i)=>{const y=34+i*36,w=Math.max(4,r.kg/max*420),best=r.s.id==="para";
+    h+=`<text x="0" y="${y+17}" ${best?'style="font-weight:600"':""}>${r.s.n}</text>`;
+    h+=`<rect x="230" y="${y}" width="${w}" height="24" fill="${best?"var(--best)":m.col}" ${r.s.id==="ttube"?'opacity=".5"':""}/>`;
+    h+=`<text x="${236+w}" y="${y+17}">${r.kg.toFixed(1)} kg${r.s.loss?" · −"+Math.round(r.s.loss*100)+"% pop":""}${r.s.id==="ttube"?" · ideal, hard to make":""}</text>`});
+  svg.innerHTML=h;
+  $("basis").textContent=(m.basis?`Basis: ${m.basis}`:`Basis: ${m.name}, working stress ${m.sig/1e6} MPa, E = ${m.E/1e9} GPa, density ${m.rho} kg/m³.`)+" Simply supported 3 m span, centre load. The theoretical figures exclude grind caps and end fittings.";
+  // cards
+  const order=rows.map(r=>r.s.id),c=$("cards");c.innerHTML="";
+  rows.forEach((r,i)=>{const s=r.s,best=s.id==="para",d=document.createElement("div");d.className="card"+(best?" best":"");
+    d.innerHTML=`<div class="rank">#${i+1}${best?" · RECOMMENDED":""}</div><h3>${s.n}</h3>${svgSec(s.sec,best?"var(--best)":m.col)}${svgProf(s.prof,best?"var(--best)":m.col,s.plan)}
+    <div class="facts"><div><span>Efficiency</span>${s.f===1/3?"1/3":s.f===1/2?"1/2":s.f===1/6?"1/6":s.f===1/9?"1/9":s.f===1/12?"1/12":"0.07"}</div><div><span>Mass</span>${r.kg.toFixed(1)} kg</div><div><span>Volume</span>${(r.V*1000).toFixed(1)} L</div></div>
+    <ul class="pros">${s.pros.map(p=>`<li>${p}</li>`).join("")}${s.cons.map(p=>`<li class="c">${p}</li>`).join("")}</ul>`;
+    c.appendChild(d)});
+}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{mat=b.dataset.m;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+$("U").addEventListener("input",render);render();
+</script>
+
+</body></html>

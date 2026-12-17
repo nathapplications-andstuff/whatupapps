@@ -1,0 +1,181 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+</head><body>
+<title>Scroll Rail 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-width 3D viewport with a control strip below; readouts as a slim row */
+:root{--bg:#efeeea;--sheet:#faf9f6;--ink:#1d1a16;--muted:#635b50;--line:#d2cbc0;--accent:#d1561b;--sky:#e9e6df;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--sheet:#1e1b16;--ink:#ece6dc;--muted:#a59c8f;--line:#38322a;--accent:#ff7a3d;--sky:#1a1813;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15130f;--sheet:#1e1b16;--ink:#ece6dc;--muted:#a59c8f;--line:#38322a;--accent:#ff7a3d;--sky:#1a1813;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--mono);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 32px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
+h1{font:700 clamp(32px,6vw,48px)/.95 var(--display);margin:0}
+.sub{color:var(--muted);font-size:12px}
+#view{position:relative;width:100%;height:min(68vh,620px);min-height:360px;border:1px solid var(--line);background:var(--sky);touch-action:none}
+#view canvas{display:block;width:100%!important;height:100%!important}
+.hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);background:var(--sheet);padding:2px 6px;pointer-events:none}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;background:var(--sheet);border:1px solid var(--line);padding:12px}
+.ctl{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ctl label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:13px var(--mono);color:var(--ink);background:var(--sheet);border:1px solid var(--line);padding:4px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ro{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--muted)}
+.ro b{color:var(--ink);font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{font:500 12px var(--mono);padding:6px 10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.part-colors{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.swatch{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.swatch input{width:36px;height:22px;padding:0;border:1px solid var(--line);background:transparent;cursor:pointer}
+</style>
+
+<div class="wrap">
+<header><h1>Rail 3D</h1><span class="sub" id="sub">glass-faced maple · one continuous part · sized for the selected rider</span></header>
+<div id="view"><div class="hint">drag to orbit · right-drag or two fingers to pan · scroll or pinch to zoom · click a part to look close</div></div>
+<div class="btns"><button type="button" id="bounce" aria-pressed="false">▶ Bounce</button><button type="button" id="vSide" aria-pressed="false">Side</button><button type="button" id="vTop" aria-pressed="false">Top</button><button type="button" id="vIso" aria-pressed="true">3/4</button><button type="button" id="capT" data-scroll aria-pressed="true">Grind cap</button></div>
+<div class="ctrls">
+  <div class="ctl"><label for="kind">Rail</label><select id="kind"></select></div>
+  <div class="ctl"><label for="ld">Load</label><output id="ldo"></output><input id="ld" type="range" min="0" max="100" value="0"></div>
+  <div class="ctl"><label for="D" id="labD">Scroll height</label><output id="Do"></output><input id="D" type="range" min="0.35" max="0.8" step="0.05" value="0.5"></div>
+  <div class="ctl"><label for="L">Span</label><output id="Lo"></output><input id="L" type="range" min="2" max="4" step="0.1" value="3"></div>
+  <div class="ctl"><label for="bc">Rail width</label><output id="bco"></output><input id="bc" type="range" min="40" max="120" step="5" value="60"></div>
+  <div class="ctl"><label for="be" id="labBe">Scroll width</label><output id="beo"></output><input id="be" type="range" min="150" max="450" step="10" value="300"></div>
+  <div class="ctl"><label for="m">Rider</label><output id="mo"></output><input id="m" type="range" min="100" max="260" step="5" value="180"></div>
+</div>
+<div class="ro" id="scrollRo"><span>Travel <b id="rT"></b></span><span>Pop <b id="rP"></b></span><span>Centre thickness <b id="rC"></b></span><span><span id="labE">Scroll thickness</span> <b id="rE"></b></span><span>Weight <b id="rM"></b></span></div>
+<div class="part-colors" id="partColors" aria-label="Rail and part colors"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../rails.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+RailKit.fillSelect($("kind"));
+$("kind").value="scroll";
+const railQ=new URLSearchParams(location.search).get("rail");
+if(RailKit.TYPES.some(t=>t.id===railQ)) $("kind").value=railQ;
+/* ---------- sizing (shared with Flex Rail Studio) ---------- */
+let P={};
+function size(){
+  const spec=RailKit.scrollSpec({D:+$("D").value,L:+$("L").value,bc:+$("bc").value/1000,be:+$("be").value/1000,lb:+$("m").value});
+  P=spec;
+  const met=RailKit.metrics($("kind").value,spec);
+  $("Do").textContent=(spec.D*100).toFixed(0)+" cm";$("Lo").textContent=spec.L.toFixed(1)+" m";
+  $("bco").textContent=Math.round(spec.bc*1000)+" mm";$("beo").textContent=Math.round(spec.be*1000)+" mm";$("mo").textContent=$("m").value+" lb";
+  $("rT").textContent=(met.travel*100).toFixed(0)+" cm";$("rP").textContent=met.popText||((met.pop*100).toFixed(0)+" cm");
+  $("rC").textContent=(met.centre*1000).toFixed(1)+" mm";$("rE").textContent=(met.end*1000).toFixed(1)+" mm";$("rM").textContent=met.massText||(met.mass.toFixed(1)+" kg");
+}
+
+/* ---------- three ---------- */
+const host=$("view"),scene=new THREE.Scene(),renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;host.prepend(renderer.domElement);
+const cam=new THREE.PerspectiveCamera(35,1,0.05,100),ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;ctl.target.set(0,0.3,0);ctl.maxPolarAngle=Math.PI*0.495;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7f70,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:0.5,far:20});scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.22}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+let grid=null;const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function theme(){scene.background=new THREE.Color(css("--sky"));if(grid)scene.remove(grid);grid=new THREE.GridHelper(12,24,new THREE.Color(css("--muted")),new THREE.Color(css("--line")));grid.position.y=0.001;scene.add(grid)}
+const part=new THREE.Group();scene.add(part);
+let showCap=true;
+
+function showKind(){
+  const scroll=$("kind").value==="scroll";
+  document.querySelectorAll("[data-scroll]").forEach(el=>{el.hidden=!scroll});
+  $("labD").textContent=scroll?"Scroll height":"Height";
+  $("labBe").textContent=scroll?"Scroll width":"Foot width";
+  $("labE").textContent=scroll?"Scroll thickness":"End thickness";
+  const spec=RailKit.typeById($("kind").value);
+  $("sub").textContent=scroll?"glass-faced maple · one continuous part · sized for the selected rider":spec.note;
+}
+const chosen={};
+let colorSig="";
+function loadColors(){
+  try{const saved=JSON.parse(localStorage.getItem("bouncy-rail-ride")||"null");if(saved&&saved.colors)Object.assign(chosen,saved.colors)}catch(e){}
+}
+function saveColors(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem("bouncy-rail-ride")||"{}")||{}}catch(e){saved={}}
+  saved.colors=chosen;
+  try{localStorage.setItem("bouncy-rail-ride",JSON.stringify(saved))}catch(e){}
+}
+function paintColors(){
+  const mats=part.userData.kitMats||{};
+  Object.keys(chosen).forEach(key=>{if(mats[key]&&mats[key].color&&/^#[0-9a-fA-F]{6}$/.test(chosen[key]))mats[key].color.set(chosen[key])});
+}
+function colorRow(){
+  const used=[];
+  part.traverse(o=>{const name=o.material&&o.material.name;if(name&&used.indexOf(name)<0)used.push(name)});
+  const railKey=RailKit.RAIL_COLOR[$("kind").value]||"steel";
+  const host=$("partColors");
+  host.replaceChildren();
+  RailKit.PARTS.forEach(item=>{
+    if(used.indexOf(item.key)<0)return;
+    const mat=part.userData.kitMats[item.key];
+    const label=document.createElement("label");
+    label.className="swatch";
+    const span=document.createElement("span");
+    span.textContent=item.key===railKey?"Rail · "+item.label:item.label;
+    const input=document.createElement("input");
+    input.type="color";
+    input.dataset.part=item.key;
+    input.setAttribute("aria-label",span.textContent);
+    const current=chosen[item.key]||(mat.color.getHexString?"#"+mat.color.getHexString():"#888888");
+    input.value=/^#[0-9a-fA-F]{6}$/.test(current)?current:"#888888";
+    input.addEventListener("input",()=>{chosen[item.key]=input.value;mat.color.set(input.value);saveColors()});
+    label.append(span,input);
+    host.appendChild(label);
+  });
+}
+function syncColors(){
+  paintColors();
+  const sig=$("kind").value+":"+((part.userData.kitMats&&part.children.map(o=>o.material&&o.material.name).filter(Boolean).filter((n,i,a)=>a.indexOf(n)===i).join(","))||"");
+  if(sig!==colorSig){colorSig=sig;colorRow()}
+}
+function build(f){
+  const id=$("kind").value;
+  if(id==="scroll"){P.cap=showCap;RailKit.build(part,"scroll",f,P);}
+  else RailKit.build(part,id,f,P);
+  syncColors();
+}
+loadColors();
+let partZoom=null;
+function fit(dir){if(partZoom)partZoom.release();const id=$("kind").value;const scroll=id==="scroll";const met=RailKit.metrics(id,P);const base=RailKit.frame(id);const fr=scroll?{span:P.L+P.D,y:P.D*0.5}:{span:base.span*met.scale.x,y:base.y*met.scale.y};const d=dir==="top"?[0,1,0.001]:dir==="side"?[0,0.15,1]:[0.9,0.55,1];const v=new THREE.Vector3(...d).normalize().multiplyScalar(fr.span*1.35);
+  ctl.target.set(0,fr.y,0);cam.position.copy(ctl.target).add(v);
+  const on={side:"vSide",top:"vTop",iso:"vIso"};["vSide","vTop","vIso"].forEach(id=>$(id).setAttribute("aria-pressed",String(id===on[dir])))}
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(host);
+
+let bouncing=false,t0=0;
+function frame(now){if(partZoom)partZoom.tick(now);ctl.update();
+  if(bouncing){const ph=((now-t0)/1600)%1,f=ph<0.5?Math.sin(ph*2*Math.PI):0;$("ld").value=Math.round(f*100);$("ldo").textContent=Math.round(f*100)+" %";build(f)}
+  renderer.render(scene,cam);requestAnimationFrame(frame)}
+function update(){size();$("ldo").textContent=$("ld").value+" %";build(+$("ld").value/100)}
+["D","L","bc","be","m"].forEach(i=>$(i).addEventListener("input",update));
+$("kind").addEventListener("input",()=>{showKind();update();fit("iso")});
+$("ld").addEventListener("input",()=>{$("ldo").textContent=$("ld").value+" %";build(+$("ld").value/100)});
+$("bounce").onclick=()=>{bouncing=!bouncing;$("bounce").setAttribute("aria-pressed",bouncing);$("bounce").textContent=bouncing?"❚❚ Pause":"▶ Bounce";t0=performance.now()};
+$("vSide").onclick=()=>fit("side");$("vTop").onclick=()=>fit("top");$("vIso").onclick=()=>fit("iso");
+$("capT").onclick=()=>{showCap=!showCap;$("capT").setAttribute("aria-pressed",showCap);build(+$("ld").value/100)};
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)$("bounce").hidden=true;
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",theme);
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+partZoom=RailKit.bindPartZoom({
+  dom:renderer.domElement,camera:cam,controls:ctl,root:part,hint:host.querySelector(".hint"),
+  onReset(){fit("iso")},
+  onZoom(){["vSide","vTop","vIso"].forEach(id=>$(id).setAttribute("aria-pressed","false"))}
+});
+theme();resize();showKind();update();fit("iso");requestAnimationFrame(frame);
+</script>
+
+</body></html>

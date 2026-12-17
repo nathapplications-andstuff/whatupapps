@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bouncy Rail Manufacturing Comparison</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4; --accent:#e2591b;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47; --accent:#ff7a3d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47; --accent:#ff7a3d; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding:max(28px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(64px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(40px,7vw,64px)/.95 var(--display);margin:0}
+h2{font:700 30px/1.05 var(--display);margin:0}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.lede,.note{margin:0;color:var(--muted);max-width:70ch}
+.plate{background:var(--sheet);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px}
+.callout{border-left:4px solid var(--accent);padding:2px 14px}
+.callout b{font:700 26px/1.05 var(--display)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+td.n,th.n{text-align:right;white-space:nowrap}
+a{color:inherit}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+</style>
+<link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Shop notes · 3 November 2026</div>
+  <h1>Manufacturing comparison</h1>
+  <p class="lede">Three rails, one rider, one landing. The coil spring rail is the one to build first. The original notes are in <a href="manufacturing-comparison.md">manufacturing-comparison.md</a>.</p>
+</header>
+
+<section class="plate">
+  <div class="callout"><b>Build the coil spring rail as the prototype.</b></div>
+  <p class="lede">It is the cheapest and the fastest: about $1,100–2,200 CAD and 1–2 weeks, because it needs no spring shop. It takes the most hands-on hours, about 33 of cutting and welding, and it has 4 moving joints that wear.</p>
+  <p class="lede">The Z-spring is the simplest to assemble and the lightest, 77 kg, with no moving joints. All 3 springs are custom 5160 parts, so it costs $1,700–3,100 and waits 3–6 weeks.</p>
+  <p class="lede">The parabolic leaf sits between them: one custom leaf, plain welded stands, $1,750–2,950 and 3–6 weeks. Use what the coil prototype teaches about feel, then order the leaf or the Z-springs once, correctly.</p>
+</section>
+
+<section class="plate">
+  <h2>The three rails</h2>
+  <p class="note">Same 82 kg rider, same 4 kN design landing, so they store about the same energy and give about the same pop.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Z-spring, 3 parts</th><th>Parabolic leaf, rev B</th><th>Coil spring</th></tr></thead>
+    <tbody>
+      <tr><td>Spring</td><td>5160 leaf + 2 C-legs</td><td>1 custom 5160 parabolic leaf</td><td>2 car rear coils on swing arms</td></tr>
+      <tr><td>Grind surface</td><td>60 mm flat leaf</td><td>80 mm flat leaf</td><td>Ø76 round tube</td></tr>
+      <tr><td>Rail top at rest</td><td>52 cm, level</td><td>61 cm, arched</td><td>59 cm, level</td></tr>
+      <tr><td>Travel at 4 kN</td><td>≈ 42 cm</td><td>≈ 38 cm</td><td>≈ 34 cm</td></tr>
+      <tr><td>Energy stored</td><td>≈ 840 J</td><td>≈ 760 J</td><td>≈ 780 J</td></tr>
+      <tr><td>Pop, estimate</td><td>≈ 37 cm</td><td>≈ 37 cm</td><td>≈ 37 cm</td></tr>
+      <tr><td>Footprint</td><td>4.0 × 0.45 m</td><td>3.34 × 1.2 m</td><td>4.1 × 1.2 m</td></tr>
+      <tr><td>Mass</td><td>≈ 77 kg</td><td>≈ 118 kg</td><td>≈ 130 kg</td></tr>
+      <tr><td>Free-standing</td><td>yes, T-feet</td><td>yes, base sleds + tie</td><td>yes, frame + outriggers</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Open the pages: <a href="../rails/z-spring/z-spring-rail.html">Z-spring</a> · <a href="../rails/parabolic-leaf/parabolic-leaf-rail.html">parabolic leaf</a> · <a href="../rails/coil-spring/drawing.png">coil spring drawing</a>.</p>
+</section>
+
+<section class="plate">
+  <h2>Price, one unit, CAD</h2>
+  <p class="note">The spring shop is the biggest single cost on the two steel-spring rails ($700–1,300). The coil rail skips it and spends the money on frame steel and welding. Estimates, not quotes.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Cost item</th><th class="n">Z-spring</th><th class="n">Parabolic leaf</th><th class="n">Coil spring</th></tr></thead>
+    <tbody>
+      <tr><td>Springs or spring steel</td><td class="n">$350–550</td><td class="n">$150–250</td><td class="n">$40–240</td></tr>
+      <tr><td>Spring shop: taper, form, quench, temper, peen</td><td class="n">$700–1,300</td><td class="n">$780–1,300</td><td class="n">none</td></tr>
+      <tr><td>Mild steel</td><td class="n">$40–70</td><td class="n">$240–380</td><td class="n">$350–550</td></tr>
+      <tr><td>Cutting</td><td class="n">$250–400</td><td class="n">$70–130</td><td class="n">$80–150</td></tr>
+      <tr><td>Machining</td><td class="n">none</td><td class="n">none</td><td class="n">$100–250</td></tr>
+      <tr><td>Welding and fab labour</td><td class="n">$150–360</td><td class="n">$200–400</td><td class="n">$250–500</td></tr>
+      <tr><td>Hardware</td><td class="n">$60–100</td><td class="n">$90–140</td><td class="n">$120–200</td></tr>
+      <tr><td>Coating</td><td class="n">$150–300</td><td class="n">$220–350</td><td class="n">$160–310</td></tr>
+      <tr><td>Make cost</td><td class="n">$1,700–3,080</td><td class="n">$1,750–2,950</td><td class="n">$1,100–2,200</td></tr>
+      <tr><td>Sell price, make × 1.4</td><td class="n">$2,380–4,310</td><td class="n">$2,450–4,130</td><td class="n">$1,540–3,080</td></tr>
+      <tr><td>Batch of 10, per unit</td><td class="n">≈ 40–50% less</td><td class="n">≈ 35–45% less</td><td class="n">≈ 25–35% less</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The batch saving is smallest on the coil rail because most of its cost is welding hours. The spring-shop setup on the other two is shared across the batch.</p>
+</section>
+
+<section class="plate">
+  <h2>Complexity</h2>
+  <p class="note">The Z-spring has the fewest joints and the hardest parts. The coil spring has the easiest parts and the most joints. Score: 1 easy, 5 hard.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th class="n">Z-spring</th><th class="n">Parabolic leaf</th><th class="n">Coil spring</th></tr></thead>
+    <tbody>
+      <tr><td>Part types</td><td class="n">8</td><td class="n">8</td><td class="n">8</td></tr>
+      <tr><td>Pieces, with fasteners</td><td class="n">27</td><td class="n">37</td><td class="n">≈ 45</td></tr>
+      <tr><td>Custom spring-steel parts</td><td class="n">3</td><td class="n">1</td><td class="n">0, two bought</td></tr>
+      <tr><td>Heat treatment</td><td>3 parts</td><td>1 leaf in a camber fixture</td><td>none</td></tr>
+      <tr><td>Special processes</td><td>taper rolling, 180° bend at R250</td><td>taper rolling or CNC, eye rolling</td><td>none</td></tr>
+      <tr><td>Weld joints</td><td class="n">0</td><td class="n">≈ 25</td><td class="n">≈ 40</td></tr>
+      <tr><td>Moving joints</td><td class="n">0</td><td class="n">3 pivots</td><td class="n">4</td></tr>
+      <tr><td>Tunable after building</td><td>no</td><td>no</td><td>yes: swap springs or move holes</td></tr>
+      <tr><td>Build at home</td><td>assembly only</td><td>stands and frame only</td><td>everything, with a welder and a drill press</td></tr>
+      <tr><td>Making the parts</td><td class="n">5</td><td class="n">4</td><td class="n">2</td></tr>
+      <tr><td>Assembling it</td><td class="n">1</td><td class="n">2</td><td class="n">3</td></tr>
+      <tr><td>Keeping it running</td><td class="n">1</td><td class="n">2</td><td class="n">3</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="plate">
+  <h2>Time</h2>
+  <p class="lede">The coil rail needs the most of your hours, about 33, mostly welding, and can be finished in 1–2 weeks. The other two need fewer hours, 21–26, and wait 3–6 weeks for the spring shop. Paying a fab shop to weld the coil frame cuts your hours to about 15 and adds roughly $500–900.</p>
+</section>
+
+<section class="plate">
+  <h2>Risks and maintenance</h2>
+  <p class="note">The steel-spring rails can crack if they are made wrong, and need almost nothing once they are right. The coil rail is forgiving to make and needs a seasonal check.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Z-spring</th><th>Parabolic leaf</th><th>Coil spring</th></tr></thead>
+    <tbody>
+      <tr><td>Biggest risk</td><td>A bad heat treat, or a hole drilled after hardening, cracks a leg</td><td>The leaf cracks near the ends from many end landings</td><td>Pivot bushes wear and the rail gets loose</td></tr>
+      <tr><td>Who controls it</td><td>the spring shop</td><td>the spring shop</td><td>you</td></tr>
+      <tr><td>If a spring fails</td><td>re-order a custom part, 3–6 wk</td><td>re-order the leaf, 3–6 wk</td><td>swap a car coil the same day, $20–40</td></tr>
+      <tr><td>Seasonal check</td><td>re-torque 8 bolts, look at the C-bends</td><td>grease 3 pivots, check shackle angle and camber</td><td>grease 4 pivots, check bushes, bump stops, and seats</td></tr>
+      <tr><td>Wear parts per year</td><td>PU liners, $10</td><td>3 bushings, $30</td><td>4 bushes + 2 bump stops, $60–100</td></tr>
+      <tr><td>Safety</td><td>no stored preload</td><td>no stored preload</td><td>springs preloaded 780 N: never unbolt a top stop with the spring in</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="plate">
+  <h2>Assumptions</h2>
+  <ul>
+    <li>One unit, built in Québec, prices in CAD as of November 2026. No quotes were requested.</li>
+    <li>Design load: 82 kg rider, 4 kN landing. Pop figures are relative estimates at the same stored energy, not measurements.</li>
+    <li>Shop labour at $90–110 per hour. Your own hours are not priced into the make cost.</li>
+    <li>Spring-shop work is priced as one block per rail. It is the least certain number here.</li>
+    <li>Car springs: $20–40 each used, $60–120 each new.</li>
+    <li>Sell price = make cost × 1.4, the margin used in Flex Rail Studio.</li>
+    <li>Parabolic leaf figures are rev B, the free-standing base. Proof-test a prototype before public use.</li>
+  </ul>
+</section>
+</div>
+</body>
+</html>

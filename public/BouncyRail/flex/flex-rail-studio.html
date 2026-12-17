@@ -1,0 +1,512 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+</head><body>
+<title>Flex Rail Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: configurator — 3D canvas left, quote + unit list right; owner tab swaps the right column for cost + email plan */
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4;
+  --glass:#5f9e8f; --saddle:#8a63a8; --accent:#e2591b; --warn:#c7362a; --ok:#2f8a4c; --pu:#d9a521; --grid:#d5dce2;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --glass:#5aa894; --saddle:#b48ad6; --accent:#ff7a3d; --warn:#ff6a5c; --ok:#5cc47e; --pu:#c8961c; --grid:#24303a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --glass:#5aa894; --saddle:#b48ad6; --accent:#ff7a3d; --warn:#ff6a5c; --ok:#5cc47e; --pu:#c8961c; --grid:#24303a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h1{font:700 clamp(30px,5vw,44px)/.95 var(--display);margin:0}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 0}
+.tabs{display:flex;gap:0;border:1px solid var(--line)}
+.tabs button{font:500 13px var(--mono);padding:8px 14px;border:0;background:none;color:var(--muted);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--sheet);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h2{font:700 22px/1 var(--display);margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tools button,.btn{font:500 12px var(--mono);padding:7px 10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sheet);font-size:14px;padding:10px 14px}
+#cv{position:relative;width:100%;height:min(62vh,560px);min-height:340px;border:1px solid var(--line);background:var(--bg);touch-action:none}
+#cv>canvas:not(#cube){display:block;width:100%!important;height:100%!important}
+#cube{position:absolute;top:8px;right:8px;width:110px;height:110px;cursor:grab;z-index:2}
+.hint{position:absolute;left:10px;bottom:8px;font:11px var(--mono);color:var(--muted);pointer-events:none;background:var(--sheet);padding:2px 6px;opacity:.9}
+.pt{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font:12px var(--mono);color:var(--muted)}
+.pt input[type=range]{width:200px;accent-color:var(--accent)}
+.pt b{color:var(--ink);font-variant-numeric:tabular-nums}
+.price{font:700 46px/1 var(--display);font-variant-numeric:tabular-nums}
+.price small{font:500 13px var(--mono);color:var(--muted);margin-left:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{border-left:3px solid var(--line);padding:2px 8px}
+.stat span{display:block;font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stat b{font:600 18px var(--mono);font-variant-numeric:tabular-nums}
+.warn{font-size:13px;border-left:3px solid var(--warn);padding:4px 10px;color:var(--ink)}
+.warn b{color:var(--warn)}
+.okmsg{font-size:13px;border-left:3px solid var(--ok);padding:4px 10px}
+.list{max-height:330px;overflow:auto;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font:12px/1.35 var(--mono);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--muted);text-transform:uppercase;font-size:10px;letter-spacing:.06em;position:sticky;top:0;background:var(--sheet)}
+td.r,th.r{text-align:right}
+tr.sel td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+select{font:12px var(--mono);background:var(--sheet);color:var(--ink);border:1px solid var(--line);padding:3px}
+.tag{display:inline-block;padding:1px 6px;font-size:11px;border:1px solid currentColor}
+.tag.flex{color:var(--saddle)} .tag.pre{color:var(--accent)} .tag.err{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.set label{display:flex;flex-direction:column;gap:2px;font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.set input{font:13px var(--mono);padding:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+pre{font:12px/1.5 var(--mono);background:var(--bg);border:1px solid var(--line);padding:10px;max-height:420px;overflow:auto;white-space:pre-wrap;margin:0}
+.note{font-size:12px;color:var(--muted)}
+.part-colors{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.part-colors label{display:flex;gap:6px;align-items:center;font:11px var(--mono);color:var(--muted)}
+.part-colors input{width:36px;height:24px;padding:0;border:1px solid var(--line);background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font:11px var(--mono);color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:8px;margin-right:4px}
+</style>
+
+<div class="wrap">
+<header>
+  <div><h1>Flex Rail Studio</h1><p class="sub">Draw your rail. It's built from flex units and saddle couplers, priced instantly.</p></div>
+  <div class="tabs" role="group" aria-label="View"><button type="button" id="tabC" aria-pressed="true">Customer</button><button type="button" id="tabO" aria-pressed="false">Builder</button></div>
+</header>
+
+<div class="grid">
+  <section class="card" aria-labelledby="dh">
+    <h2 id="dh">Design</h2>
+    <div class="tools" role="toolbar" aria-label="Drawing tools">
+      <button type="button" id="mAdd" aria-pressed="true">✎ Draw</button>
+      <button type="button" id="mSel" aria-pressed="false">Select unit</button>
+      <button type="button" id="undo">Undo stroke</button>
+      <button type="button" id="clear">Clear</button>
+      <button type="button" id="sample">Sample: 5 m bank</button>
+    </div>
+    <div id="cv"><canvas id="cube" width="110" height="110" aria-label="View cube: drag to rotate the view, click a face to snap to it"></canvas><div class="hint" id="hint">Drag to draw the ground line · drag the cube to turn the view · scroll or pinch to zoom</div></div>
+    <div class="pt" id="ptPanel">
+      <label for="railKind">Rail</label><select id="railKind"></select>
+      <label for="ptH">Rail height above ground</label><input id="ptH" type="range" min="0.35" max="1.5" step="0.05" value="0.35"><b id="ptHo">0.35 m</b>
+      <span>Ground rise: <b id="gRise">–</b></span>
+      <a href="../studies/rider-gif.html">Make a rider GIF</a>
+      <a href="../map/place-rail.html">Place this line on a map</a>
+    </div>
+    <p class="note">Draw where the feet go, following the ground. Use TOP view to draw the route and FRONT or RIGHT view to draw climbs and drops, up to 5 m. Each new stroke continues from the end of the last one. The quote stays a flex-unit price. The picture, and the GIF, use the rail you pick here.</p>
+    <div class="part-colors" id="partColors" aria-label="Rail and part colors"></div>
+    <div class="legend" id="legend"><span><i style="background:var(--glass)"></i>flex unit</span><span><i style="background:var(--saddle)"></i>flex saddle</span><span><i style="background:var(--accent)"></i>pre-shaped saddle</span><span><i style="background:var(--warn)"></i>out of range</span><span><i style="background:var(--pu)"></i>feet / risers</span></div>
+  </section>
+
+  <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+    <!-- customer -->
+    <section class="card" id="custQuote" aria-labelledby="qh">
+      <h2 id="qh">Your quote</h2>
+      <div class="price" id="price">$0<small>CAD, before tax</small></div>
+      <div class="stats">
+        <div class="stat"><span>Units</span><b id="nU">0</b></div>
+        <div class="stat"><span>Couplers</span><b id="nC">0</b></div>
+        <div class="stat"><span>Risers</span><b id="nR">0</b></div>
+        <div class="stat"><span>Length</span><b id="nL">0 m</b></div>
+      </div>
+      <div id="msgs"></div>
+      <div class="row"><label for="allStiff" class="note">Set all units:</label>
+        <select id="allStiff"><option value="">choose…</option><option value="soft">Soft</option><option value="medium">Medium</option><option value="stiff">Stiff</option></select>
+        <span class="note">Soft for riders under 65 kg · Medium 65–85 kg · Stiff over 85 kg or big drops</span></div>
+      <div class="list"><table><thead><tr><th>#</th><th>Pitch</th><th>Stiffness</th><th class="r">Price</th></tr></thead><tbody id="uTab"></tbody></table></div>
+      <div class="row">
+        <button type="button" class="btn" id="orderOne">Order one unit</button>
+        <button type="button" class="btn primary" id="order">Order this line</button>
+      </div>
+      <div id="orderMsg"></div>
+    </section>
+
+    <!-- owner -->
+    <section class="card" id="ownerPanel" hidden aria-labelledby="oh">
+      <h2 id="oh">Builder view</h2>
+      <div class="set">
+        <label>Labour $/h<input id="sRate" type="number" value="45" min="0"></label>
+        <label>Markup %<input id="sMark" type="number" value="40" min="0"></label>
+        <label>Glass $/kg<input id="sGlass" type="number" value="15" min="0"></label>
+        <label>Epoxy $/kg<input id="sEpoxy" type="number" value="35" min="0"></label>
+      </div>
+      <div class="list" style="max-height:none"><table><thead><tr><th>Line</th><th class="r">Qty</th><th class="r">Cost</th></tr></thead><tbody id="cTab"></tbody></table></div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><span>Cost</span><b id="oCost">$0</b></div>
+        <div class="stat"><span>Profit</span><b id="oProf">$0</b></div>
+        <div class="stat"><span>Shop days</span><b id="oDays">0</b></div>
+      </div>
+      <div class="row"><h2 style="font-size:18px">Order email to builder</h2><button type="button" class="btn" id="copy">Copy plan</button><span class="note" id="copyMsg"></span></div>
+      <pre id="email"></pre>
+      <p class="note">The customer order opens the shop wizard: delivery address, a message, then PayPal or an email transfer. First payment is built first.</p>
+    </section>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../rails.js"></script>
+<script src="../prices.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const PITCH=3.5,RAIL=3.0,RH=0.35;
+const STIFF={soft:{k:12,glass:6.3,hrs:9.5,railUD:0,legUD:4},medium:{k:17,glass:7.0,hrs:10,railUD:2,legUD:6},stiff:{k:23,glass:8.0,hrs:10.5,railUD:4,legUD:8}};
+let pts=[],units=[],joints=[],selUnit=-1,mode="add",partZoom=null;
+
+/* ---------- three setup ---------- */
+const host=$("cv"),scene=new THREE.Scene();
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;host.prepend(renderer.domElement);
+const cam=new THREE.PerspectiveCamera(45,1,0.1,500);cam.position.set(14,14,18);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.target.set(6,0,0);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7f70,0.75));const dl=new THREE.DirectionalLight(0xffffff,0.85);dl.position.set(3,6,4);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:0.5,far:80});scene.add(dl);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({visible:false}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+const shade=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.22}));shade.rotation.x=-Math.PI/2;shade.position.y=0.002;shade.receiveShadow=true;scene.add(shade);
+let gridH=null;const dyn=new THREE.Group();scene.add(dyn);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function theme(){makeCube();scene.background=new THREE.Color(css("--bg"));if(gridH)scene.remove(gridH);gridH=new THREE.GridHelper(80,80,new THREE.Color(css("--muted")),new THREE.Color(css("--grid")));scene.add(gridH);rebuild()}
+function size(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(host);
+(function loop(now){if(partZoom)partZoom.tick(now);ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
+
+/* ---------- drawing ---------- */
+let strokes=[],cur=null,railH=RH;
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+ctl.enableRotate=false; // view turns via the cube
+function ndc(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam)}
+function drawPlane(){
+  const n=new THREE.Vector3();cam.getWorldDirection(n);
+  const anchor=pts.length?pts[pts.length-1]:new THREE.Vector3(ctl.target.x,0,ctl.target.z);
+  return new THREE.Plane().setFromNormalAndCoplanarPoint(n.negate(),anchor);
+}
+function hitPlane(pl){const p=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,p))return null;p.y=Math.min(5,Math.max(0,p.y));return p}
+renderer.domElement.addEventListener("pointerdown",e=>{
+  if(e.button!==0)return;down=[e.clientX,e.clientY];
+  if(mode!=="add"||(e.pointerType==="touch"&&!e.isPrimary))return;
+  ndc(e);const pl=drawPlane(),p=hitPlane(pl);if(!p)return;
+  cur={pl,raw:[pts.length?pts[pts.length-1].clone():p]};renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener("pointermove",e=>{
+  if(!cur)return;ndc(e);const p=hitPlane(cur.pl);if(!p)return;
+  if(p.distanceTo(cur.raw[cur.raw.length-1])>=0.15){cur.raw.push(p);preview()}
+});
+renderer.domElement.addEventListener("pointerup",e=>{
+  if(cur){finishStroke();return}
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  ndc(e);const hits=ray.intersectObjects(dyn.children,true).filter(h=>h.object.userData.kind==="unit");
+  if(hits.length){selUnit=hits[0].object.userData.i;renderList();rebuild()}
+});
+partZoom=RailKit.bindPartZoom({
+  dom:renderer.domElement,camera:cam,controls:ctl,root:dyn,
+  allow:()=>mode==="sel",emptyResets:false,
+  pick:(mesh)=>mesh.userData&&mesh.userData.kind==="unit"
+});
+function smooth(a){if(a.length<3)return a;const o=[a[0]];for(let i=1;i<a.length-1;i++)o.push(a[i-1].clone().add(a[i]).add(a[i+1]).multiplyScalar(1/3));o.push(a[a.length-1]);return o}
+function resample(a,step){const o=[a[0].clone()];let acc=0;for(let i=1;i<a.length;i++){const seg=a[i].distanceTo(a[i-1]);acc+=seg;if(acc>=step){o.push(a[i].clone());acc=0}}if(o.length<2||o[o.length-1].distanceTo(a[a.length-1])>0.05)o.push(a[a.length-1].clone());return o}
+function finishStroke(){
+  const raw=cur.raw;cur=null;if(raw.length<3){rebuild();return}
+  let s=resample(smooth(smooth(raw)),0.6);if(pts.length)s=s.slice(1);
+  strokes.push(s.length);pts.push(...s);compute();
+}
+let prevLine=null;
+function preview(){if(prevLine){scene.remove(prevLine);prevLine.geometry.dispose()}prevLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(cur.raw),new THREE.LineBasicMaterial({color:new THREE.Color(css("--accent"))}));scene.add(prevLine)}
+$("ptH").addEventListener("input",e=>{railH=+e.target.value;$("ptHo").textContent=railH.toFixed(2)+" m";compute()});
+const partColors={};
+function rideColors(){try{const ride=JSON.parse(localStorage.getItem("bouncy-rail-ride")||"null");return ride&&ride.colors||{}}catch(e){return {}}}
+function persist(){
+  RailKit.saveStudio({kind:$("railKind").value,railH,points:pts.map(p=>({x:p.x,y:p.y,z:p.z})),colors:partColors});
+  try{
+    const ride=JSON.parse(localStorage.getItem("bouncy-rail-ride")||"null")||{};
+    ride.colors=Object.assign({},ride.colors||{},partColors);
+    localStorage.setItem("bouncy-rail-ride",JSON.stringify(ride));
+  }catch(e){}
+}
+$("railKind").addEventListener("input",()=>{rebuild();persist()});
+
+/* ---------- view cube ---------- */
+const cc=$("cube"),cr=new THREE.WebGLRenderer({canvas:cc,alpha:true,antialias:true});cr.setPixelRatio(Math.min(devicePixelRatio,2));cr.setSize(110,110,false);
+const cs=new THREE.Scene(),ccam=new THREE.PerspectiveCamera(35,1,0.1,20);
+cs.add(new THREE.AmbientLight(0xffffff,1));
+const FACES=["RIGHT","LEFT","TOP","BOTTOM","FRONT","BACK"];
+const DIRS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+let cubeMesh=null;
+function cubeTex(t){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");
+  g.fillStyle=css("--sheet");g.fillRect(0,0,128,128);g.strokeStyle=css("--ink");g.lineWidth=6;g.strokeRect(3,3,122,122);
+  g.fillStyle=css("--ink");g.font="600 24px IBM Plex Mono, monospace";g.textAlign="center";g.textBaseline="middle";g.fillText(t,64,64);return new THREE.CanvasTexture(c)}
+function makeCube(){if(cubeMesh){cs.remove(cubeMesh);cubeMesh.geometry.dispose()}
+  cubeMesh=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),FACES.map(t=>new THREE.MeshBasicMaterial({map:cubeTex(t)})));cs.add(cubeMesh)}
+let cdrag=null;
+cc.addEventListener("pointerdown",e=>{cdrag={x:e.clientX,y:e.clientY,moved:false};cc.setPointerCapture(e.pointerId);cc.style.cursor="grabbing"});
+cc.addEventListener("pointermove",e=>{if(!cdrag)return;const dx=e.clientX-cdrag.x,dy=e.clientY-cdrag.y;if(Math.abs(dx)+Math.abs(dy)>2)cdrag.moved=true;cdrag.x=e.clientX;cdrag.y=e.clientY;orbit(-dx*0.012,-dy*0.012)});
+cc.addEventListener("pointerup",e=>{cc.style.cursor="grab";if(cdrag&&!cdrag.moved){const r=cc.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,ccam);const h=rc.intersectObject(cubeMesh);if(h.length)snap(DIRS[h[0].face.materialIndex])}cdrag=null});
+function orbit(dt,dp){if(partZoom)partZoom.release();const off=cam.position.clone().sub(ctl.target),sph=new THREE.Spherical().setFromVector3(off);sph.theta+=dt;sph.phi=Math.min(Math.PI-0.01,Math.max(0.01,sph.phi+dp));cam.position.copy(ctl.target).add(new THREE.Vector3().setFromSpherical(sph));cam.lookAt(ctl.target)}
+function snap(d){if(partZoom)partZoom.release();const dist=cam.position.distanceTo(ctl.target),v=new THREE.Vector3(...d);if(d[1]!==0)v.z+=0.001*d[1];cam.position.copy(ctl.target).addScaledVector(v.normalize(),dist);cam.lookAt(ctl.target)}
+ctl.maxPolarAngle=Math.PI;
+(function cubeLoop(){if(cubeMesh){const dir=cam.position.clone().sub(ctl.target).normalize();ccam.position.copy(dir.multiplyScalar(4.2));ccam.up.copy(cam.up);ccam.lookAt(0,0,0);cr.render(cs,ccam)}requestAnimationFrame(cubeLoop)})();
+
+/* tools */
+function setMode(m){mode=m;$("mAdd").setAttribute("aria-pressed",m==="add");$("mSel").setAttribute("aria-pressed",m==="sel");$("hint").textContent=m==="add"?"Drag to draw the ground line · drag the cube to turn the view · scroll or pinch to zoom":"Click a part to zoom in · drag the cube to turn the view"}
+$("mAdd").onclick=()=>setMode("add");$("mSel").onclick=()=>setMode("sel");
+$("undo").onclick=()=>{const n=strokes.pop();if(n)pts.splice(pts.length-n,n);compute()};
+$("clear").onclick=()=>{pts=[];strokes=[];compute()};
+$("sample").onclick=()=>{loadSample();compute()};
+function loadSample(){ // flat deck at 5 m, curving drop down a bank, flat run-out
+  const raw=[];for(let x=0;x<=7;x+=0.5)raw.push([x,5,0]);
+  for(let t=0;t<=1.0001;t+=0.04){const x=7+t*18,y=5-5*(t*t*(3-2*t)),z=4*t*t;raw.push([x,y,z])}
+  for(let k=1;k<=12;k++){const a=k/12*0.6;raw.push([25+Math.sin(a)*12,0,4+(1-Math.cos(a))*12])}
+  pts=raw.map(a=>new THREE.Vector3(...a));strokes=[pts.length];ctl.target.set(16,2,5);cam.position.set(6,16,32);cam.lookAt(ctl.target)}
+
+/* ---------- geometry engine ---------- */
+function compute(){
+  units=[];joints=[];
+  if(pts.length>=2){
+    const curve=new THREE.CatmullRomCurve3(pts,false,"centripetal");
+    const sp=curve.getSpacedPoints(Math.max(200,Math.ceil(curve.getLength()*60)));
+    let a=sp[0].clone(),i=1;const nodes=[a];
+    while(i<sp.length){
+      let found=false;
+      for(;i<sp.length;i++){if(sp[i].distanceTo(a)>=PITCH){
+        const p0=sp[i-1],p1=sp[i];let lo=0,hi=1;for(let k=0;k<20;k++){const m=(lo+hi)/2;p0.clone().lerp(p1,m).distanceTo(a)<PITCH?lo=m:hi=m}
+        a=p0.clone().lerp(p1,(lo+hi)/2);nodes.push(a);found=true;break}}
+      if(!found)break;
+    }
+    window._tail=sp[sp.length-1].distanceTo(nodes[nodes.length-1]);
+    for(let k=0;k<nodes.length-1;k++){
+      const gA=nodes[k],gB=nodes[k+1],A=gA.clone().setY(gA.y+railH),B=gB.clone().setY(gB.y+railH),d=B.clone().sub(A).normalize();
+      units.push({i:k,A,B,gA,gB,d,pitch:Math.asin(d.y)*180/Math.PI,stiff:(oldStiff[k]||"medium")});
+    }
+    for(let k=1;k<units.length;k++){
+      const d0=units[k-1].d,d1=units[k].d,ang=Math.acos(Math.min(1,d0.dot(d1)))*180/Math.PI;
+      const h0=new THREE.Vector2(d0.x,d0.z).normalize(),h1=new THREE.Vector2(d1.x,d1.z).normalize();
+      const yaw=Math.atan2(h0.x*h1.y-h0.y*h1.x,h0.dot(h1))*180/Math.PI,pit=units[k].pitch-units[k-1].pitch;
+      let type,pre=0;
+      if(ang<=12)type="flex";else if(ang<=35){type="pre";pre=Math.min(30,Math.max(10,Math.round(ang/10)*10))}else type="err";
+      joints.push({k,ang,yaw,pit,type,pre,P:units[k].A});
+    }
+  }
+  units.forEach(u=>oldStiff[u.i]=u.stiff);
+  rebuild();price();persist();
+}
+const oldStiff={};
+
+/* ---------- pricing ---------- */
+function S(){return{rate:+$("sRate").value||0,mark:(+$("sMark").value||0)/100,glass:+$("sGlass").value||0,epoxy:+$("sEpoxy").value||0}}
+function unitCost(u,s){const st=STIFF[u.stiff],mat=st.glass*s.glass+st.glass*0.75*s.epoxy+25+70+15,lab=st.hrs*s.rate,mould=40;return{mat,lab,mould,total:mat+lab+mould}}
+function cplCost(j,s){const mat=0.9*s.glass+1*s.epoxy+35,lab=(j.type==="pre"?7.5:6.5)*s.rate,am=j.type==="pre"?30:0;return{mat,lab,am,total:mat+lab+am}}
+function risers(){const r=[];const h=railH-RH;if(h>0.02)units.forEach(u=>{["A","B"].forEach(e=>r.push({u:u.i,end:e,h}))});return r}
+function riserCost(r,s){return r.h<=1?60+120*r.h+0.75*s.rate:250+300*r.h+(2+r.h)*s.rate}
+const money=v=>"$"+Math.round(v).toLocaleString("en-CA");
+function price(){
+  const s=S();let cost=0;const lines=[];
+  units.forEach(u=>{const c=unitCost(u,s);cost+=c.total;u.cost=c.total});
+  joints.forEach(j=>{if(j.type!=="err"){const c=cplCost(j,s);cost+=c.total;j.cost=c.total}});
+  const rs=risers();rs.forEach(r=>{r.cost=riserCost(r,s);cost+=r.cost});
+  const total=cost*(1+s.mark),errs=joints.filter(j=>j.type==="err"),steep=units.filter(u=>Math.abs(u.pitch)>25);
+  $("price").innerHTML=(units.length?money(total):"$0")+"<small>CAD, before tax</small>";
+  $("nU").textContent=units.length;$("nC").textContent=joints.length;$("nR").textContent=rs.length;
+  $("nL").textContent=(units.length*PITCH).toFixed(1)+" m";
+  let m="";
+  if(pts.length<2)m=`<div class="note">Add at least 2 points, or load the sample line.</div>`;
+  else if(!units.length)m=`<div class="warn"><b>Too short.</b> Each unit covers ${PITCH} m of line. Extend the line.</div>`;
+  errs.forEach(j=>m+=`<div class="warn"><b>Bend ${j.ang.toFixed(0)}° at joint ${j.k}</b> is over the 35° limit. Smooth the curve or move the nearby points apart.</div>`);
+  steep.forEach(u=>m+=`<div class="warn"><b>Unit ${u.i+1} pitch ${u.pitch.toFixed(0)}°</b> is steeper than 25°. Lower the height change.</div>`);
+  const tall=rs.filter(r=>r.h>1);if(tall.length)m+=`<div class="warn"><b>${tall.length} support tower${tall.length>1?"s":""} over 1 m</b> (tallest ${Math.max(...tall.map(r=>r.h)).toFixed(1)} m). Tall supports need anchoring, bracing and an engineering check. They are included in the price.</div>`;
+  if(units.length&&window._tail>0.3)m+=`<div class="note">The last ${window._tail.toFixed(1)} m of your line doesn't fit a full unit and was left off.</div>`;
+  if(units.length&&!errs.length&&!steep.length)m+=`<div class="okmsg">Buildable. ${joints.filter(j=>j.type==="pre").length} joints need pre-shaped saddles.</div>`;
+  $("msgs").innerHTML=m;
+  renderList(s);owner(s,cost,total,rs);
+}
+function renderList(s){
+  s=s||S();const tb=$("uTab");tb.innerHTML="";
+  units.forEach(u=>{const tr=document.createElement("tr");if(u.i===selUnit)tr.className="sel";
+    tr.innerHTML=`<td>${u.i+1}</td><td>${u.pitch>=0?"+":""}${u.pitch.toFixed(1)}°</td><td><select aria-label="Unit ${u.i+1} stiffness">${["soft","medium","stiff"].map(k=>`<option value="${k}" ${u.stiff===k?"selected":""}>${k[0].toUpperCase()+k.slice(1)}</option>`).join("")}</select></td><td class="r">${money(unitCost(u,s).total*(1+s.mark))}</td>`;
+    tr.querySelector("select").addEventListener("change",e=>{u.stiff=e.target.value;oldStiff[u.i]=u.stiff;price()});
+    tr.addEventListener("click",ev=>{if(ev.target.tagName==="SELECT")return;selUnit=u.i;renderList();rebuild()});
+    tb.appendChild(tr)});
+  joints.forEach(j=>{const tr=document.createElement("tr");
+    tr.innerHTML=`<td colspan="2" class="note">joint ${j.k}·${j.k+1} · ${j.ang.toFixed(1)}°</td><td><span class="tag ${j.type}">${j.type==="flex"?"flex saddle":j.type==="pre"?"pre-shaped "+j.pre+"°":"too sharp"}</span></td><td class="r">${j.type==="err"?"–":money(j.cost*(1+s.mark))}</td>`;
+    tb.insertBefore(tr,tb.children[j.k*2-1]||null)});
+}
+$("allStiff").addEventListener("change",e=>{if(!e.target.value)return;units.forEach(u=>{u.stiff=e.target.value;oldStiff[u.i]=u.stiff});e.target.value="";price()});
+["sRate","sMark","sGlass","sEpoxy"].forEach(i=>$(i).addEventListener("input",price));
+
+/* ---------- builder view + email ---------- */
+function owner(s,cost,total,rs){
+  const tb=$("cTab");tb.innerHTML="";
+  const add=(n,q,c)=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${n}</td><td class="r">${q}</td><td class="r">${money(c)}</td>`;tb.appendChild(tr)};
+  ["soft","medium","stiff"].forEach(k=>{const us=units.filter(u=>u.stiff===k);if(us.length)add("Flex unit · "+k,us.length,us.reduce((a,u)=>a+u.cost,0))});
+  const fl=joints.filter(j=>j.type==="flex"),pr=joints.filter(j=>j.type==="pre");
+  if(fl.length)add("Saddle · flex",fl.length,fl.reduce((a,j)=>a+j.cost,0));
+  if(pr.length)add("Saddle · pre-shaped",pr.length,pr.reduce((a,j)=>a+j.cost,0));
+  if(rs.length)add("Foot risers",rs.length,rs.reduce((a,r)=>a+r.cost,0));
+  $("oCost").textContent=money(cost);$("oProf").textContent=money(total-cost);
+  const days=Math.ceil(units.length*3+(joints.length?3:0));$("oDays").textContent=days;
+  // email
+  const L=[];const today=new Date().toISOString().slice(0,10);
+  L.push(`SUBJECT: New Flex Rail order · ${units.length} units · ${money(total)}`,"",`Date: ${today}`,`Line length: ${(units.length*PITCH).toFixed(1)} m · units ${units.length} · couplers ${joints.length} · risers ${rs.length}`,`Customer price: ${money(total)} CAD (cost ${money(cost)} + ${Math.round(s.mark*100)}% markup)`,"",
+    "1. LAYOUT (unit end points, metres, x / height / z)");
+  units.forEach(u=>L.push(`   U${u.i+1}: A(${u.A.x.toFixed(2)}, ${u.A.y.toFixed(2)}, ${u.A.z.toFixed(2)}) → B(${u.B.x.toFixed(2)}, ${u.B.y.toFixed(2)}, ${u.B.z.toFixed(2)})  pitch ${u.pitch.toFixed(1)}°`));
+  L.push("","2. UNITS · ply schedule changes from the standard 60×6 mm, 3.0 m span build");
+  units.forEach(u=>{const st=STIFF[u.stiff];L.push(`   U${u.i+1}  ${u.stiff.toUpperCase().padEnd(6)} target ≈ ${st.k} kN/m · rail centre extra UD: ${st.railUD} · leg UD plies: ${st.legUD} each`)});
+  L.push("","3. COUPLERS");
+  joints.forEach(j=>L.push(`   J${j.k} (U${j.k}–U${j.k+1})  bend ${j.ang.toFixed(1)}° · yaw ${j.yaw.toFixed(1)}° · pitch ${j.pit.toFixed(1)}° · ${j.type==="flex"?"FLEX saddle, set on site":j.type==="pre"?`PRE-SHAPED P${j.pre} (flex the remaining ${(j.ang-j.pre).toFixed(1)}° on site)`:"OUT OF RANGE, redesign"}`));
+  if(rs.length){L.push("","4. FOOT RISERS");rs.forEach(r=>L.push(`   U${r.u+1} end ${r.end}: ${(r.h*1000).toFixed(0)} mm · ${r.h<=1?"riser block":"TOWER: anchored + braced, engineering check required"}`))}
+  const g=units.reduce((a,u)=>a+STIFF[u.stiff].glass,0)+joints.length*0.9;
+  L.push("",rs.length?"5. MATERIALS":"4. MATERIALS",`   glass ≈ ${g.toFixed(1)} kg · epoxy ≈ ${(g*0.75+joints.length).toFixed(1)} kg · urethane ≈ ${(units.length*0.5+joints.length*0.15).toFixed(1)} kg`);
+  L.push("",rs.length?"6. MANUFACTURING PLAN":"5. MANUFACTURING PLAN");
+  let step=1;
+  L.push(`   ${step++}. Order the materials above, plus 20% waste.`);
+  ["soft","medium","stiff"].forEach(k=>{const us=units.filter(u=>u.stiff===k);if(!us.length)return;
+    L.push(`   ${step++}. Cut ${us.length} × ${k.toUpperCase()} ply kits: standard schedule + ${STIFF[k].railUD} rail-centre UD + ${STIFF[k].legUD} leg UD per leg. Label them U${us.map(u=>u.i+1).join(", U")}.`)});
+  L.push(`   ${step++}. Mould units one per cycle in the monocoque mould: layup, bladder 2.5 bar, 24 h RT + 8 h at 60 °C. ${units.length} cycles ≈ ${units.length*3} days.`);
+  L.push(`   ${step++}. For each unit: demould, trim, seal foot port, cast 85A rocker pads, wear coat.`);
+  L.push(`   ${step++}. Proof-test each unit: 150 kg static, 200 drops, backlight check. Record stiffness against target.`);
+  if(fl.length)L.push(`   ${step++}. Mould ${fl.length} flex saddle(s) on the straight mandrel (batch of up to 4 per cure).`);
+  pr.forEach(j=>{});
+  const pg={};pr.forEach(j=>pg[j.pre]=(pg[j.pre]||0)+1);
+  Object.keys(pg).forEach(a=>L.push(`   ${step++}. Mould ${pg[a]} pre-shaped P${a} saddle(s) on the ${a}° bent mandrel.`));
+  if(joints.length)L.push(`   ${step++}. Cast the key pads, finish the saddles, and run snap-fit and pull-off tests.`);
+  if(rs.length)L.push(`   ${step++}. Make ${rs.length} foot riser(s) to the heights in section 4.`);
+  L.push(`   ${step++}. Dry-assemble the full line in the shop and check every joint angle against section 3.`,`   ${step++}. Pack it and label each part U#/J#.`,"",`Estimated shop time: ${days} days with one unit mould.`);
+  if(joints.some(j=>j.type==="err")||units.some(u=>Math.abs(u.pitch)>25))L.unshift("⚠ DESIGN HAS OUT-OF-RANGE JOINTS OR PITCH. Contact the customer before you quote.","");
+  $("email").textContent=units.length?L.join("\n"):"Draw a line to generate the plan.";
+}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("email").textContent);$("copyMsg").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("email"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyMsg").textContent="Selected: press Ctrl/Cmd + C"}};
+function lineTotal(){
+  const s=S();let cost=0;
+  units.forEach(u=>{cost+=unitCost(u,s).total});
+  joints.forEach(j=>{if(j.type!=="err")cost+=cplCost(j,s).total});
+  risers().forEach(r=>{cost+=riserCost(r,s)});
+  return Math.round(cost*(1+s.mark));
+}
+$("orderOne").onclick=()=>{
+  const quote=PriceKit.quote("flex");
+  location.href="../shop/order.html?intent=unit&rail=flex&price="+(quote?quote.sell:0);
+};
+$("order").onclick=()=>{
+  if(!units.length){$("orderMsg").innerHTML=`<div class="warn"><b>No rail yet.</b> Draw a line first.</div>`;return}
+  const bad=joints.some(j=>j.type==="err")||units.some(u=>Math.abs(u.pitch)>25);
+  if(bad){$("orderMsg").innerHTML=`<div class="warn"><b>Fix the red items first.</b> Some bends or slopes are out of range.</div>`;return}
+  const kind=$("railKind").value;
+  location.href="../shop/order.html?intent=line&rail="+encodeURIComponent(kind)+"&qty="+units.length+"&price="+lineTotal();
+};
+$("tabC").onclick=()=>{$("tabC").setAttribute("aria-pressed","true");$("tabO").setAttribute("aria-pressed","false");$("custQuote").hidden=false;$("ownerPanel").hidden=true};
+$("tabO").onclick=()=>{$("tabO").setAttribute("aria-pressed","true");$("tabC").setAttribute("aria-pressed","false");$("custQuote").hidden=true;$("ownerPanel").hidden=false};
+
+/* ---------- scene build ---------- */
+function mat(c){return new THREE.MeshStandardMaterial({color:new THREE.Color(c),roughness:.6,metalness:.05})}
+function paintParts(g){
+  const mats=g.userData&&g.userData.kitMats;
+  if(!mats)return;
+  Object.keys(partColors).forEach(key=>{
+    const hex=partColors[key];
+    if(mats[key]&&mats[key].color&&/^#[0-9a-fA-F]{6}$/.test(hex))mats[key].color.set(hex);
+  });
+}
+let colorKind="";
+function syncColorRow(){
+  const kind=$("railKind").value;
+  if(kind===colorKind)return;
+  colorKind=kind;
+  const probe=new THREE.Group();
+  RailKit.build(probe,kind,0);
+  const mats=probe.userData.kitMats||{};
+  const railKey=RailKit.RAIL_COLOR[kind]||"steel";
+  const host=$("partColors");
+  host.replaceChildren();
+  RailKit.PARTS.forEach(item=>{
+    const mat=mats[item.key];
+    if(!mat)return;
+    let used=false;
+    probe.traverse(o=>{[].concat(o.material||[]).forEach(m=>{if(m===mat)used=true})});
+    if(!used)return;
+    const fallback=mat.color&&mat.color.getHexString?"#"+mat.color.getHexString():"#888888";
+    const label=document.createElement("label");
+    label.appendChild(document.createTextNode((item.key===railKey?"Rail · ":"")+item.label));
+    const input=document.createElement("input");
+    input.type = "color";
+    input.value=/^#[0-9a-fA-F]{6}$/.test(partColors[item.key]||"")?partColors[item.key]:fallback;
+    input.addEventListener("input",()=>{
+      partColors[item.key]=input.value;
+      dyn.traverse(o=>{
+        const kit=o.userData&&o.userData.kitMats;
+        if(kit&&kit[item.key]&&kit[item.key].color)kit[item.key].color.set(input.value);
+      });
+      persist();
+    });
+    label.appendChild(input);
+    host.appendChild(label);
+  });
+  probe.traverse(n=>{
+    if(n.geometry&&n.geometry.dispose)n.geometry.dispose();
+    if(n.material)[].concat(n.material).forEach(m=>m.dispose&&m.dispose());
+  });
+}
+function placeRail(kind,a,b){
+  const g=new THREE.Group();
+  RailKit.build(g,kind,0);
+  paintParts(g);
+  const anchor=RailKit.mount(kind);
+  const dir=new THREE.Vector3().subVectors(b,a);
+  if(dir.lengthSq()<1e-8)dir.set(1,0,0);
+  dir.normalize();
+  const z=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0));
+  if(z.lengthSq()<1e-6)z.crossVectors(dir,new THREE.Vector3(0,0,1));
+  z.normalize();
+  const y=new THREE.Vector3().crossVectors(z,dir).normalize();
+  g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir,y,z));
+  const shifted=new THREE.Vector3(anchor.x,anchor.y,anchor.z||0).applyQuaternion(g.quaternion);
+  g.position.copy(a).add(b).multiplyScalar(0.5).sub(shifted);
+  return g;
+}
+function rebuild(){
+  while(dyn.children.length){const o=dyn.children.pop();o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){[].concat(n.material).forEach(m=>m.dispose&&m.dispose())}})}
+  const cS=css("--saddle"),cA=css("--accent"),cW=css("--warn"),cI=css("--ink");
+  $("legend").hidden=$("railKind").value!=="flex";
+  // ground line + terrain curtain down to y=0
+  if(pts.length>=2){const curve=new THREE.CatmullRomCurve3(pts,false,"centripetal"),gp=curve.getSpacedPoints(Math.max(40,Math.ceil(curve.getLength()*2)));
+    dyn.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(gp),new THREE.LineBasicMaterial({color:new THREE.Color(cI)})));
+    const pos=[];for(let i=0;i<gp.length-1;i++){const p=gp[i],q=gp[i+1];pos.push(p.x,p.y,p.z,p.x,0,p.z,q.x,q.y,q.z, q.x,q.y,q.z,p.x,0,p.z,q.x,0,q.z)}
+    const cg=new THREE.BufferGeometry();cg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    dyn.add(new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:new THREE.Color(css("--muted")),transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false})));
+    const ys=pts.map(p=>p.y);$("gRise").textContent=(Math.max(...ys)-Math.min(...ys)).toFixed(1)+" m";
+  }else $("gRise").textContent="–";
+  const kind=$("railKind").value;
+  units.forEach(u=>{
+    const off=(PITCH-RAIL)/2,a=u.A.clone().addScaledVector(u.d,off),b=u.B.clone().addScaledVector(u.d,-off);
+    const g=placeRail(kind,a,b);
+    g.traverse(o=>{if(o.isMesh){o.userData=o.userData||{};o.userData.kind="unit";o.userData.i=u.i}});
+    if(u.i===selUnit){
+      const tint=new THREE.Color(cA);
+      g.traverse(o=>{if(!o.material)return;[].concat(o.material).forEach(m=>{if(m.emissive){m.emissive.copy(tint);m.emissiveIntensity=0.45}})});
+    }
+    dyn.add(g);
+  });
+  if(kind==="flex")joints.forEach(j=>{const u0=units[j.k-1],u1=units[j.k],off=(PITCH-RAIL)/2;
+    const p0=u0.B.clone().addScaledVector(u0.d,-off-0.3),p1=j.P,p2=u1.A.clone().addScaledVector(u1.d,off+0.3);
+    const c=new THREE.QuadraticBezierCurve3(p0,p1,p2);
+    dyn.add(new THREE.Mesh(new THREE.TubeGeometry(c,20,0.085,12,false),mat(j.type==="flex"?cS:j.type==="pre"?cA:cW)))});
+  syncColorRow();
+}
+const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener("change",theme);
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+RailKit.fillSelect($("railKind"));$("railKind").value="flex";
+const savedLine=RailKit.loadStudio();
+const fromRide=rideColors();
+Object.assign(partColors,Object.keys(fromRide).length?fromRide:((savedLine&&savedLine.colors)||{}));
+if(savedLine&&Array.isArray(savedLine.points)&&savedLine.points.length>=2){
+  pts=savedLine.points.map(p=>new THREE.Vector3(p.x,p.y,p.z||0));strokes=[pts.length];
+  if(typeof savedLine.railH==="number"){railH=savedLine.railH;$("ptH").value=String(railH);$("ptHo").textContent=railH.toFixed(2)+" m"}
+  if(savedLine.kind&&[...$("railKind").options].some(o=>o.value===savedLine.kind))$("railKind").value=savedLine.kind;
+}else loadSample();
+size();theme();compute();
+</script>
+
+</body></html>

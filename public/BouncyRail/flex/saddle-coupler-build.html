@@ -1,0 +1,209 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+</head><body>
+<title>Saddle Coupler Build</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: shop work order; sticky progress, key figures, ply cut table, then checkable phases with inline diagrams */
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4;
+  --glass:#7fb3a6; --skin:#4d8577; --saddle:#8a63a8; --saddle2:#cdb6e0; --key:#33393f; --steel:#8b97a3;
+  --wait:#cfd8df; --pu:#d9a521; --accent:#e2591b; --warn:#c7362a; --ok:#2f8a4c;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --glass:#4f8d7e; --skin:#86c2b2; --saddle:#b48ad6; --saddle2:#4a3560; --key:#0b0d10; --steel:#7b8793;
+  --wait:#2a3640; --pu:#c8961c; --accent:#ff7a3d; --warn:#ff6a5c; --ok:#5cc47e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47;
+  --glass:#4f8d7e; --skin:#86c2b2; --saddle:#b48ad6; --saddle2:#4a3560; --key:#0b0d10; --steel:#7b8793;
+  --wait:#2a3640; --pu:#c8961c; --accent:#ff7a3d; --warn:#ff6a5c; --ok:#5cc47e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--ink);padding-block:28px 14px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(36px,7vw,58px)/.95 var(--display);margin:0;text-wrap:balance}
+h2{font:700 26px/1.05 var(--display);margin:0;text-wrap:balance}
+.lede{max-width:65ch;color:var(--muted);margin:0}
+.bar{position:sticky;top:calc(48px + env(safe-area-inset-top,0px));z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar b{font:600 15px var(--mono);font-variant-numeric:tabular-nums}
+.track{flex:1;min-width:160px;height:8px;background:var(--wait)}
+.track i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.bar button{font:500 12px var(--mono);background:none;border:1px solid var(--line);color:var(--muted);padding:5px 10px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.plate{background:var(--sheet);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:12px}
+.plate p{margin:0;max-width:68ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fact{border-left:3px solid var(--saddle);padding:4px 10px;min-width:0}
+.fact span{display:block;font:11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.fact b{font:600 19px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums;width:100%;min-width:560px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+td.r,th.r{text-align:right}
+.ph-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ph-n{font:700 30px/1 var(--display);color:var(--accent)}
+.ph-t{font:12px var(--mono);color:var(--muted)}
+.step{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.step input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok)}
+.step label{cursor:pointer;min-width:0}
+.step label b{font-weight:600}
+.step .min{font:500 12px var(--mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.step .how{grid-column:2/4;font-size:13px;color:var(--muted);max-width:72ch}
+.step .how b{color:var(--ink);font-weight:600}
+.step.done label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--ok)}
+.fig{overflow-x:auto;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding-block:8px}
+.fig svg{display:block;min-width:600px;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+svg .lbl{fill:var(--muted);font-size:11px}
+svg .hot{fill:var(--accent)}
+.safe{border-left:3px solid var(--warn);padding:6px 12px;font-size:14px}
+.safe b{color:var(--warn)}
+.note{font-size:13px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Work order · Flex Rail Saddle Coupler · rev A</div>
+  <h1>Saddle Coupler Build</h1>
+  <p class="lede">Build steps for the snap-on composite saddle. It is laid up on a male tube mandrel under vacuum, with a caul on top so the grind face comes out smooth. The same mandrel makes the straight flex saddle, and a bent mandrel makes pre-shaped ones. Times are hands-on minutes. The first saddle includes setting up the mandrel and testing, and each one after that takes about 6.5 h.</p>
+</header>
+
+<div class="bar" role="status"><b id="prog">0 of 0 done</b><div class="track" aria-hidden="true"><i id="fill"></i></div><button id="reset" type="button">Clear ticks</button></div>
+
+<section class="plate" aria-labelledby="k">
+  <h2 id="k">Key figures</h2>
+  <div class="facts">
+    <div class="fact"><span>Length</span><b>1100 mm</b></div>
+    <div class="fact"><span>Wrap</span><b>200°</b></div>
+    <div class="fact"><span>Bore</span><b>Ø61 mm</b></div>
+    <div class="fact"><span>Wall</span><b>≈ 4.5 mm</b></div>
+    <div class="fact"><span>End feather</span><b>120 mm</b></div>
+    <div class="fact"><span>Hands-on, first</span><b>≈ 10 h</b></div>
+    <div class="fact"><span>Each after</span><b>≈ 6.5 h</b></div>
+    <div class="fact"><span>Calendar</span><b>3 days</b></div>
+  </div>
+  <p class="note">The bore is 1 mm over the rail's diameter so the saddle snaps on without binding. The key pad stands 0.5 mm proud of the bore, which gives a light preload on top of the rail.</p>
+</section>
+
+<section class="plate" aria-labelledby="buy">
+  <h2 id="buy">Materials per saddle</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Spec</th><th class="r">Qty</th></tr></thead>
+    <tbody>
+      <tr><td>UD E-glass</td><td>600 g/m², stitched 0°</td><td class="r">1.2 m²</td></tr>
+      <tr><td>Biax E-glass</td><td>450 g/m², ±45°</td><td class="r">0.8 m²</td></tr>
+      <tr><td>Laminating epoxy</td><td>slow hardener, ≥ 90 min pot life</td><td class="r">1 kg</td></tr>
+      <tr><td>Mandrel tube</td><td>Ø60 aluminium, 1.5 m (the rail plug tube works)</td><td class="r">1</td></tr>
+      <tr><td>PTFE release tape</td><td>0.13 mm, 50 mm wide</td><td class="r">10 m</td></tr>
+      <tr><td>Bagging kit</td><td>peel ply, perforated film, breather, tubular bag, sealant tape</td><td class="r">1.5 m</td></tr>
+      <tr><td>Caul sheet</td><td>0.8 mm aluminium flashing, 150 × 1150 mm</td><td class="r">1</td></tr>
+      <tr><td>Urethane casting rubber</td><td>Shore 85A, plus primer</td><td class="r">150 g</td></tr>
+      <tr><td>Topcoat</td><td>abrasion-resistant urethane clear</td><td class="r">100 ml</td></tr>
+    </tbody>
+  </table></div>
+  <div class="safe"><b>Safety.</b> Nitrile gloves and sleeves for epoxy and urethane. P100 mask when cutting or sanding glass. Diamond wheel with a vacuum shroud for trimming.</div>
+</section>
+
+<section class="plate" aria-labelledby="ply">
+  <h2 id="ply">Ply cut table</h2>
+  <p>Each ply's width is its 200° arc at the radius where it sits in the stack, so the outer plies are wider. Plies 1–9 each step 12 mm shorter at both ends to build the feathered ramp, and ply 10 runs full length over the steps to cover them.</p>
+  <div class="tbl"><table id="plytab"><thead><tr><th>#</th><th>Fabric</th><th>Orientation</th><th class="r">Radius</th><th class="r">Width</th><th class="r">Length</th></tr></thead><tbody></tbody></table></div>
+  <div class="fig"><svg id="plysvg" viewBox="0 0 760 170" role="img" aria-label="Ply stack showing feathered ends"></svg></div>
+</section>
+
+<div id="phases"></div>
+</div>
+
+<script>
+/* ---- ply table ---- */
+const PLIES=[["Biax 450","±45°",0.4],["UD 600","0°",0.45],["UD 600","0°",0.45],["UD 600","0°",0.45],["Biax 450","±45°",0.4],["UD 600","0°",0.45],["UD 600","0°",0.45],["UD 600","0°",0.45],["Biax 450","±45°",0.4],["Biax 450","±45°",0.4]];
+(function(){
+  const tb=document.querySelector("#plytab tbody");let r=30.5;
+  PLIES.forEach((p,i)=>{
+    const mid=r+p[2]/2,w=200/360*2*Math.PI*mid,len=i===9?1100:1100-2*12*i;
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${i+1}</td><td>${p[0]}</td><td>${p[1]}</td><td class="r">${mid.toFixed(1)} mm</td><td class="r">${Math.round(w)} mm</td><td class="r">${len} mm</td>`;
+    tb.appendChild(tr);r+=p[2];
+  });
+  const s=document.getElementById("plysvg"),NS="http://www.w3.org/2000/svg";
+  const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.appendChild(e)};
+  el("rect",{x:20,y:130,width:720,height:10,fill:"var(--steel)"});el("text",{x:20,y:158,class:"lbl"},"mandrel (left end shown, the right end mirrors it)");
+  PLIES.forEach((p,i)=>{const len=i===9?1100:1100-24*i,x=20+(1100-len)/2*0.9*4,y=126-i*9;
+    el("rect",{x:i===9?20:20+12*i*3.5,y,width:720,height:7,fill:p[1]==="0°"?"var(--glass)":"var(--skin)"});});
+  el("text",{x:420,y:30,class:"hot"},"12 mm step per ply → 120 mm feather");
+  el("text",{x:420,y:46,class:"lbl"},"ply 10 (outer biax) covers every step");
+})();
+
+/* ---- phases ---- */
+const PH=[
+ {n:"01",t:"Mandrel",wait:"",fig:"mandrel",steps:[
+  ["Cut and clean the tube","Cut the Ø60 aluminium tube to 1.5 m, which leaves 200 mm spare at each end for bag seals. Degrease it and sand off any burrs.",15],
+  ["Build the bore to Ø61","Spiral-wrap PTFE tape with 50% overlap, in 2 passes, so the diameter grows by about 1 mm. Check with calipers at 5 points along the tube; it must be 61.0 ± 0.2 mm.",30],
+  ["Add the key-pad channel former","Bond a 20 × 3.5 mm PETG strip, printed or cut from sheet, along the top centreline for the full saddle length. Chamfer its ends at 45°. This moulds the channel the urethane key pad sits in.",20],
+  ["Mark the wrap lines","Mark lines 100° either side of the top centreline, which gives the 200° wrap. Lay 3 mm masking tape along them as visible edge stops, and mark the 1100 mm saddle length.",15],
+  ["Release","Apply 3 coats of wax over the strip and any bare metal, then a thin coat of PVA. Set the mandrel in V-blocks so you can rotate it while laying up.",30],
+  ["Bent mandrel, pre-shaped saddles only","Join two tube lengths with a 3D-printed elbow at the target angle. Fill and fair the joint until it is smooth, then tape and release as above. The saddle springs off over its lips instead of sliding off the end.",90]]},
+ {n:"02",t:"Ply kit",wait:"",steps:[
+  ["Make templates","Cut one cardboard template per ply using the ply cut table, with the 0° arrow and ply number written on each.",40],
+  ["Cut the plies","Cut on a clean table with a rotary cutter. Tape the edges of the UD before cutting so the fibres don't unravel. Stack the plies in order and bag them.",30]]},
+ {n:"03",t:"Layup",wait:"",fig:"bag",steps:[
+  ["Tack coat","Brush a thin coat of mixed epoxy over the wrap area, keeping it inside the tape lines. Start your timer now, because everything up to bagging has to fit in the pot life.",5],
+  ["Lay plies 1 to 10","Wet out each ply on film and then transfer it, centred on the top line, with its edges on the wrap lines. Roll each one from the centre outwards toward the lips. Plies 1–9 step in by 12 mm per end, and ply 10 runs full length.",50],
+  ["Consolidate the lips","Press the lip edges firmly into the tape stops with a plastic spatula. Any edge that is dry or lifting here will become a crack later.",5],
+  ["Bag stack","Lay on peel ply, then perforated film, then the pre-curved aluminium caul over the top 120°, then breather. Slide a tubular bag over the whole mandrel and seal both ends onto the bare tube with sealant tape.",20],
+  ["Vacuum","Pull to at least 0.9 bar and close the valve for a 10 min leak-down test, allowing a drop of no more than 0.05 bar. Reopen and keep the pump running through gel.",15]]},
+ {n:"04",t:"Cure",wait:"24 h room temp + 8 h at 60 °C",steps:[
+  ["Room-temperature cure","Leave it under vacuum for 24 h at 18 °C or warmer.",5],
+  ["Post-cure","Release the vacuum and leave the part on the mandrel. In the DIY oven, ramp at 10 °C per hour to 60 °C and hold 8 h. A batch of 4 mandrels fits the rail oven.",15]]},
+ {n:"05",t:"Demould and trim",wait:"",steps:[
+  ["Debag","Strip off the bag, breather, film and caul, then peel the peel ply away toward the lips.",15],
+  ["Release from the mandrel","On a straight mandrel, twist the saddle a quarter turn to break the bond, then slide it off the end. On a bent mandrel, spread the lips with two plastic wedges and lift it off.",10],
+  ["Trim the lips","Clamp the saddle back on the mandrel and use a diamond wheel to trim the lip edge exactly on the 200° line. Check both sides with a protractor template.",25],
+  ["Edges and ends","Radius every edge to 2 mm. Sand the feathered ends until the last 10 mm comes down to about 0.5 mm, so wheels ride up onto it without catching.",30],
+  ["Strap slots, optional","Drill two 8 × 30 mm slots every 150 mm through the lips, about 8 mm up from the lip edge. Round over the slot edges.",20]]},
+ {n:"06",t:"Key pad",wait:"24 h urethane cure",steps:[
+  ["Prime the channel","Scuff the channel with 120 grit, wipe it with solvent, and brush on urethane primer. Wait the primer's flash time.",15],
+  ["Cast the pad","Turn the saddle upside down and level it. Dam both channel ends with clay, pour the 85A urethane, and pop any bubbles with a heat gun on low.",20],
+  ["Size the pad","After cure, trim the pad with a hot blade, then sand it until it stands 0.5 mm proud of the bore, using a feeler gauge across the channel to check.",20]]},
+ {n:"07",t:"Finish",wait:"",steps:[
+  ["Fair the top","Fill any pinholes on the grind face with epoxy and filler, then sand from 180 to 320 grit.",30],
+  ["Wear coat","Apply 2 coats of abrasion-resistant urethane clear over the top 120°, which is the grind zone, and let it cure overnight.",15],
+  ["Mark the saddle","Write the saddle's ID and angle (FLEX, P10 and so on) on the inside of one lip, and add centreline ticks at both ends to help with alignment.",5]]},
+ {n:"08",t:"Test",wait:"",steps:[
+  ["Snap fit","Push it onto a spare rail section by hand. It should click on with firm palm pressure and not rotate when you twist it by hand. If it's too loose, add 0.5 mm to the pad; if too tight, sand the lip edges.",10],
+  ["Pull-off","Hang 30 kg from one lip with the rail held horizontal. The saddle must stay seated.",10],
+  ["Bend set","Fit it over two units at the planned angle. Check the strain verdict on the saddle visualisation page; if it shows red, switch to a pre-shaped saddle.",15],
+  ["Strain check","Put a gauge on the lip at mid-span and land on the nearest unit at the design drop. Repeated strain must stay under 0.5%.",30],
+  ["First ride","Start with slow grinds across the joint, then move up to landings on the units next to it. Check for whitening at the lips after each session.",20]]}
+];
+const FIG={
+ mandrel:`<div class="fig"><svg viewBox="0 0 760 200" role="img" aria-label="Mandrel end view"><circle cx="190" cy="100" r="60" fill="var(--steel)" stroke="var(--ink)"/><circle cx="190" cy="100" r="64" fill="none" stroke="var(--line)" stroke-width="6"/><rect x="178" y="30" width="24" height="10" fill="var(--pu)" stroke="var(--ink)"/><path d="M128 120 A66 66 0 1 1 252 120" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/><text x="300" y="40">PETG strip 20 × 3.5 mm: forms the key-pad channel</text><text x="300" y="70">PTFE tape ×2: bore grows to Ø61</text><text x="300" y="100">Ø60 aluminium tube in V-blocks</text><text x="300" y="130" class="hot">dashed: 200° wrap · tape stops at ±100°</text><text x="300" y="170" class="lbl">end view looking down the mandrel</text></svg></div>`,
+ bag:`<div class="fig"><svg viewBox="0 0 760 220" role="img" aria-label="Bagging stack on mandrel"><circle cx="190" cy="120" r="58" fill="var(--steel)" stroke="var(--ink)"/><path d="M128 138 A64 64 0 1 1 252 138" fill="none" stroke="var(--saddle)" stroke-width="9"/><path d="M122 140 A70 70 0 1 1 258 140" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M140 68 A76 76 0 0 1 240 68" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M114 142 A80 80 0 1 1 266 142" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="190" cy="120" r="92" fill="none" stroke="var(--ink)" stroke-dasharray="6 4"/><text x="320" y="50">dashed: tubular bag, sealed on bare tube at both ends</text><text x="320" y="78">thick black: aluminium caul over the top 120° (smooth grind face)</text><text x="320" y="106">grey: breather</text><text x="320" y="134" class="hot">orange: peel ply + perforated film</text><text x="320" y="162">purple: laminate, 10 plies ≈ 4.5 mm</text><text x="320" y="200" class="lbl">vacuum ≥ 0.9 bar, held through gel</text></svg></div>`
+};
+const KEY="saddle-build-ticks";let ticks={};try{ticks=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks))}catch(e){}};
+const fmt=m=>m>=60?(m/60).toFixed(m%60?1:0)+" h":m+" min";
+const root=document.getElementById("phases");let total=0;
+PH.forEach((p,pi)=>{
+  const mins=p.steps.reduce((a,s)=>a+s[2],0),sec=document.createElement("section");sec.className="plate";
+  sec.innerHTML=`<div class="ph-h"><span class="ph-n">${p.n}</span><h2>${p.t}</h2><span class="ph-t">${fmt(mins)} hands-on${p.wait?" · then "+p.wait:""}</span></div>${p.fig?FIG[p.fig]:""}`;
+  p.steps.forEach((s,si)=>{const id=`s${pi}-${si}`;total++;const d=document.createElement("div");d.className="step"+(ticks[id]?" done":"");
+    d.innerHTML=`<input type="checkbox" id="${id}" ${ticks[id]?"checked":""}><label for="${id}"><b>${s[0]}</b></label><span class="min">${fmt(s[2])}</span><div class="how">${s[1]}</div>`;
+    d.querySelector("input").addEventListener("change",e=>{ticks[id]=e.target.checked;d.classList.toggle("done",e.target.checked);save();prog()});sec.appendChild(d)});
+  root.appendChild(sec);
+});
+function prog(){const n=Object.values(ticks).filter(Boolean).length;document.getElementById("prog").textContent=`${n} of ${total} done`;document.getElementById("fill").style.width=(n/total*100)+"%"}
+document.getElementById("reset").addEventListener("click",()=>{ticks={};save();document.querySelectorAll(".step input").forEach(i=>{i.checked=false;i.closest(".step").classList.remove("done")});prog()});
+prog();
+</script>
+
+</body></html>

@@ -1,0 +1,276 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+</head><body>
+<title>Metal Spring Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: engineering catalogue — one plate per spring, grouped by how the steel is loaded; temper colours (straw → bronze → blue) as the accent system */
+:root{
+  --bg:#eef0f2; --paper:#f8f9fa; --ink:#1c232b; --dim:#5b6672; --rule:#cfd5db;
+  --steel:#3b4652; --steel2:#a9b3bd; --blue:#2c5a9a; --straw:#b9852a; --bronze:#8a5a3c;
+  --good:#2f7a4f; --bad:#a3413a;
+  --display:"Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a;
+  --good:#6cc191; --bad:#e08a82; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a;
+  --good:#6cc191; --bad:#e08a82; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,64px);font-weight:800;font-stretch:72%;letter-spacing:-.01em;line-height:1}
+h2{font-size:26px;font-weight:750;font-stretch:80%}
+h3{font-size:21px;font-weight:700;font-stretch:85%;line-height:1.15}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+header{display:grid;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:22px}
+header p{max-width:68ch;margin:0;color:var(--dim)}
+.temper{height:8px;border-radius:2px;background:linear-gradient(90deg,var(--steel2),var(--straw) 30%,var(--bronze) 55%,var(--blue) 80%,var(--steel));max-width:420px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font:500 13px var(--body);border:1px solid var(--rule);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:99px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filters button:focus-visible,.card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.group{display:grid;gap:16px}
+.group-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border-bottom:1px solid var(--rule);padding-bottom:8px}
+.group-head p{margin:0;color:var(--dim);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;display:grid;grid-template-rows:auto auto 1fr auto;min-width:0}
+.fig{border-bottom:1px solid var(--rule);padding:10px;display:grid;place-items:center;
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px}
+.fig svg{width:100%;max-width:300px;height:auto;display:block}
+.fig .s{stroke:var(--steel);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .b{stroke:var(--steel2);fill:none;stroke-linecap:round}
+.fig .f{fill:var(--steel);stroke:none}
+.fig .fl{fill:var(--steel2);stroke:var(--steel);stroke-width:1.2}
+.fig .a{stroke:var(--straw);fill:none;stroke-width:2}
+.fig .ah{fill:var(--straw);stroke:none}
+.fig text{font:500 10px var(--mono);fill:var(--dim)}
+.top{padding:14px 16px 4px;display:grid;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 11px var(--mono);letter-spacing:.04em;padding:2px 8px;border-radius:3px;border:1px solid var(--rule);color:var(--dim)}
+.chip.load{border-color:var(--blue);color:var(--blue)}
+.body{padding:6px 16px 12px;display:grid;gap:10px;align-content:start}
+.body p{margin:0;font-size:14px}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:3px 10px;font-size:13.5px}
+.kv dt{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding-top:2px}
+.kv dd{margin:0}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.pc{grid-template-columns:1fr}}
+.pc ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13.5px}
+.pc li{padding-left:16px;position:relative}
+.pc .pro li::before{content:"+";position:absolute;left:0;color:var(--good);font-weight:700}
+.pc .con li::before{content:"−";position:absolute;left:0;color:var(--bad);font-weight:700}
+.pc h4{margin:0 0 4px;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.pc .pro h4{color:var(--good)} .pc .con h4{color:var(--bad)}
+.rail{margin:0 16px 14px;padding:8px 10px;border-left:3px solid var(--straw);background:color-mix(in srgb,var(--straw) 10%,transparent);font-size:13px}
+.rail b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--bronze);margin-right:6px}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.bar{display:flex;align-items:center;gap:8px}
+.bar i{display:block;height:8px;border-radius:2px;background:var(--blue)}
+.dots{letter-spacing:2px;color:var(--straw);font-family:var(--mono)}
+.dots span{color:var(--rule)}
+.made{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.step{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.step p{margin:0;font-size:14px}
+.step .eyebrow{color:var(--blue)}
+.note{font-size:13px;color:var(--dim);max-width:80ch;margin:0}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Spring steel · 5160 · 9254 · music wire · 17-7 PH stainless</div>
+  <h1>Metal Spring Atlas</h1>
+  <div class="temper" aria-hidden="true"></div>
+  <p>Every common way to store energy in metal, grouped by how the steel is loaded. Each plate shows where it is used, how it is made, its strengths and weaknesses, and how it would fit a pop rail.</p>
+  <div class="filters" role="group" aria-label="Filter by loading">
+    <button id="f-all" aria-pressed="true" data-f="all">All 14</button>
+    <button id="f-tor" aria-pressed="false" data-f="tor">Wire in torsion (coils)</button>
+    <button id="f-ben" aria-pressed="false" data-f="ben">Strip in bending (leaves, flexures)</button>
+    <button id="f-dis" aria-pressed="false" data-f="dis">Discs and rings</button>
+  </div>
+</header>
+
+<div id="groups"></div>
+
+<section class="group" aria-labelledby="cmp">
+  <div class="group-head"><h2 id="cmp">Side-by-side</h2><p>Energy figure = how much of the metal works at full stress (ideal shapes, same steel). Higher means less steel for the same pop.</p></div>
+  <div class="tablewrap"><table id="table"></table></div>
+  <p class="note">Energy factors are textbook form factors (Wahl): solid torsion bar ≈ ½, helical coil ≈ 0.4 after curvature loss, constant-stress leaf ⅓, plain rectangular bar ⅑, converted to a common scale using shear stress ≈ 0.6 × bending stress. Discs, waves and volutes vary a lot with geometry, so they are given as a range. Treat these as relative guides, not design numbers.</p>
+</section>
+
+<section class="group" aria-labelledby="mk">
+  <div class="group-head"><h2 id="mk">How metal springs are made</h2><p>The process steps, in the order a spring shop runs them.</p></div>
+  <div class="made" id="made"></div>
+</section>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const P=(pts)=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=7;return `<path class="a" d="M${x1} ${y1}L${x2} ${y2}"/><path class="ah" d="M${x2} ${y2}L${x2-h*Math.cos(a-.45)} ${y2-h*Math.sin(a-.45)}L${x2-h*Math.cos(a+.45)} ${y2-h*Math.sin(a+.45)}Z"/>`};
+// vertical helix: radius fn r(u), pitch fn via y(u), u 0..1
+function helix(cx,y0,y1,turns,rf,yf,sw){yf=yf||(u=>u);let front=[],back=[],seg=[],cur=null;const N=Math.round(turns*48);
+  for(let i=0;i<=N;i++){const u=i/N,t=u*turns*2*Math.PI,r=rf(u),x=cx+r*Math.cos(t),y=y1-(y1-y0)*yf(u)+r*.22*Math.sin(t),f=Math.sin(t)>=0;
+    if(cur===null||f!==cur){if(seg.length)(cur?front:back).push(seg);seg=seg.length?[seg[seg.length-1]]:[];cur=f}seg.push([x,y])}
+  (cur?front:back).push(seg);
+  return back.map(s=>`<path class="b" stroke-width="${sw}" d="${P(s)}"/>`).join('')+front.map(s=>`<path class="s" stroke-width="${sw}" d="${P(s)}"/>`).join('')}
+// horizontal helix
+function hhelix(x0,x1,cy,turns,r,sw){let front=[],back=[],seg=[],cur=null;const N=turns*48;
+  for(let i=0;i<=N;i++){const u=i/N,t=u*turns*2*Math.PI,x=x0+(x1-x0)*u+r*.22*Math.sin(t),y=cy+r*Math.cos(t),f=Math.sin(t)>=0;
+    if(cur===null||f!==cur){if(seg.length)(cur?front:back).push(seg);seg=seg.length?[seg[seg.length-1]]:[];cur=f}seg.push([x,y])}
+  (cur?front:back).push(seg);
+  return back.map(s=>`<path class="b" stroke-width="${sw}" d="${P(s)}"/>`).join('')+front.map(s=>`<path class="s" stroke-width="${sw}" d="${P(s)}"/>`).join('')}
+const plateLine=(x0,x1,y)=>`<path class="s" stroke-width="3" d="M${x0} ${y}H${x1}"/>`;
+
+const FIG={
+ coil:()=>plateLine(95,205,18)+helix(150,22,128,6,()=>34,null,5)+plateLine(95,205,132)+arrow(232,30,232,70)+`<text x="238" y="54">F</text><text x="20" y="80">car coil</text>`,
+ prog:()=>helix(95,20,128,6,u=>14+26*u,u=>Math.pow(u,1.35),4)+helix(215,20,128,6,u=>22+20*Math.sin(Math.PI*u),null,4)+`<text x="70" y="146">conical</text><text x="192" y="146">barrel</text>`,
+ ext:()=>{const h=hhelix(70,230,70,10,20,4);return h+`<path class="s" stroke-width="4" d="M70 70 C 40 70 40 40 60 40 S 80 60 70 70"/><path class="s" stroke-width="4" d="M230 70 C 260 70 260 40 240 40 S 220 60 230 70"/>`+arrow(36,100,8,100)+arrow(264,100,292,100)+`<text x="120" y="122">pulls, closed coils</text>`},
+ tors:()=>hhelix(100,200,70,6,26,5)+`<path class="s" stroke-width="5" d="M100 70 L40 30"/><path class="s" stroke-width="5" d="M200 70 L262 110"/>`+`<path class="a" d="M40 60 A 40 40 0 0 0 50 100"/>`+`<text x="110" y="130">legs rotate, wire bends</text>`,
+ tbar:()=>`<rect class="fl" x="40" y="62" width="220" height="16" rx="3"/><rect class="fl" x="26" y="54" width="20" height="32" rx="2"/><rect class="fl" x="254" y="54" width="20" height="32" rx="2"/>`+[30,35,40].map(x=>`<path class="s" stroke-width="1" d="M${x} 54V86"/>`).join('')+`<path class="s" stroke-width="5" d="M264 70 L264 30 L292 22"/>`+`<path class="a" d="M200 40 A 26 10 0 1 1 200 100"/><path class="ah" d="M200 100 l8 -3 l-3 8z"/><text x="60" y="118">splined ends · arm twists bar</text>`,
+ leaf:()=>{let s='';for(let i=0;i<5;i++){const w=130-i*24,d=8*i;s+=`<path class="s" stroke-width="5" d="M${150-w} ${46+d+ (i?10:0)} Q 150 ${76+d} ${150+w} ${46+d+(i?10:0)}"/>`}
+   return s+`<circle class="s" stroke-width="4" cx="16" cy="40" r="8"/><circle class="s" stroke-width="4" cx="284" cy="40" r="8"/><rect class="f" x="138" y="58" width="24" height="44" rx="2"/><text x="96" y="130">5 leaves · U-bolt clamp</text>`},
+ para:()=>{const t=[];for(let i=0;i<=40;i++){const u=i/40*2-1,x=150+130*u,th=3+11*Math.sqrt(Math.max(0,1-Math.abs(u))),y=60+18*u*u;t.push([x,y,th])}
+   const top=t.map(p=>[p[0],p[1]-p[2]/2]),bot=t.map(p=>[p[0],p[1]+p[2]/2]).reverse();
+   return `<path class="fl" d="${P(top.concat(bot))}Z"/><path class="fl" d="${P(top.map(p=>[p[0],p[1]+28]).concat(bot.map(p=>[p[0],p[1]+28])))}Z"/>`+`<rect class="f" x="140" y="56" width="20" height="44" rx="2"/><text x="70" y="128">thickness ∝ √(distance to tip)</text>`},
+ flex:()=>`<path class="s" stroke-width="6" d="M30 30 H170 A 34 34 0 0 1 170 98 H90"/><path class="s" stroke-width="6" d="M90 98 H60 M70 90 V106"/><path class="b" stroke-width="2" stroke-dasharray="5 4" d="M30 52 H170"/>`+arrow(110,4,110,24)+`<text x="222" y="60">C-leg</text><text x="222" y="74">(your rail)</text><text x="30" y="128">strip bends around R</text>`,
+ bell:()=>{let s='';for(let i=0;i<4;i++){const y=26+i*24,f=i%2?1:-1;s+=`<path class="fl" d="M${80} ${y+(f>0?0:14)} L${130} ${y+(f>0?14:0)} L${134} ${y+(f>0?18:4)} L${84} ${y+(f>0?4:18)}Z"/><path class="fl" d="M${220} ${y+(f>0?0:14)} L${170} ${y+(f>0?14:0)} L${166} ${y+(f>0?18:4)} L${216} ${y+(f>0?4:18)}Z"/>`}
+   return s+`<path class="b" stroke-width="1" stroke-dasharray="4 3" d="M150 16V130"/>`+arrow(260,20,260,52)+`<text x="70" y="140">section · stacked in series</text>`},
+ wave:()=>{let s='';for(let k=0;k<5;k++){const pts=[];for(let i=0;i<=80;i++){const x=60+180*i/80;pts.push([x,32+k*18+6*Math.sin(i/80*Math.PI*6+(k%2?Math.PI:0))])}s+=`<path class="s" stroke-width="3.5" d="${P(pts)}"/>`}
+   return plateLine(50,250,20)+s+plateLine(50,250,118)+`<text x="70" y="138">flat wire, crests nest</text>`},
+ spiral:()=>{const pts=[];for(let i=0;i<=600;i++){const t=i/600*Math.PI*2*5.5,r=6+t*1.7;pts.push([150+r*Math.cos(t),74+r*Math.sin(t)])}
+   return `<path class="s" stroke-width="2.6" d="${P(pts)}"/><rect class="f" x="144" y="68" width="12" height="12"/>`+`<path class="a" d="M226 40 A 80 80 0 0 1 236 100"/><path class="ah" d="M236 100 l-6 -2 l5 -6z"/><text x="232" y="140">wind up</text>`},
+ cforce:()=>{const pts=[];for(let i=0;i<=500;i++){const t=i/500*Math.PI*2*4,r=10+t*1.9;pts.push([80+r*Math.cos(t),70+r*Math.sin(t)])}
+   return `<path class="s" stroke-width="2.4" d="${P(pts)}"/><path class="s" stroke-width="3" d="M80 ${70+10+8*Math.PI*1.9} H270"/>`+arrow(230,118,280,118)+`<text x="150" y="140">same force at any length</text>`},
+ volute:()=>{let s='';for(let i=0;i<6;i++){const w=20+i*12,y=24+i*15;s+=`<rect class="fl" x="${150-w}" y="${y}" width="${2*w}" height="15" rx="1"/>`}return s+arrow(260,16,260,52)+`<text x="40" y="136">wide strip coiled into a cone</text>`},
+ mach:()=>{let s=`<rect class="fl" x="110" y="12" width="80" height="120" rx="3"/>`;for(let i=0;i<6;i++){const y=26+i*17;s+=`<path stroke="var(--paper)" stroke-width="5" d="M110 ${y+6} L190 ${y-4}"/>`}
+   return s+`<rect class="f" x="110" y="12" width="80" height="10"/><rect class="f" x="110" y="122" width="80" height="10"/><text x="200" y="76">cut from</text><text x="200" y="90">solid bar</text>`}
+};
+
+const S=[
+ {g:'tor',id:'coil',n:'Helical compression coil',load:'Torsion in wire',use:'Car and truck suspension (coilovers), valve springs, pogo sticks, mattresses',made:'Wire under ~16 mm: cold coiled, then stress-relieved. Car springs (12–25 mm bar): hot coiled, quenched and tempered, shot peened, preset.',
+  pro:['Best energy per kg of the common shapes','Cheap and sold off the shelf in every size','Linear, predictable rate','Long life when shot peened'],
+  con:['Needs guiding (tube, rod or strut) or it buckles','Point load only, no wide surface','Solid height limits travel','Very little natural damping, so it oscillates'],
+  rail:'Strong candidate: posts under the rail on car coil springs. A 300 mm travel needs a long coil plus a guide tube.',
+  e:.88,travel:4,cost:1,diy:3},
+ {g:'tor',id:'prog',n:'Progressive coil (conical, barrel, variable pitch)',load:'Torsion in wire',use:'Sport and off-road suspension, bump stops, battery contacts',made:'Same as compression coils, but pitch or diameter changes along the length. Conical coils can nest flat.',
+  pro:['Soft at first, stiff near the end, so it resists bottoming out','Conical versions collapse almost flat','Less surge (resonance) than straight coils'],
+  con:['Rate is non-linear, harder to tune','Custom tooling, costs more','Active coils drop out as they touch, so less energy than a straight coil of the same steel'],
+  rail:'Good for a soft catch with a hard stop. Pop feels less springy at the end of the stroke.',
+  e:.75,travel:4,cost:2,diy:2},
+ {g:'tor',id:'ext',n:'Extension spring',load:'Torsion in wire',use:'Trampolines, garage doors, screen doors, carburettor linkages',made:'Cold coiled with initial tension (coils pressed together), hooks or loops bent on the ends.',
+  pro:['Pulls, so a surface can hang from it (trampoline)','No buckling','Initial tension gives a dead zone before it moves'],
+  con:['Hooks are the weak point and fail first','Overstretch damage with no hard stop','Lower working stress than compression coils'],
+  rail:'Only in a trampoline-style frame. Hook failure makes it a poor choice for rider loads.',
+  e:.6,travel:4,cost:1,diy:3},
+ {g:'tor',id:'tors',n:'Helical torsion spring',load:'Bending in wire',use:'Clothespins, mousetraps, garage door counterbalance shafts, hinges, catapult arms',made:'Cold coiled with straight legs. Large ones (garage doors) are oil-tempered wire.',
+  pro:['Rotary spring force on a hinge or arm','Compact for a lot of angle','Easy to mount on a shaft'],
+  con:['Wire is in bending, so about half the energy of a compression coil','Only works when wound the right way','Friction on the arbor'],
+  rail:'Possible as a hinged swing-arm rail: arms on torsion springs. Heavier than a coil for the same pop.',
+  e:.33,travel:3,cost:2,diy:2},
+ {g:'tor',id:'tbar',n:'Torsion bar',load:'Torsion in bar',use:'Car and truck suspension (VW Beetle, Ram 1500, tanks), anti-roll bars',made:'Straight bar of 5160 or 4340, ends splined or forged, quenched and tempered, shot peened, preset by over-twisting.',
+  pro:['Highest energy per kg of all the shapes','Hides along a frame, takes almost no height','Height adjusts by turning the end spline','Very simple, no coils'],
+  con:['Needs an arm to turn twist into travel','Long bar for big travel','Splines and end fittings are machining work','Surface damage starts cracks, so it must be protected'],
+  rail:'Built as the <a href="../rails/torsion-bar/torsion-bar-rail.html">Torsion Bar Rail</a>: two Ø18 × 900 mm bars on swing arms, about 38 cm of pop. The ends are machined, and the shank has to stay smooth.',
+  e:1,travel:3,cost:3,diy:1},
+ {g:'ben',id:'leaf',n:'Multi-leaf spring',load:'Bending in strip',use:'Truck and trailer rear suspension, old cars, rail cars',made:'Flat bar cut, ends rolled into eyes, each leaf arched (cambered), quenched and tempered, shot peened, stacked and clamped.',
+  pro:['Also locates the axle, no extra links','Inter-leaf friction adds damping','Spreads load over a long span','Repairable one leaf at a time'],
+  con:['Heavy: stepped leaves waste steel','Friction makes the ride harsh and squeaky','Less pop, since friction eats energy'],
+  rail:'Works but heavy, and friction kills some pop.',
+  e:.28,travel:2,cost:1,diy:2},
+ {g:'ben',id:'para',n:'Parabolic leaf (taper leaf, mono-leaf)',load:'Bending in strip',use:'Modern trucks and vans, Corvette (composite), your Z-Spring rail leaf',made:'Bar taper-rolled or machined so thickness follows a parabola, then quenched, tempered, shot peened.',
+  pro:['Constant stress along the length, so the whole leaf works','About 40–60 % lighter than a multi-leaf','Almost no friction, so more pop','Wide flat top surface'],
+  con:['Taper rolling needs special mills; DIY means machining or stacking','Little damping','Less failure warning than multi-leaf'],
+  rail:'This is your rail leaf: 8 → 25 → 8 mm. Best of the bending shapes.',
+  e:.33,travel:3,cost:3,diy:2},
+ {g:'ben',id:'flex',n:'Formed strip flexure (C, Z, S springs)',load:'Bending in strip',use:'Your C-legs, running blades, seat springs, clips, gym equipment',made:'Plate cut to shape, bent hot around a form (or cold if thin), quenched and tempered, shot peened.',
+  pro:['One piece, no moving parts or pivots','Shape sets the travel and the direction','Width taper evens out stress','Can be a structure and a spring at once'],
+  con:['Bends concentrate stress; radius must be right','Hard to quench big parts without warping','Plain width wastes steel (⅑ factor) unless tapered'],
+  rail:'Your C-legs. Tapered width brings them close to the parabolic leaf efficiency.',
+  e:.3,travel:3,cost:2,diy:2},
+ {g:'dis',id:'bell',n:'Belleville (disc) spring',load:'Bending in cone',use:'Bolted joints, clutches, valves, gun buffers, heavy presses',made:'Stamped or machined from strip, then hardened. Stacked face-to-face for travel, same direction for force.',
+  pro:['Huge force in a tiny height','Stacking tunes force and travel like Lego','Can be made near-zero rate (flat force)'],
+  con:['Very short travel per disc','Friction between discs','Long stacks need a guide rod'],
+  rail:'Only as a stiff stop or a preload. Getting 300 mm of travel would need hundreds of discs.',
+  e:.2,travel:1,cost:2,diy:1},
+ {g:'dis',id:'wave',n:'Wave spring',load:'Bending in flat wire',use:'Bearing preload, seals, compact actuators',made:'Flat wire edge-coiled into a wavy ring. Multi-turn versions nest crest to crest.',
+  pro:['Same force as a coil in about half the height','Flat ends, no grinding','Fits around a shaft'],
+  con:['Short travel','Expensive, specialist makers','Lower energy than round-wire coils'],
+  rail:'Too short-travel for a pop rail.',
+  e:.3,travel:1,cost:3,diy:1},
+ {g:'ben',id:'spiral',n:'Spiral power spring',load:'Bending in strip',use:'Clocks, tape measures, seat-belt retractors, wind-up toys',made:'Thin hardened strip wound into a flat spiral, housed in a drum.',
+  pro:['Many turns of rotation','Flat package','Uniform bending stress'],
+  con:['Rotary only, needs a drum or gears to make linear motion','Coils rub, so friction losses','Low force'],
+  rail:'Not a fit: rotary and low force.',
+  e:.33,travel:5,cost:2,diy:1},
+ {g:'ben',id:'cforce',n:'Constant-force spring',load:'Bending in strip',use:'Counterbalances, window sashes, retractable cables, gym machines',made:'Pre-stressed strip rolled tightly onto itself; it wants to recoil.',
+  pro:['Almost the same force over the whole travel','Very long travel','Compact when retracted'],
+  con:['No rising force, so no catapult effect','Lower life cycle count','Needs a drum and guides'],
+  rail:'Wrong behaviour: you want force that rises with travel.',
+  e:.25,travel:5,cost:2,diy:1},
+ {g:'dis',id:'volute',n:'Volute spring',load:'Bending + torsion in strip',use:'Old tanks (M4 Sherman HVSS), railway buffers, heavy presses',made:'Wide flat bar coiled into a telescoping cone, hardened.',
+  pro:['Very high load in a short package','Rubbing coils add damping','Progressive rate as coils bottom'],
+  con:['Rare today, few makers','Heavy','Friction eats pop'],
+  rail:'Shock absorber more than a launcher.',
+  e:.3,travel:2,cost:3,diy:1},
+ {g:'tor',id:'mach',n:'Machined spring',load:'Bending + torsion in solid',use:'Aerospace, precision instruments, flexure couplings',made:'Helical slot cut into a solid bar or tube by CNC (titanium, maraging steel, 17-4 stainless).',
+  pro:['Integral mounting ends, no hooks or grinding','Very precise rate','Can combine compression, bending and torsion in one part'],
+  con:['Expensive: hours of CNC per part','Machining marks lower fatigue life','Short travel compared to wire coils'],
+  rail:'Too costly for this size.',
+  e:.45,travel:2,cost:4,diy:1}
+];
+const GROUPS=[
+ {k:'tor',t:'Wire and bar in torsion',d:'Coils and bars twist. Shear stress is the most efficient way to store energy in steel.'},
+ {k:'ben',t:'Strip in bending',d:'Leaves, flexures and spirals bend. Taper the strip to make all of it work.'},
+ {k:'dis',t:'Discs, rings and cones',d:'Short-travel, high-force shapes.'}];
+
+const g=document.getElementById('groups');
+GROUPS.forEach(G=>{const sec=document.createElement('section');sec.className='group';sec.dataset.g=G.k;
+ sec.innerHTML=`<div class="group-head"><h2>${G.t}</h2><p>${G.d}</p></div><div class="grid"></div>`;
+ const grid=sec.querySelector('.grid');
+ S.filter(s=>s.g===G.k).forEach(s=>{const c=document.createElement('article');c.className='card';
+  c.innerHTML=`<div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="${s.n} diagram">${FIG[s.id]()}</svg></div>
+  <div class="top"><h3>${s.n}</h3><div class="chips"><span class="chip load">${s.load}</span><span class="chip">energy ${Math.round(s.e*100)}</span></div></div>
+  <div class="body"><dl class="kv"><dt>Used in</dt><dd>${s.use}</dd><dt>Made by</dt><dd>${s.made}</dd></dl>
+  <div class="pc"><div class="pro"><h4>Advantages</h4><ul>${s.pro.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="con"><h4>Disadvantages</h4><ul>${s.con.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>
+  <div class="rail"><b>Pop rail</b>${s.rail}</div>`;grid.appendChild(c)});
+ g.appendChild(sec)});
+// filters
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const f=b.dataset.f;document.querySelectorAll('#groups .group').forEach(s=>{
+  const ks={tor:['tor'],ben:['ben'],dis:['dis'],all:['tor','ben','dis']}[f];s.hidden=!ks.includes(s.dataset.g)})}));
+// table
+const dots=(n,m=5)=>`<span class="dots">${'●'.repeat(n)}<span>${'●'.repeat(m-n)}</span></span>`;
+const rows=[...S].sort((a,b)=>b.e-a.e);
+document.getElementById('table').innerHTML=`<thead><tr><th>Spring</th><th>Loading</th><th>Energy per kg (relative)</th><th>Travel</th><th>Cost</th><th>DIY-friendly</th></tr></thead><tbody>`+
+ rows.map(s=>`<tr><td>${s.n}</td><td>${s.load}</td><td><div class="bar"><i style="width:${Math.round(s.e*120)}px"></i>${Math.round(s.e*100)}${['bell','wave','volute'].includes(s.id)?' (varies)':''}</div></td><td>${dots(s.travel)}</td><td>${dots(s.cost,4)}</td><td>${dots(s.diy,3)}</td></tr>`).join('')+`</tbody>`;
+// manufacturing steps
+const M=[
+ ['Wire or bar','Spring steel: music wire and oil-tempered wire for small coils; 5160, 9254, 6150 bar and plate for suspension; 17-7 PH stainless for corrosion.'],
+ ['Forming','Cold coiling on CNC coilers for wire under ~16 mm. Hot coiling at ~900 °C for car springs. Leaves: cut, eye-rolled, cambered, taper-rolled. Discs: stamped.'],
+ ['Heat treatment','Cold-coiled: stress-relieve at ~230–480 °C. Hot-formed: oil quench, then temper to 44–50 HRC. This sets the spring.'],
+ ['Grinding','Compression coil ends ground flat and square so the spring stands straight.'],
+ ['Shot peening','Steel shot leaves the surface in compression. Doubles or triples fatigue life. Always done on suspension springs.'],
+ ['Presetting (scragging)','Compress past working height once so the spring takes its permanent set at the factory, not in use.'],
+ ['Coating','Phosphate plus powder coat or e-coat. Avoid hot-dip galvanizing and acid pickling on hardened springs: hydrogen embrittlement causes sudden cracks.'],
+ ['Testing','Load at set heights to check the rate, plus fatigue testing on samples.']];
+document.getElementById('made').innerHTML=M.map((m,i)=>`<div class="step"><div class="eyebrow">Step ${i+1}</div><h3>${m[0]}</h3><p>${m[1]}</p></div>`).join('');
+</script>
+
+</body></html>

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wishbone Wheel-Hub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../nav.css">
+<script src="../../nav.js" defer></script>
+<style>
+:root{
+  --bg:#eef0f2; --paper:#f8f9fa; --ink:#1c232b; --dim:#5b6672; --rule:#cfd5db;
+  --steel:#3b4652; --steel2:#a9b3bd; --blue:#2c5a9a; --straw:#b9852a; --bronze:#8a5a3c; --bad:#a3413a; --good:#2f7a4f;
+  --sheet:var(--paper); --muted:var(--dim); --accent:var(--blue);
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:calc(72px + env(safe-area-inset-top,0px));padding-bottom:64px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,60px);font-weight:800;font-stretch:72%;line-height:1}
+h2{font-size:24px;font-weight:750;font-stretch:80%}
+h3{font-size:18px;font-weight:700;font-stretch:85%}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+header{display:grid;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+header p{margin:0;max-width:72ch;color:var(--dim)}
+header a{color:var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.kpi{background:var(--paper);padding:12px 14px;display:grid;gap:2px}
+.kpi b{font:700 26px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.kpi span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:6px;display:grid;gap:10px;padding:16px;min-width:0}
+.sheet .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.sheet .head p{margin:0;color:var(--dim);font-size:13.5px}
+.draw{overflow-x:auto}
+.draw svg{display:block;width:100%;height:auto}
+#elev{min-width:640px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+@media (max-width:420px){.two{grid-template-columns:1fr}#elev{min-width:560px}.ctrls{grid-template-columns:1fr}}
+svg .s{stroke:var(--steel);fill:none} svg .fs{fill:var(--steel)} svg .fl{fill:var(--steel2);stroke:var(--steel);stroke-width:1}
+svg .ld{stroke:var(--blue);fill:none;stroke-dasharray:7 5} svg .dim{stroke:var(--dim);fill:none;stroke-width:.8}
+svg .gnd{stroke:var(--dim);stroke-width:1.2}
+svg text{font:500 11px var(--mono);fill:var(--dim)} svg .t-ink{fill:var(--ink)} svg .t-blue{fill:var(--blue)}
+svg .rail{fill:var(--steel2);stroke:var(--steel);stroke-width:1.2}
+svg .armL{stroke:var(--steel);stroke-linecap:round;fill:none}
+svg .ua{stroke:var(--bronze);stroke-linecap:round;fill:none}
+svg .pin{fill:var(--paper);stroke:var(--steel);stroke-width:1.4}
+svg .coil{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linejoin:round}
+svg .tyre{fill:#2a2d31;stroke:var(--steel);stroke-width:1} svg .rim{fill:var(--steel2);stroke:var(--steel)}
+svg .weld{stroke:var(--straw);fill:none;stroke-width:2}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+td.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;counter-increment:s;font-size:14px}
+ol.steps li::before{content:counter(s);font:700 18px var(--display);color:var(--blue);border:1.5px solid var(--blue);border-radius:4px;display:grid;place-items:center;height:30px}
+ol.steps b{font-weight:600}
+.callout{border-left:3px solid var(--straw);background:color-mix(in srgb,var(--straw) 10%,transparent);padding:10px 12px;font-size:14px}
+.callout b{font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--bronze);margin-right:6px}
+.note{font-size:12.5px;color:var(--dim);margin:0;max-width:85ch}
+.ctrls{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;max-width:720px}
+.ctrls label{font:500 12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.ctrls output{color:var(--ink);font-weight:600;margin-left:6px}
+.ctrls select,.ctrls input{font:14px var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:4px 6px;min-width:0}
+.ctrls input[type=range]{accent-color:var(--blue);padding:0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.readout div{background:var(--bg);padding:8px 12px;display:grid;gap:2px}
+.readout span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.readout b{font:700 20px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.readout b.warn{color:var(--bad)}
+td.cell-warn{background:color-mix(in srgb,var(--straw) 18%,transparent)}
+td.cell-good{background:color-mix(in srgb,var(--good) 14%,transparent);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">FR-WH2 · scrapyard wishbone · pipe through the knuckle bore · shock drained</div>
+  <h1>Wishbone Wheel-Hub</h1>
+  <p>A double wishbone corner already has the <a href="wheel-hub-rail.html">Wheel-Hub Rail</a>'s lever: upper arm, lower arm, knuckle, and a coil sitting on a shock. Pull those parts and assemble them the other way around. The hub bearing stays in the scrap pile. The wheel is only a base.</p>
+  <p>The 2″ pipe, 3 m long, slides through the middle bore of the knuckle, the hole the hub used to fill. The shock body stays. Drain the oil and the body is just the coil support: the seats and a guide rod, with no damping. Bolts do the joining. The one custom piece is a split sleeve that centers the pipe in that bore. The same assembly is in <a href="../../studies/scroll-rail-3d.html?rail=wishbone">Rail 3D</a>.</p>
+  <p>Shop sheets, the same set as the other rails: <a href="drawing.png">drawing</a>, <a href="parts.png">parts</a>, <a href="blueprints.pdf">blueprints</a>, <a href="assembly-steps.pdf">assembly</a>, <a href="side-elevation.svg">elevation</a>, and the <a href="stl-pack.zip">STL pack</a>.</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>≈ 14 cm</b><span>pop, factory shock eye</span></div>
+  <div class="kpi"><b>≈ 37 cm</b><span>pop if the eye moves to 41%</span></div>
+  <div class="kpi"><b>≈ 25 N/mm</b><span>rate, factory eye</span></div>
+  <div class="kpi"><b>0</b><span>welds on the pipe</span></div>
+  <div class="kpi"><b>2″ × 3 m</b><span>through the knuckle bore</span></div>
+  <div class="kpi"><b>≈ 92 kg</b><span>no hub, no upper arm</span></div>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Where each part goes</h2><p>Same corner as a <a href="https://github.com/Perarasu-cloud/double-wishbone-suspension-system">double-wishbone assembly</a>. The hub is the part you leave behind.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>On the car</th><th>On this rail</th></tr></thead>
+    <tbody>
+      <tr><td><b>Mag</b></td><td>The height, lying flat. Two bolt-ons on its face: the wishbone's two bottom corners, and the bottom of the coil casing. The other mag is the same. No wheel hub.</td></tr>
+      <tr><td><b>Knuckle bore</b></td><td>The middle hole the hub bearing pressed into. The 2″ pipe slides through it. That hole replaces a welded clevis.</td></tr>
+      <tr><td><b>Lower control arm</b></td><td>The lever. Its two bottom corners bolt straight to the mag. Press the rubber out of those bushes and grease the sleeves. The ball joint stays in the knuckle.</td></tr>
+      <tr><td><b>Upper control arm</b></td><td>Stays in the pile, with the hub.</td></tr>
+      <tr><td><b>Stop bracket</b></td><td>A 40×40×5 angle bolted to the mag. Its bar sits across both legs, on the middle of the wishbone, and holds the preload. The legs bear up against it, then swing clear on a landing.</td></tr>
+      <tr><td><b>Shock body</b></td><td>The coil casing. Its bottom bolts to the mag, beside the wishbone corners. Drain the oil. The rod still guides the coil.</td></tr>
+      <tr><td><b>Coil</b></td><td>Stays on the shock seats. At the factory eye that is about 65% of the way out the arm. A hole drilled at 41% is the one custom hole that brings the pop back up.</td></tr>
+      <tr><td><b>Bush brackets</b></td><td>Saw them off the subframe. They are the wishbone corners on the mag, sleeve axis across the pipe.</td></tr>
+      <tr><td><b>Radius rod, anti-roll bar</b></td><td>Leave both on the car. A radius rod tied to the moving end of the lower arm locks the swing. The anti-roll bar is about a metre long.</td></tr>
+      <tr><td><b>2″ pipe, 3 m</b></td><td>The grind rail, through both knuckle bores. One cross-bolt locks the left bore to the pipe. The right bore slides.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sheet">
+  <div class="head"><h2>Side elevation · try it</h2><p>To scale. The dashed arm is the rest pose.</p></div>
+  <div class="ctrls">
+    <label for="f">Rider force <output id="fo">4.0 kN</output></label>
+    <input id="f" type="range" min="0" max="4" step="0.1" value="4">
+    <label for="k">Coil rate</label>
+    <select id="k"><option value="20">20 N/mm</option><option value="25">25 N/mm</option><option value="30" selected>30 N/mm</option><option value="35">35 N/mm</option><option value="40">40 N/mm</option></select>
+    <label for="p">Perch</label>
+    <select id="p"><option value="0.65" selected>Factory shock eye · 65%</option><option value="0.41">Drilled eye · 41%</option><option value="0.36">Drilled eye · 36%</option></select>
+    <label for="w">Pipe wall</label>
+    <select id="w"><option value="3.91" selected>sch 40 · 3.91 mm</option><option value="5.54">sch 80 · 5.54 mm</option></select>
+    <label for="L">Arm, sleeve to pin <output id="Lo">430 mm</output></label>
+    <input id="L" type="range" min="360" max="520" step="10" value="430">
+  </div>
+  <div class="draw"><svg id="elev" viewBox="0 0 1000 240" role="img" aria-label="Side elevation of the wishbone wheel-hub rail"></svg></div>
+  <div class="readout" id="ro"></div>
+  <p class="note">The knuckles sit 2 000 mm apart on the 3 000 mm pipe, with 500 mm of pipe past each bore. A landing in the middle and a landing on a pipe end then bend the pipe by the same 2.0 kN·m. Reference arm is 430 mm, bush sleeve to the ball joint. The factory shock eye is about 65% of that. Drill one hole at 41% only if you want the softer rail.</p>
+</section>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h3>End view · the A that replaces the welded lever</h3><p>Looking along the pipe</p></div>
+    <div class="draw"><svg id="end" viewBox="0 0 520 340" role="img" aria-label="End view of the lower wishbone, the flat tyre and the pipe"></svg></div>
+    <p class="note">At rest, looking along the pipe. The two bottom corners of the wishbone bolt to the mag, about 260 mm apart. The coil casing bolts to that same face. The other end is the same.</p>
+  </section>
+  <section class="sheet">
+    <div class="head"><h3>Pipe through the bore</h3><p>No hub, no welded clevis</p></div>
+    <div class="draw"><svg viewBox="0 0 420 150" role="img" aria-label="The 2 inch pipe passing through two knuckle bores, bolted on the left and free to slide on the right">
+      <rect class="rail" x="24" y="58" width="372" height="28" rx="14"/>
+      <rect class="fl" x="78" y="36" width="40" height="72" rx="6"/>
+      <line class="s" x1="98" y1="44" x2="98" y2="100" stroke-width="3"/>
+      <rect class="fl" x="292" y="36" width="40" height="72" rx="6"/>
+      <text class="t-ink" x="98" y="24" text-anchor="middle">cross-bolt</text>
+      <text class="t-ink" x="312" y="24" text-anchor="middle">slides</text>
+      <text x="24" y="132">sleeve centers the pipe · bolt left, slide right</text>
+    </svg></div>
+    <div class="callout"><b>Bolts, then a sleeve</b>The pipe is 60.3 mm. The bore that held the hub is usually larger, often 72–85 mm. A split sleeve fills that gap and is the one custom piece. Pinch it with a bolt. One cross-bolt locks the left sleeve to the pipe. Leave the right bore free so the pipe can slide about 110 mm as the arms swing. Soft solder will not hold a landing.</div>
+  </section>
+</div>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h2>Parts</h2><p>Scrapyard corner, both sides. Hubs stay behind.</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Part</th><th>Spec</th><th class="n">Qty</th><th class="n">kg</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Mag wheel + tyre</td><td>the height, lying flat, 15–20 psi. No hub.</td><td class="n">2</td><td class="n">20 ea</td></tr>
+        <tr><td>2</td><td>Knuckle</td><td>center bore takes the pipe. Bearing pressed out.</td><td class="n">2</td><td class="n">4.5 ea</td></tr>
+        <tr><td>3</td><td>Lower control arm</td><td>greased sleeves, ball joint stays in the knuckle</td><td class="n">2</td><td class="n">4 ea</td></tr>
+        <tr><td>4</td><td>Stop bracket</td><td>40×40×5, bar across both legs at mid-arm</td><td class="n">2</td><td class="n">1 ea</td></tr>
+        <tr><td>5</td><td>Shock body</td><td>oil drained, seats and rod kept</td><td class="n">2</td><td class="n">2.5 ea</td></tr>
+        <tr><td>6</td><td>Coil</td><td>stays on the shock, 20–40 N/mm</td><td class="n">2</td><td class="n">3 ea</td></tr>
+        <tr><td>7</td><td>Bush brackets, bump rubber</td><td>sawn off the subframe, bolted</td><td class="n">1</td><td class="n">4</td></tr>
+        <tr><td>8</td><td>Split sleeve</td><td>the custom piece. Wall = (bore − 60.3) / 2</td><td class="n">2</td><td class="n">1 ea</td></tr>
+        <tr><td>9</td><td>Rail</td><td>2″ × 3 000 through both bores. Sch 40 is 16 kg</td><td class="n">1</td><td class="n">16</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="sheet">
+    <div class="head"><h2>Build steps</h2></div>
+    <ol class="steps">
+      <li><span><b>Pull both corners.</b> Lower arms, knuckles, wheels, and the shocks with their coils. Leave the hub bearings, the upper control arms, the anti-roll bar, and any radius rod.</span></li>
+      <li><span><b>Drain the shock.</b> Keep the body, the spring seats, and the rod. Drill a 3 mm hole at the bottom of the tube, point it down, and pump the rod until the oil stops. The hole stays open so the shock cannot build pressure. Catch the oil.</span></li>
+      <li><span><b>Mags.</b> Each wheel lies flat. That thickness is the height. Press the bearing out of the knuckle and bolt the knuckle to the mag through the lug holes, bore along the rail.</span></li>
+      <li><span><b>Pipe.</b> Slide the 2″ pipe through both bores. Fit a split sleeve in each bore so the pipe is centered, and pinch the sleeve with a bolt. Cross-bolt the left sleeve to the pipe. Leave the right sleeve free on the pipe so that bore can slide.</span></li>
+      <li><span><b>Wishbone corners.</b> Saw the bush brackets off the subframe and bolt both bottom corners to the mag, sleeve axis across the pipe. Press the rubber out, grease the sleeves, and bolt the arms back into their ball joints. Do the same on the other mag.</span></li>
+      <li><span><b>Coil casing.</b> Bolt the bottom of the drained shock to the same mag, next to those corners. The eye stays on the lower arm, coil still on the seats. That factory eye is about 65% out the arm.</span></li>
+      <li><span><b>Top stop.</b> Bolt a 40×40×5 bracket to the mag so its bar sits across both legs, on the middle of the wishbone. The legs bear up against it with the coil already squeezed about 26 mm. Jack the arm down before you take that bracket off.</span></li>
+      <li><span><b>The one optional hole.</b> If the factory eye feels stiff, drill one hole in the lower arm at 41% of the way from the bush to the ball joint and move the shock eye there. Then 150 kg static, a straightedge on the pipe, and drops.</span></li>
+    </ol>
+  </section>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Things to watch</h2></div>
+  <div class="tw"><table>
+    <tbody>
+      <tr><td><b>Knuckle bore</b></td><td>Measure it. A hub bearing bore is often 72–85 mm, and the pipe is 60.3 mm. The sleeve wall is half the difference. A bore under 61 mm will not pass the pipe; that knuckle needs a different donor. A wheel's own center hole is often 60 mm or less, so the wheel stays a pad unless you measure at least 62 mm.</td></tr>
+      <tr><td><b>Pipe wall</b></td><td>At 4 kN, sch 40 is about 218 MPa, which is yield for ordinary A53. Sch 80 is about 167 MPa. Knuckles at the very ends of a sch 40 pipe are about 327 MPa, and the pipe takes a set.</td></tr>
+      <tr><td class="cell-warn"><b>Shock oil</b></td><td>The body stays, the oil goes. Leave the 3 mm hole open. A closed shock, even with thin oil, damps the return and the pop disappears.</td></tr>
+      <tr><td class="cell-warn"><b>Bush rubber</b></td><td>The sleeve rotates about 30° at the factory eye, and about 50° if you move the eye in to 41%. Press the rubber out and ride on the steel sleeve, greased.</td></tr>
+      <tr><td><b>Slide</b></td><td>As the arms pass horizontal the bores move about 95 mm closer. The left cross-bolt holds the pipe. The right bore must be free. Bolt both ends tight and the feet walk or the arms bend.</td></tr>
+      <tr><td><b>Stance</b></td><td>On the flat tyres alone, a sideways push of about 0.3 kN at hip height will tip it. A 1.2 m bar pinned through the wheel base raises that to about 1.1 kN. The stop bracket does not widen the stance.</td></tr>
+      <tr><td><b>Proof</b></td><td>Hand calculation for an 82 kg rider and a 4 kN landing, same case as the Wheel-Hub Rail. Straightedge the pipe after the drops. A kink means the wall is too thin for the landing you just did.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Pop is the Wheel-Hub estimate scaled by stored energy, so the two builds can be compared. It is not a measured jump. Build one end, swing it by hand through the bump stop, and check the sleeve, the ball joint and the cross-bolt before you pin the second end.</p>
+</section>
+</div>
+<script src="./wishbone-calc.js"></script>
+<script>
+const { evaluate, GEO } = WishboneCalc;
+const $=id=>document.getElementById(id);
+const PIPE = 60.3;
+
+function coil(ax,ay,bx,by,w,n){
+  const dx=bx-ax, dy=by-ay, len=Math.hypot(dx,dy)||1, nx=-dy/len, ny=dx/len;
+  let p=`M${ax.toFixed(1)} ${ay.toFixed(1)}`;
+  for(let i=1;i<=n*2;i++){
+    const t=i/(n*2+1), s=(i%2?1:-1)*w/2;
+    p+=`L${(ax+dx*t+nx*s).toFixed(1)} ${(ay+dy*t+ny*s).toFixed(1)}`;
+  }
+  return `<path class="coil" d="${p}L${bx.toFixed(1)} ${by.toFixed(1)}"/>`;
+}
+
+function draw(){
+  const spec=evaluate({
+    forceN:+$('f').value*1000,
+    rateNmm:+$('k').value,
+    fraction:+$('p').value,
+    wallMm:+$('w').value,
+    armLen:+$('L').value,
+  });
+  $('fo').textContent=(+$('f').value).toFixed(1)+' kN';
+  $('Lo').textContent=$('L').value+' mm';
+  drawSide(spec);
+  drawEnd(spec);
+  const stressWarn=spec.stressMPa>200;
+  const rows=[
+    ['Rail travel',Math.round(spec.travelMm)+' mm'+(spec.hitSolid?' · coil bound':''), spec.hitSolid],
+    ['Rate at rail',spec.rate.toFixed(1)+' N/mm', false],
+    ['Pop', '≈ '+Math.round(spec.popCm)+' cm', false],
+    ['Pipe stress',Math.round(spec.stressMPa)+' MPa', stressWarn],
+    ['Bush rotation',Math.round(spec.bushSwingDeg)+'° now · '+Math.round(spec.solidSwingDeg)+'° to bind', false],
+    ['Top-stop gap',Math.round(spec.gapMm)+' mm', false],
+  ];
+  $('ro').innerHTML=rows.map(([a,b,warn])=>`<div><span>${a}</span><b class="${warn?'warn':''}">${b}</b></div>`).join('');
+}
+
+function drawSide(spec){
+  const xMin=-spec.pivotSpacingMm/2-spec.hubOut-spec.tyreR-50;
+  const xMax=-xMin;
+  const yTop=Math.max(spec.stop.post?spec.stop.post.y:400, spec.tipRest.y+spec.railAbovePin+40)+60;
+  const yBot=-36;
+  const S=940/(xMax-xMin);
+  const X=x=>30+(x-xMin)*S;
+  const Y=y=>18+(yTop-y)*S;
+  const H=18+(yTop-yBot)*S+26;
+  const wx=(side,lx)=>side*spec.pivotSpacingMm/2-side*lx;
+  const box=(side,x0,x1,y0,y1,cls)=>{
+    const a=X(wx(side,x0)), b=X(wx(side,x1));
+    const top=Y(Math.max(y0,y1)), bot=Y(Math.min(y0,y1));
+    return `<rect class="${cls}" x="${Math.min(a,b).toFixed(1)}" y="${top.toFixed(1)}" width="${Math.abs(a-b).toFixed(1)}" height="${(bot-top).toFixed(1)}"/>`;
+  };
+  const seg=(x0,y0,x1,y1,cls,sw)=>`<line class="${cls}" stroke-width="${sw}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`;
+  const armLine=(side,tip,cls,sw)=>seg(X(wx(side,0)),Y(spec.pivotY),X(wx(side,tip.x)),Y(tip.y),cls,sw);
+
+  let o=`<line class="gnd" x1="16" y1="${Y(0)}" x2="984" y2="${Y(0)}"/>`;
+  for(let x=20;x<980;x+=14) o+=`<line class="dim" x1="${x}" y1="${Y(0)}" x2="${x-6}" y2="${Y(0)+7}"/>`;
+
+  const leftRest=wx(-1, spec.tipRest.x);
+  const pipeY=spec.tip.y+spec.railAbovePin;
+  const leftLug=wx(-1, spec.tip.x);
+  const pipeX0=leftLug-spec.overhangMm;
+  const rightLug=leftLug+spec.spanMm;
+  if(spec.travelMm>2){
+    const restPipeY=spec.tipRest.y+spec.railAbovePin;
+    const restX0=leftRest-spec.overhangMm;
+    o+=`<rect class="ld" x="${X(restX0).toFixed(1)}" y="${Y(restPipeY+PIPE/2).toFixed(1)}" width="${(spec.pipeLen*S).toFixed(1)}" height="${(PIPE*S).toFixed(1)}" rx="${(PIPE/2*S).toFixed(1)}"/>`;
+    [-1,1].forEach(side=>o+=armLine(side, spec.tipRest, 'ld', 1.4));
+  }
+
+  [-1,1].forEach(side=>{
+    o+=box(side, -spec.hubOut-spec.tyreR, -spec.hubOut+spec.tyreR, 0, spec.tyreH, 'tyre');
+    o+=box(side, -spec.hubOut-spec.tyreR+36, -spec.hubOut+spec.tyreR-36, 18, spec.tyreH-18, 'rim');
+    o+=`<circle class="pin" cx="${X(wx(side,0)).toFixed(1)}" cy="${Y(spec.pivotY).toFixed(1)}" r="${7}"/>`;
+    if(spec.stop.ok){
+      const lip=spec.stop.contact.y+16;
+      o+=seg(X(wx(side, spec.stop.post.x)), Y(spec.tyreH), X(wx(side, spec.stop.post.x)), Y(lip), 'ua', 4);
+      o+=seg(X(wx(side, spec.stop.post.x)), Y(lip), X(wx(side, spec.stop.contact.x)), Y(spec.stop.contact.y), 'ua', 4);
+      o+=`<circle class="pin" cx="${X(wx(side, spec.stop.contact.x)).toFixed(1)}" cy="${Y(spec.stop.contact.y).toFixed(1)}" r="4"/>`;
+    }
+    const seatTop=spec.seat.y+14;
+    o+=box(side, spec.seat.x-34, spec.seat.x+34, spec.seat.y, seatTop, 'fl');
+    o+=coil(X(wx(side, spec.seat.x)), Y(seatTop), X(wx(side, spec.perch.x)), Y(spec.perch.y), 11, 6);
+    o+=seg(X(wx(side, spec.seat.x)), Y(seatTop), X(wx(side, spec.perch.x)), Y(spec.perch.y), 's', 3);
+  });
+
+  [leftLug, rightLug].forEach(lug=>{
+    const w=70, h=96;
+    o+=`<rect class="fl" x="${(X(lug)-w*S/2).toFixed(1)}" y="${Y(pipeY+h/2).toFixed(1)}" width="${(w*S).toFixed(1)}" height="${(h*S).toFixed(1)}" rx="3"/>`;
+  });
+  o+=`<rect class="rail" x="${X(pipeX0).toFixed(1)}" y="${Y(pipeY+PIPE/2).toFixed(1)}" width="${(spec.pipeLen*S).toFixed(1)}" height="${(PIPE*S).toFixed(1)}" rx="${(PIPE/2*S).toFixed(1)}"/>`;
+  o+=seg(X(leftLug), Y(pipeY-22), X(leftLug), Y(pipeY+22), 's', 2);
+  o+=seg(X(leftLug), Y(spec.tip.y), X(leftLug), Y(pipeY), 's', 2);
+  const rightPin=wx(1, spec.tip.x);
+  o+=seg(X(rightLug), Y(pipeY), X(rightLug), Y(spec.tip.y), 's', 2);
+  o+=seg(X(Math.min(rightLug, rightPin)), Y(spec.tip.y), X(Math.max(rightLug, rightPin)), Y(spec.tip.y), 'ld', 2);
+  [-1,1].forEach(side=>{
+    o+=armLine(side, spec.tip, 'armL', Math.max(4, 18*S));
+    o+=`<circle class="pin" cx="${X(wx(side, spec.tip.x)).toFixed(1)}" cy="${Y(spec.tip.y).toFixed(1)}" r="4.5"/>`;
+  });
+
+  const lab=(x,y,t,a='start')=>`<text class="t-ink" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}">${t}</text>`;
+  o+=lab(X(wx(-1,-spec.hubOut)), Y(-8), 'mag', 'middle');
+  o+=lab(X(wx(-1,-70)), Y(spec.pivotY)-4, 'sleeve', 'end');
+  if(spec.stop.ok) o+=lab(X(wx(-1, spec.stop.contact.x)), Y(spec.stop.contact.y+22), 'stop', 'start');
+  const restPipeY=spec.tipRest.y+spec.railAbovePin;
+  o+=lab(X(0), Y(restPipeY+PIPE/2+22), '2″ through the bores', 'middle');
+  o+=lab(X(rightLug), Y(pipeY-78), 'slides', 'middle');
+  o+=lab(X(leftLug), Y(pipeY-78), 'bolt', 'middle');
+
+  const elev=$('elev');
+  elev.setAttribute('viewBox', `0 0 1000 ${H.toFixed(0)}`);
+  elev.setAttribute('aria-label', `Side elevation, rail travel ${Math.round(spec.travelMm)} millimetres, pipe stress ${Math.round(spec.stressMPa)} megapascals`);
+  elev.innerHTML=o;
+}
+
+function drawEnd(spec){
+  const S=0.52, cx=260;
+  const pipeY=spec.tipRest.y+spec.railAbovePin;
+  const yTop=pipeY+70, yBot=-28;
+  const Y=y=>18+(yTop-y)*S;
+  const X=x=>cx+x*S;
+  const H=18+(yTop-yBot)*S+8;
+  const spread=GEO.bushSpread;
+  let o=`<line class="gnd" x1="24" y1="${Y(0)}" x2="496" y2="${Y(0)}"/>`;
+  o+=`<rect class="tyre" x="${X(-spec.tyreR).toFixed(1)}" y="${Y(spec.tyreH).toFixed(1)}" width="${(2*spec.tyreR*S).toFixed(1)}" height="${(spec.tyreH*S).toFixed(1)}" rx="16"/>`;
+  o+=`<rect class="rim" x="${X(-spec.tyreR+36).toFixed(1)}" y="${Y(spec.tyreH-14).toFixed(1)}" width="${((2*spec.tyreR-72)*S).toFixed(1)}" height="${((spec.tyreH-28)*S).toFixed(1)}" rx="10"/>`;
+  [-spread/2, spread/2].forEach(bx=>{
+    o+=`<line class="armL" stroke-width="5" x1="${X(bx).toFixed(1)}" y1="${Y(spec.pivotY).toFixed(1)}" x2="${X(0).toFixed(1)}" y2="${Y(pipeY).toFixed(1)}"/>`;
+    o+=`<circle class="pin" cx="${X(bx).toFixed(1)}" cy="${Y(spec.pivotY).toFixed(1)}" r="7"/>`;
+  });
+  if(spec.stop.ok){
+    const y=spec.stop.contact.y;
+    const t=(y-spec.pivotY)/Math.max(1, pipeY-spec.pivotY);
+    const z=(spread/2)*(1-t)+14;
+    o+=`<line class="ua" stroke-width="5" x1="${X(-z).toFixed(1)}" y1="${Y(y).toFixed(1)}" x2="${X(z).toFixed(1)}" y2="${Y(y).toFixed(1)}"/>`;
+    o+=`<line class="ua" stroke-width="4" x1="${X(0).toFixed(1)}" y1="${Y(spec.tyreH).toFixed(1)}" x2="${X(0).toFixed(1)}" y2="${Y(y).toFixed(1)}"/>`;
+  }
+  o+=`<circle class="fl" cx="${X(0).toFixed(1)}" cy="${Y(pipeY).toFixed(1)}" r="${(44*S).toFixed(1)}"/>`;
+  o+=`<circle class="rail" cx="${X(0).toFixed(1)}" cy="${Y(pipeY).toFixed(1)}" r="${(PIPE/2*S+1.5).toFixed(1)}"/>`;
+  const dimY=spec.pivotY+36;
+  o+=`<line class="dim" x1="${X(-spread/2)}" y1="${Y(dimY)}" x2="${X(spread/2)}" y2="${Y(dimY)}"/>`;
+  o+=`<text class="t-ink" x="${X(0)}" y="${Y(dimY)-6}" text-anchor="middle">${spread} mm between bushes</text>`;
+  o+=`<text class="t-ink" x="${X(0)}" y="${Y(pipeY+PIPE/2+22)}" text-anchor="middle">pipe in the bore</text>`;
+  o+=`<text x="${X(0)}" y="${Y(-8)}" text-anchor="middle">mag · corners and coil foot · at rest</text>`;
+  const end=$('end');
+  end.setAttribute('viewBox', `0 0 520 ${H.toFixed(0)}`);
+  end.setAttribute('aria-label', 'End view at rest, looking along the pipe, with the wishbone bushes and the pipe above the flat tyre');
+  end.innerHTML=o;
+}
+
+['f','k','p','w','L'].forEach(id=>$(id).addEventListener('input',draw));
+draw();
+</script>
+</body>
+</html>

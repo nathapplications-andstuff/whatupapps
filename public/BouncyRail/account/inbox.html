@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Email inbox</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="account.css">
+<script src="../nav.js" defer></script>
+<script src="../auth.js" defer></script>
+<script src="account.js" defer></script>
+</head>
+<body data-account="inbox">
+<div class="wrap">
+<header>
+  <div class="eyebrow">Account</div>
+  <h1>Email inbox</h1>
+  <p class="lede">Verification links for accounts created on this computer.</p>
+</header>
+<div class="sheet">
+  <p class="note" id="inboxNote">Loading verification links.</p>
+  <ul id="inboxList"></ul>
+  <a class="btn ghost" href="create.html">Create account</a>
+</div>
+</div>
+</body>
+</html>

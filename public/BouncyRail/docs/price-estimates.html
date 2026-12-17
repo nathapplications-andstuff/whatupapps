@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Price estimates</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+<style>
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4; --accent:#e2591b;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47; --accent:#ff7a3d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47; --accent:#ff7a3d; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));
+  padding-bottom:max(64px,env(safe-area-inset-bottom))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(44px,8vw,72px)/.9 var(--display);margin:0}
+h2{font:700 32px/1 var(--display);margin:0}
+.lede{max-width:68ch;margin:0}
+.note{font-size:13px;color:var(--muted);margin:0;max-width:75ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:1px solid var(--line);background:var(--sheet);padding:8px 10px}
+.jump a:hover{border-color:var(--accent);color:var(--accent)}
+.plate{background:var(--sheet);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:10px}
+.figure{font:700 42px/1 var(--display);margin:0;font-variant-numeric:tabular-nums}
+.figure span{display:block;margin-top:4px;font:500 12px/1.3 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+table{border-collapse:collapse;width:100%;font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:600;border-bottom-color:var(--ink)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Flex Rail · Québec · November 2026</div>
+  <h1>Price estimates</h1>
+  <p class="lede">The price on the main page is the make cost plus 40% profit. This page lists the make cost line by line, that profit, and the price. These are estimates, not quotes.</p>
+</header>
+<nav class="jump" aria-label="Rails">
+  <a href="#scroll">Scroll rail</a>
+  <a href="#z-spring">Z-spring</a>
+  <a href="#parabolic">Parabolic leaf</a>
+  <a href="#c-coil">C-coil</a>
+  <a href="#coil">Coil spring</a>
+  <a href="#one-piece">One-piece coil</a>
+  <a href="#conic">Conic coil</a>
+  <a href="#wheel-hub">Wheel-hub</a>
+  <a href="#wishbone">Wishbone</a>
+  <a href="#torsion">Torsion bar</a>
+  <a href="#flex">Flex unit</a>
+</nav>
+<div id="summary"></div>
+<div id="quotes"></div>
+<p class="note">Steel shop labour sits inside the welding lines at $90–110 an hour, from the manufacturing comparison. Composite labour is $45 an hour, the studio default. Profit is 40% of the make cost, rounded to the dollar. The flex unit already carries that markup as its own line, from the studio formula. Your own hours are not in the make cost. The coil rail’s springs sit preloaded: jack the arms down before unbolting a top stop. Proof-test a prototype before anyone rides it.</p>
+<p class="note"><a href="../docs/manufacturing-comparison.html">Manufacturing comparison</a> · <a href="../index.html">Overview</a></p>
+</div>
+<script src="../prices.js"></script>
+<script>
+const money = PriceKit.money;
+
+function cells(row, values, numericFrom) {
+  values.forEach((value, i) => {
+    const td = document.createElement("td");
+    if (i >= numericFrom) td.className = "n";
+    td.textContent = value;
+    row.appendChild(td);
+  });
+  return row;
+}
+
+function split(quote) {
+  if (quote.kind !== "studio") {
+    return {
+      costLow: quote.low, costHigh: quote.high, costMid: quote.mid,
+      profitLow: quote.sellLow - quote.low,
+      profitHigh: quote.sellHigh - quote.high,
+      profitMid: quote.sell - quote.mid
+    };
+  }
+  const markup = quote.lines.find((item) => item.name === "Markup");
+  return {
+    costLow: quote.low - markup.low,
+    costHigh: quote.high - markup.high,
+    costMid: quote.mid - markup.low,
+    profitLow: markup.low,
+    profitHigh: markup.high,
+    profitMid: markup.low
+  };
+}
+
+const summary = document.createElement("section");
+summary.className = "plate";
+const summaryTitle = document.createElement("h2");
+summaryTitle.textContent = "All prices";
+const summaryNote = document.createElement("p");
+summaryNote.className = "note";
+summaryNote.textContent = "Make cost is the sum of the lines before profit. Profit is 40%. Price is what the main page shows.";
+const summaryTable = document.createElement("table");
+const summaryHead = document.createElement("thead");
+const summaryHeadRow = document.createElement("tr");
+["Rail", "Make cost", "Profit, 40%", "Price"].forEach((label, i) => {
+  const th = document.createElement("th");
+  if (i > 0) th.className = "n";
+  th.textContent = label;
+  summaryHeadRow.appendChild(th);
+});
+summaryHead.appendChild(summaryHeadRow);
+const summaryBody = document.createElement("tbody");
+PriceKit.quotes().forEach((quote) => {
+  const part = split(quote);
+  const tr = document.createElement("tr");
+  const name = document.createElement("td");
+  const link = document.createElement("a");
+  link.href = "#" + quote.id;
+  link.textContent = quote.name;
+  name.appendChild(link);
+  tr.appendChild(name);
+  cells(tr, [money(part.costMid), money(part.profitMid), money(quote.sell)], 0);
+  summaryBody.appendChild(tr);
+});
+summaryTable.append(summaryHead, summaryBody);
+summary.append(summaryTitle, summaryNote, summaryTable);
+document.getElementById("summary").appendChild(summary);
+
+const box = document.getElementById("quotes");
+PriceKit.quotes().forEach((quote) => {
+  const part = split(quote);
+  const section = document.createElement("section");
+  section.className = "plate";
+  section.id = quote.id;
+  const title = document.createElement("h2");
+  title.textContent = quote.name;
+  const blurb = document.createElement("p");
+  blurb.className = "note";
+  blurb.textContent = quote.blurb;
+  const figure = document.createElement("p");
+  figure.className = "figure";
+  figure.textContent = money(quote.sell);
+  const caption = document.createElement("span");
+  caption.textContent = quote.caption;
+  figure.appendChild(caption);
+  const range = document.createElement("p");
+  range.className = "note";
+  range.textContent = quote.sellLow === quote.sellHigh
+    ? "Single calculated price " + money(quote.sell) + ". Make cost " + money(part.costMid) + ". " + quote.source
+    : "Price range " + money(quote.sellLow) + "–" + money(quote.sellHigh) + ". The main page uses " + money(quote.sell) + ", the midpoint " + money(quote.mid) + " plus 40%. " + quote.source;
+  const table = document.createElement("table");
+  const head = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  ["Line", "Low", "High", "Why this number"].forEach((label, i) => {
+    const th = document.createElement("th");
+    if (i === 1 || i === 2) th.className = "n";
+    th.textContent = label;
+    headRow.appendChild(th);
+  });
+  head.appendChild(headRow);
+  const body = document.createElement("tbody");
+  quote.lines.forEach((item) => {
+    if (item.name === "Markup") return;
+    const tr = document.createElement("tr");
+    cells(tr, [item.name, money(item.low), money(item.high), item.note], 1);
+    body.appendChild(tr);
+  });
+  [
+    ["Make cost", money(part.costLow), money(part.costHigh), "Sum of the lines above. Midpoint " + money(part.costMid) + "."],
+    ["Profit, 40%", money(part.profitLow), money(part.profitHigh), "40% of the make cost, rounded to the dollar."],
+    ["Price", money(quote.sellLow), money(quote.sellHigh), quote.caption]
+  ].forEach((values) => {
+    const tr = document.createElement("tr");
+    tr.className = "tot";
+    cells(tr, values, 1);
+    body.appendChild(tr);
+  });
+  table.append(head, body);
+  section.append(title, blurb, figure, range, table);
+  box.appendChild(section);
+});
+</script>
+</body>
+</html>

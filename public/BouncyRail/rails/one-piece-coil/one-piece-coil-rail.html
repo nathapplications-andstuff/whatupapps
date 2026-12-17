@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One-Piece Coil Rail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../nav.css">
+<script src="../../nav.js" defer></script>
+<style>
+:root{
+  --bg:#eef0f2; --paper:#f8f9fa; --ink:#1c232b; --dim:#5b6672; --rule:#cfd5db;
+  --steel:#3b4652; --steel2:#a9b3bd; --blue:#2c5a9a; --straw:#b9852a; --bronze:#8a5a3c; --bad:#a3413a; --good:#2f7a4f;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181d; --paper:#1b2027; --ink:#e4e8ec; --dim:#98a3ae; --rule:#2e3640;
+  --steel:#c9d2db; --steel2:#56616d; --blue:#7fa8e0; --straw:#dcae57; --bronze:#c58f6a; --bad:#e08a82; --good:#6cc191; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,60px);font-weight:800;font-stretch:72%;line-height:1}
+h2{font-size:24px;font-weight:750;font-stretch:80%}
+h3{font-size:18px;font-weight:700;font-stretch:85%}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+header{display:grid;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+header p{margin:0;max-width:72ch;color:var(--dim)}
+a{color:inherit}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.kpi{background:var(--paper);padding:12px 14px;display:grid;gap:2px}
+.kpi b{font:700 26px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.kpi span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:6px;display:grid;gap:10px;padding:16px;min-width:0}
+.sheet .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.sheet .head p{margin:0;color:var(--dim);font-size:13.5px}
+.draw{overflow-x:auto}
+.draw svg{display:block;width:100%;height:auto}
+#elev{min-width:640px}
+img{max-width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+td.n{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;counter-increment:s;font-size:14px}
+ol.steps li::before{content:counter(s,decimal-leading-zero);font:700 16px var(--display);color:var(--blue);border:1.5px solid var(--blue);border-radius:4px;display:grid;place-items:center;height:30px}
+ol.steps b{font-weight:600}
+.callout{border-left:3px solid var(--straw);background:color-mix(in srgb,var(--straw) 10%,transparent);padding:10px 12px;font-size:14px}
+.callout b{font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--bronze);margin-right:6px}
+.note{font-size:12.5px;color:var(--dim);margin:0;max-width:85ch}
+.ctrls{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;max-width:620px}
+.ctrls label{font:500 12px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.ctrls output{color:var(--ink);font-weight:600;margin-left:6px}
+.ctrls input{font:14px var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:4px 6px;min-width:0}
+.ctrls input[type=range]{accent-color:var(--blue);padding:0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.readout div{background:var(--bg);padding:8px 12px;display:grid;gap:2px}
+.readout span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.readout b{font:700 20px var(--display);font-stretch:80%;font-variant-numeric:tabular-nums}
+.readout b.warn{color:var(--bad)}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.files a{font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:1px solid var(--rule);padding:8px 10px;background:var(--bg)}
+.files a:hover{border-color:var(--blue);color:var(--blue)}
+svg .s{stroke:var(--steel);fill:none} svg .rail{fill:none;stroke:var(--steel);stroke-width:4;stroke-linecap:round}
+svg .coil{fill:none;stroke:var(--steel);stroke-width:3.2;stroke-linecap:round}
+svg .ld{stroke:var(--blue);fill:none;stroke-dasharray:7 5;stroke-width:2}
+svg .gnd{stroke:var(--dim);stroke-width:1.2}
+svg .foot{fill:var(--steel2);stroke:var(--steel);stroke-width:1}
+svg text{font:500 11px var(--mono);fill:var(--dim)} svg .t-ink{fill:var(--ink)}
+@media (max-width:420px){.ctrls{grid-template-columns:1fr}#elev{min-width:560px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">FR-OP1 · one 5160 bar · coil, rail, coil · no welds</div>
+  <h1>One-Piece Coil Rail</h1>
+  <p>The grind rail and both springs are the same bar. A spring shop winds a Ø34 × 15.6 m length of 5160 into a coil, a straight rail, and a second coil of the opposite hand. The last half turn of each coil, the pigtail, comes in to the coil axis, so the rail leaves the middle of the coil.</p>
+  <p>Two foot bars sit under the bottom turns, and six clamps hold those turns down. The finished bar is not welded, torched, or notched, and the spring has no pins. Wound on a cone, wide at the floor and narrow at the rail, the same bar is the <a href="../conic-coil/conic-coil-rail.html">Conic Coil</a>. The same assembly is in <a href="../../studies/scroll-rail-3d.html?rail=one-piece">Rail 3D</a>.</p>
+  <p>Shop sheets, the same set as the other rails: <a href="drawing.png">drawing</a>, <a href="parts.png">parts</a>, <a href="blueprints.pdf">blueprints</a>, <a href="assembly-steps.pdf">assembly</a>, and the <a href="stl-pack.zip">STL pack</a>.</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>2.6 m</b><span>coil centers · 3.1 m overall</span></div>
+  <div class="kpi"><b>Ø34 × 15.6 m</b><span>one 5160 bar</span></div>
+  <div class="kpi"><b>≈ 18 cm</b><span>travel at 4 kN</span></div>
+  <div class="kpi"><b>21.8 N/mm</b><span>rate at the rail</span></div>
+  <div class="kpi"><b>≈ 17 cm</b><span>pop, estimated</span></div>
+  <div class="kpi"><b>≈ 125 kg</b><span>bar, feet, and clamps</span></div>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Side elevation · try it</h2><p>To scale. Drag the landing. Dashed is the rail at rest.</p></div>
+  <div class="ctrls">
+    <label for="f">Rider force <output id="fo">4.0 kN</output></label>
+    <input id="f" type="range" min="0" max="4" step="0.1" value="4">
+  </div>
+  <div class="draw"><svg id="elev" viewBox="0 0 1000 280" role="img" aria-label="Side elevation of the one-piece coil rail"></svg></div>
+  <div class="readout" id="ro"></div>
+  <p class="note">Each coil is 26.5 N/mm. The two coils together are 53 N/mm at the rail, and the rail itself flexes at 37.1 N/mm. Those two springs in series are 21.8 N/mm, so 4 kN travels 183 mm: 75 mm in the coils and 108 mm of rail sag. Energy is ½ × 4 kN × 183 mm, about 367 J. Pop uses the same energy scale as the other rails, 37 cm at 770 J, which is about 17 cm here.</p>
+</section>
+
+<section class="sheet">
+  <div class="head"><h2>How the landing is split</h2><p>82 kg rider, 4 kN design landing. Drawing FR-OP1-001.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Formula</th><th class="n">At 4 kN</th></tr></thead>
+    <tbody>
+      <tr><td>Coil rate, one end</td><td>Wound Ø500 × 4.5 turns, Ø34 wire</td><td class="n">26.5 N/mm</td></tr>
+      <tr><td>Both coils at the rail</td><td>2 × 26.5, load shared by the two ends</td><td class="n">53 N/mm</td></tr>
+      <tr><td>Rail flex</td><td>Straight span, 2 600 mm between coil centers</td><td class="n">37.1 N/mm</td></tr>
+      <tr><td>Rate at the rail</td><td>1 / (1/53 + 1/37.1)</td><td class="n">21.8 N/mm</td></tr>
+      <tr><td>Coil squeeze</td><td>4 000 / 53</td><td class="n">75 mm</td></tr>
+      <tr><td>Rail sag</td><td>4 000 / 37.1</td><td class="n">108 mm</td></tr>
+      <tr><td>Travel</td><td>75 + 108</td><td class="n">183 mm</td></tr>
+      <tr><td>Energy stored</td><td>½ × 4 kN × 183 mm</td><td class="n">367 J</td></tr>
+      <tr><td>Pop</td><td>37 cm × 367 / 770</td><td class="n">≈ 17 cm</td></tr>
+      <tr><td>Rail bending</td><td>Hardened 5160, yield about 1 400 MPa</td><td class="n">674 MPa</td></tr>
+      <tr><td>Coil shear</td><td>On the Ø34 wire</td><td class="n">71 MPa</td></tr>
+      <tr><td>Coil above solid</td><td>Free height 325 mm, solid 170 mm, squeeze 75 mm</td><td class="n">80 mm</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>5160 only</b>674 MPa at 4 kN is past ordinary bar. The bar is 5160, quenched and tempered to 44–48 HRC. Never weld, torch, or notch it after the spring shop is done. A nick is where it breaks.</div>
+  <div class="callout"><b>Proof test</b>These figures are hand calculations. Hold 150 kg for 10 minutes, then drop 75 kg two hundred times. The rail should stay level within 5 mm. Do that before anyone else rides it.</div>
+</section>
+
+<div class="two">
+  <section class="sheet">
+    <div class="head"><h2>Bill of materials</h2><p>Three part types</p></div>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>Part</th><th class="n">Qty</th><th>Size</th><th>Material</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Coil-rail bar</td><td class="n">1</td><td>Ø34 × 15.6 m, coils Ø500</td><td>5160 Q&amp;T, 44–48 HRC</td></tr>
+        <tr><td>2</td><td>Foot bar</td><td class="n">2</td><td>RHS 80×40×3 × 1 200</td><td>A500, rubber pads</td></tr>
+        <tr><td>3</td><td>Turn clamp</td><td class="n">6</td><td>M10 U-bolt and plate</td><td>Steel, rubber under the bar</td></tr>
+        <tr><td></td><td>Total</td><td class="n"></td><td></td><td>≈ 125 kg</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Order the 5160 as 16 m, or as two 8 m lengths flash-butt welded before it is wound. That weld is the spring shop's, done while the bar is still straight. It is not a weld you add later.</p>
+  </section>
+  <section class="sheet">
+    <div class="head"><h2>Shop sequence</h2><p>From the drawing</p></div>
+    <ol class="steps">
+      <li><span><b>Bar.</b> Order 5160 Ø34 × 16 m, or two 8 m lengths flash-butt welded.</span></li>
+      <li><span><b>Wind coil 1.</b> Heat to about 900 °C and wind Ø500 × 4.5 turns on a mandrel.</span></li>
+      <li><span><b>Pigtail.</b> Close the last half turn in to the axis and send the rail straight out.</span></li>
+      <li><span><b>Rail.</b> Straighten the 2 600 mm between the coils, within 3 mm.</span></li>
+      <li><span><b>Wind coil 2.</b> Opposite hand, same height.</span></li>
+      <li><span><b>Quench and temper.</b> Oil quench, temper to 44–48 HRC, shot-peen the coils.</span></li>
+      <li><span><b>Feet.</b> Bolt a 1 200 mm foot bar under each bottom turn, three clamps each.</span></li>
+      <li><span><b>Coat.</b> Powder coat. Do not galvanize a hardened bar.</span></li>
+      <li><span><b>Proof test.</b> 150 kg for 10 minutes, then 200 drops of 75 kg. Check level within 5 mm.</span></li>
+    </ol>
+  </section>
+</div>
+
+<section class="sheet">
+  <div class="head"><h2>Shop drawing and the ride</h2><p>FR-OP1-001 and FR-OP1-002 · 5 November 2026</p></div>
+  <img src="drawing.png" alt="Shop drawing of the one-piece coil rail: side elevation, plan, coil-end detail, and the design basis">
+  <img src="parts.png" alt="Parts sheet: one coil-rail bar, two foot bars, and six turn clamps">
+  <img src="rider-scene.png" alt="A rider over the one-piece coil rail, coils at each end and the rail about 33 cm high">
+  <img src="rider-bounce.gif" alt="The same rider landing on the one-piece coil rail and coming back up">
+  <p class="note">The <a href="../../docs/price-estimates.html#one-piece">line-by-line make cost</a> matches the drawing's band, $1,400–$2,800, midpoint $2,100. The price with 40% profit is $2,940. The drawing's full price band is $1,960–$3,920. The wait is the spring shop, about 3–6 weeks. The swing-arm coil rail is still the first one to build, because those coils are bought.</p>
+  <div class="files">
+    <a href="drawing.png">Drawing</a>
+    <a href="parts.png">Parts</a>
+    <a href="blueprints.pdf">Blueprints</a>
+    <a href="assembly-steps.pdf">Assembly</a>
+    <a href="stl-pack.zip">STL pack</a>
+    <a href="rider-bounce.gif">Rider GIF</a>
+    <a href="../../studies/scroll-rail-3d.html?rail=one-piece">Rail 3D</a>
+  </div>
+</section>
+</div>
+<script src="./one-piece-calc.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const C=OnePieceCalc;
+
+function coilPath(cx,yTop,sign){
+  const R=C.COIL_MM/2, n=64, y0=20+C.WIRE_MM/2;
+  let d="";
+  for(let i=0;i<=n;i++){
+    const t=i/n, a=t*C.TURNS*Math.PI*2*sign;
+    const pig=Math.max(0,(t-0.9)/0.1), r=R*(1-pig);
+    const x=cx+Math.sin(a)*r, y=y0+(yTop-y0)*t;
+    d+=(i?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1);
+  }
+  return d;
+}
+function railPath(spec){
+  let d="";
+  for(let i=0;i<=32;i++){
+    const u=-1+2*i/32;
+    const y=spec.axisMm+(spec.endAxisMm-spec.axisMm)*u*u;
+    d+=(i?"L":"M")+X(u*C.SPAN_MM/2).toFixed(1)+" "+Y(y).toFixed(1);
+  }
+  return d;
+}
+let X,Y;
+function draw(){
+  const kN=+$("f").value;
+  $("fo").textContent=kN.toFixed(1)+" kN";
+  const spec=C.at(kN*1000), rest=C.at(0);
+  const x0=-C.OVERALL_MM/2-80, x1=C.OVERALL_MM/2+80, y0=-40, y1=460;
+  const W=1000,H=280,sx=W/(x1-x0),sy=H/(y1-y0);
+  X=mm=>(mm-x0)*sx; Y=mm=>H-(mm-y0)*sy;
+  const foot=(cx)=>{
+    const w=80,h=40;
+    return `<rect class="foot" x="${X(cx-w/2).toFixed(1)}" y="${Y(h).toFixed(1)}" width="${(w*sx).toFixed(1)}" height="${(h*sy).toFixed(1)}"/>`;
+  };
+  let o=`<line class="gnd" x1="${X(x0+40)}" y1="${Y(0)}" x2="${X(x1-40)}" y2="${Y(0)}"/>`;
+  o+=foot(-C.SPAN_MM/2)+foot(C.SPAN_MM/2);
+  o+=`<path class="coil" d="${coilPath(-C.SPAN_MM/2,spec.endAxisMm,-1)}"/>`;
+  o+=`<path class="coil" d="${coilPath(C.SPAN_MM/2,spec.endAxisMm,1)}"/>`;
+  o+=`<path class="ld" d="${railPath(rest)}"/>`;
+  o+=`<path class="rail" d="${railPath(spec)}"/>`;
+  o+=`<text class="t-ink" x="${X(0)}" y="${Y(spec.topMm)+16}" text-anchor="middle">rail top ${Math.round(spec.topMm/10)} cm</text>`;
+  o+=`<text x="${X(0)}" y="18" text-anchor="middle">${C.SPAN_MM} mm coil centers</text>`;
+  const elev=$("elev");
+  elev.innerHTML=o;
+  elev.setAttribute("aria-label",`Side elevation, rail travel ${Math.round(spec.travelMm)} millimetres, bending stress ${Math.round(spec.bendMPa)} megapascals`);
+  const cells=[
+    ["Travel",Math.round(spec.travelMm)+" mm"],
+    ["Coil squeeze",Math.round(spec.coilMm)+" mm"],
+    ["Rail sag",Math.round(spec.railMm)+" mm"],
+    ["Rate",spec.rate.toFixed(1)+" N/mm"],
+    ["Energy",Math.round(spec.energyJ)+" J"],
+    ["Pop",spec.popCm.toFixed(1)+" cm"],
+    ["Bending",Math.round(spec.bendMPa)+" MPa"],
+    ["Above solid",Math.round(spec.aboveSolidMm)+" mm"]
+  ];
+  $("ro").innerHTML=cells.map(([name,value])=>{
+    const warn=name==="Above solid"&&spec.bind?" warn":"";
+    return `<div><span>${name}</span><b class="${warn.trim()}">${value}</b></div>`;
+  }).join("");
+}
+['f'].forEach(id=>$(id).addEventListener('input',draw));
+draw();
+</script>
+</body>
+</html>

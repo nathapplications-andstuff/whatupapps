@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Place the rail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../nav.css">
+<script src="../nav.js" defer></script>
+<style>
+:root{
+  --bg:#eef1f3; --sheet:#f8fafb; --ink:#14202b; --muted:#56636f; --line:#c3ccd4; --accent:#e2591b;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47; --accent:#ff7a3d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --sheet:#172029; --ink:#e3e9ee; --muted:#93a1ad; --line:#2f3b47; --accent:#ff7a3d; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));
+  padding-bottom:max(48px,env(safe-area-inset-bottom))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(40px,8vw,68px)/.9 var(--display);margin:0}
+h2{font:700 26px/1 var(--display);margin:0}
+.lede,.note{margin:0;max-width:70ch}
+.note{font-size:13px;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;background:var(--sheet);border:1px solid var(--line);padding:12px}
+label{display:flex;flex-direction:column;gap:4px;font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+input[type=text],input[type=range]{font:14px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:8px}
+input[type=range]{padding:0;accent-color:var(--accent);min-width:160px}
+button,.btn{font:500 13px/1 var(--mono);background:var(--accent);color:#fff;border:1px solid var(--accent);padding:10px 12px;cursor:pointer;text-decoration:none}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink)}
+button.ghost:hover,.btn.ghost:hover{color:var(--accent)}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:800px){.maps{grid-template-columns:1fr}}
+.map-card{background:var(--sheet);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.map-card h2{padding:10px 12px 0}
+#railMap{height:460px;background:var(--bg)}
+#gmap{width:100%;height:460px;border:0;display:block}
+.leaflet-container{font:14px var(--body);background:var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Flex Rail · where it goes</div>
+  <h1>Place the rail</h1>
+  <p class="lede">Google Maps shows the spot. The line you drew in Flex Rail Studio is drawn to scale beside it. Search, use your location, or click the rail map to drop the start, then turn the heading.</p>
+</header>
+<form class="tools" id="searchForm">
+  <label>Place or coordinates
+    <input id="placeQ" type="text" name="q" placeholder="park name, or 45.50, -73.57" autocomplete="off">
+  </label>
+  <button type="submit" id="find">Search</button>
+  <button type="button" class="ghost" id="locate">Use my location</button>
+  <label>Heading <output id="headingOut">0°</output>
+    <input id="heading" type="range" min="0" max="359" value="0">
+  </label>
+  <a class="btn ghost" id="openGoogle" href="https://www.google.com/maps/search/?api=1&query=45.501700,-73.567300" target="_blank" rel="noopener">Open in Google Maps</a>
+  <a class="btn ghost" href="../flex/flex-rail-studio.html">Flex Rail Studio</a>
+</form>
+<p class="note" id="mapStatus" role="status">Montréal, until you pick a spot. Draw a line in the studio to see your rail here.</p>
+<div class="maps">
+  <section class="map-card" aria-labelledby="rail-map-title">
+    <h2 id="rail-map-title">Studio rail</h2>
+    <div id="railMap"></div>
+  </section>
+  <section class="map-card" aria-labelledby="google-map-title">
+    <h2 id="google-map-title">Google Maps</h2>
+    <iframe id="gmap" title="Google Maps" src="https://maps.google.com/maps?q=45.501700,-73.567300&z=18&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </section>
+</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../rails.js"></script>
+<script src="place.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const store = {
+  get: (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } },
+  set: (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} },
+  remove: (key) => { try { localStorage.removeItem(key); } catch (e) {} }
+};
+const savedPlace = PlaceKit.loadPlace(store);
+let origin = {
+  lat: savedPlace ? savedPlace.lat : PlaceKit.DEFAULT_ORIGIN.lat,
+  lng: savedPlace ? savedPlace.lng : PlaceKit.DEFAULT_ORIGIN.lng
+};
+let heading = savedPlace ? savedPlace.heading : 0;
+$("heading").value = String(heading);
+let map = null;
+let layer = null;
+
+function plan() {
+  return PlaceKit.studioPlan(RailKit.loadStudio());
+}
+
+function paintReadout() {
+  $("headingOut").textContent = Math.round(heading) + "°";
+  const line = plan();
+  const where = origin.lat.toFixed(5) + ", " + origin.lng.toFixed(5);
+  if (!line) {
+    $("mapStatus").innerHTML = "No studio line yet. <a href=\"../flex/flex-rail-studio.html\">Draw one in Flex Rail Studio</a>. The pin is " + where + ".";
+    return;
+  }
+  const rise = Math.max(...line.map((p) => p.y)) - Math.min(...line.map((p) => p.y));
+  const saved = RailKit.loadStudio();
+  const kind = saved && saved.kind ? saved.kind : "flex";
+  $("mapStatus").textContent = "Studio line · " + kind + " · " + PlaceKit.pathLength(line).toFixed(1) + " m on the ground · rise " + rise.toFixed(1) + " m · " + where + ". Heading 0 points the studio +x axis north.";
+}
+
+function syncGoogle() {
+  const zoom = map ? map.getZoom() : PlaceKit.DEFAULT_ORIGIN.zoom;
+  $("gmap").src = PlaceKit.googleEmbed(origin.lat, origin.lng, zoom);
+  const link = $("openGoogle");
+  link.href = PlaceKit.googleLink(origin.lat, origin.lng);
+}
+
+function draw(fit) {
+  paintReadout();
+  PlaceKit.savePlace(store, { lat: origin.lat, lng: origin.lng, heading });
+  syncGoogle();
+  if (!map) return;
+  if (layer) {
+    map.removeLayer(layer);
+    layer = null;
+  }
+  const line = plan();
+  const start = L.marker([origin.lat, origin.lng]);
+  if (!line) {
+    layer = L.layerGroup([start]).addTo(map);
+    if (fit) map.setView([origin.lat, origin.lng], 16);
+    return;
+  }
+  const placed = PlaceKit.placeRail(line, origin, heading);
+  const poly = L.polyline(placed.map((p) => [p.lat, p.lng]), { color: "#e2591b", weight: 6 });
+  layer = L.layerGroup([poly, start]).addTo(map);
+  if (fit) map.fitBounds(poly.getBounds(), { padding: [28, 28], maxZoom: 19 });
+}
+
+function bootMap() {
+  if (!window.L) {
+    $("mapStatus").textContent = "The rail map did not load. Google Maps still shows the pin.";
+    syncGoogle();
+    return;
+  }
+  map = L.map("railMap").setView([origin.lat, origin.lng], 16);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(map);
+  map.on("click", (event) => {
+    origin = { lat: event.latlng.lat, lng: event.latlng.lng };
+    draw(false);
+  });
+  draw(true);
+}
+
+$("searchForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const typed = PlaceKit.parseLatLng($("placeQ").value);
+  if (typed) {
+    origin = typed;
+    draw(true);
+    return;
+  }
+  const q = $("placeQ").value.trim();
+  if (!q) return;
+  $("mapStatus").textContent = "Searching…";
+  try {
+    const res = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q), {
+      headers: { Accept: "application/json" }
+    });
+    const data = await res.json();
+    if (!data.length) {
+      $("mapStatus").textContent = "No place matched that. Try coordinates, like 45.50, -73.57.";
+      return;
+    }
+    origin = { lat: +data[0].lat, lng: +data[0].lon };
+    draw(true);
+  } catch (e) {
+    $("mapStatus").textContent = "Search failed. You can still type coordinates, like 45.50, -73.57.";
+  }
+});
+$("locate").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    $("mapStatus").textContent = "This browser has no location service. Type coordinates instead.";
+    return;
+  }
+  $("mapStatus").textContent = "Finding your location…";
+  navigator.geolocation.getCurrentPosition((pos) => {
+    origin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    draw(true);
+  }, () => {
+    $("mapStatus").textContent = "Location was blocked. Type a place or coordinates.";
+  }, { enableHighAccuracy: true, timeout: 10000 });
+});
+$("heading").addEventListener("input", () => {
+  heading = +$("heading").value;
+  draw(false);
+});
+bootMap();
+</script>
+</body>
+</html>
