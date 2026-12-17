@@ -87,7 +87,19 @@ Self-contained HTML (embedded GLB + JPEG texture; Three.js from CDN) ships from 
 
 Store capsule/hero art is cropped from the scan texture under [`public/media/wooden-park-scan/`](public/media/wooden-park-scan/).
 
+### PhingPhong on Pages
+
+Two-phone motion ping-pong (PeerJS + QR + DeviceMotion) ships from [`public/PhingPhong/`](public/PhingPhong/) → **`/PhingPhong/`** on the same Pages deploy.
+
+| URL | Notes |
+|-----|--------|
+| https://nathapplications-andstuff.github.io/whatupapps/PhingPhong/ | Live once this branch is on `master` |
+| https://whatupapps.com/PhingPhong/ | Same path after DNS points at Pages |
+
+Needs HTTPS (for sensors) and CDN egress for PeerJS / QRCode. Store art under [`public/media/phing-phong/`](public/media/phing-phong/).
+
 ## Add an app to the catalog
+
 
 1. Prefer keeping large app sources in their own folder; for apps hosted on this Pages site, also place static files under `public/<AppPath>/` (see Bouncy Rail).
 2. Add `apps/<slug>.json` using `apps/bouncy-rail.json` as a template.
@@ -113,3 +125,4 @@ List **only real apps you own**. Never invent placeholder / “coming soon” ti
 - **Bouncy Rail** — featured + carousel — play URL `https://whatupapps.com/BouncyRail` (static files in `public/BouncyRail/`; source `Documents\bouncy rail`)
 - **Slip This Punch** — featured + carousel — play URL `https://slipthispunch.com/`
 - **Wooden park scan** — featured + carousel — play URL `https://whatupapps.com/WoodenParkScan` (static files in `public/WoodenParkScan/`)
+- **PhingPhong** — featured + carousel — play URL `https://whatupapps.com/PhingPhong` (static files in `public/PhingPhong/`)

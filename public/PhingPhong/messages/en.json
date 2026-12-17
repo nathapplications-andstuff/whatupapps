@@ -1,0 +1,13 @@
+{
+  "title": "PhingPhong",
+  "lang": "Language",
+  "openQrCaption": "1) User 1: scan to open the game",
+  "idleHint": "2) Then tap Host. Friend scans the next QR.",
+  "host": "Host Game",
+  "howto": "Help",
+  "hostQrCaption": "3) User 2: scan to join",
+  "waitingOpponent": "Waiting for friend…",
+  "waitingLobby": "Starting lobby…",
+  "joining": "Joining…",
+  "debugZone": "show predicted zone (debug)"
+}

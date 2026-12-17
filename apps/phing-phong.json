@@ -1,0 +1,23 @@
+{
+  "slug": "phing-phong",
+  "title": "PhingPhong",
+  "tagline": "Swing phones. Feel the buzz.",
+  "description": "Two-phone table tennis over QR and PeerJS. Host on one phone, friend scans to join, then swing like a paddle — haptic buzz guides your aim as the ball flies in. English, Français, and Español on the home screen. Needs HTTPS and motion sensors.",
+  "status": "live",
+  "urls": {
+    "play": "https://whatupapps.com/PhingPhong"
+  },
+  "media": {
+    "capsule": "/media/phing-phong/capsule.png",
+    "hero": "/media/phing-phong/hero.png",
+    "logo": "/media/phing-phong/logo.svg",
+    "screenshots": [
+      "/media/phing-phong/shot-1.png",
+      "/media/phing-phong/shot-2.png"
+    ]
+  },
+  "tags": ["sports", "multiplayer", "mobile"],
+  "featured": true,
+  "carouselOrder": 4,
+  "releasedAt": "2026-07-19"
+}

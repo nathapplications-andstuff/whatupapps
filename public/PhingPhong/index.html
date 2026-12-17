@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>PhingPhong</title>
+<meta name="theme-color" content="#6750A4">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin:0; height:100%; background:#1C1B1F; color:#FFFBFE;
+    font-family: system-ui, -apple-system, Roboto, sans-serif;
+    overscroll-behavior: none; user-select: none;
+  }
+  #app { display:flex; flex-direction:column; align-items:center; justify-content:center;
+         min-height:100vh; padding:24px; text-align:center; gap:8px; }
+  h1 { font-size: 28px; font-weight:600; margin: 0 0 8px; letter-spacing: 0.5px; }
+  .score { font-size:56px; font-weight:500; margin: 8px 0; }
+  .state { font-size:14px; color:#CAC4D0; letter-spacing:1px; text-transform:uppercase; margin-bottom:24px; }
+  button {
+    background:#6750A4; color:#FFFBFE; border:none; border-radius:24px;
+    padding:16px 36px; font-size:16px; margin:6px; min-width:220px;
+  }
+  button.outline { background:transparent; border:1px solid #938F99; color:#D0BCFF; }
+  button:active { filter: brightness(1.2); }
+  input {
+    background:#2B2930; border:1px solid #938F99; color:#FFFBFE; border-radius:12px;
+    padding:14px; font-size:16px; min-width:220px; text-align:center; margin:6px;
+  }
+  .hint { font-size:14px; color:#CAC4D0; margin-top:24px; max-width:280px; line-height:1.4; }
+  .id-box { background:#2B2930; border-radius:12px; padding:14px 20px; font-size:22px;
+             letter-spacing:2px; margin: 12px 0; font-weight:600; color:#D0BCFF; }
+  .small { font-size:12px; color:#938F99; margin-top:4px; }
+  #radar { border-radius:16px; background:#2B2930; margin-top:16px; }
+  .toggle-row { display:flex; align-items:center; gap:8px; margin-top:16px; font-size:13px; color:#938F99; }
+  .qr-wrap {
+    margin: 16px auto 0; padding: 12px; background: #FFFBFE; border-radius: 12px;
+    width: fit-content; line-height: 0;
+  }
+  .qr-wrap img, .qr-wrap canvas { display: block; }
+  .qr-caption { font-size: 12px; color: #938F99; margin-top: 8px; max-width: 260px; }
+  .url-line {
+    font-size: 11px; color: #D0BCFF; word-break: break-all; max-width: 280px; margin: 6px auto 0;
+  }
+  #lan-ip { min-width: 200px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1 data-i18n="title">PhingPhong</h1>
+  <label class="small" style="display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:8px">
+    <span data-i18n="lang">Language</span>
+    <select id="lang-select" aria-label="Language" style="background:#2B2930;color:#FFFBFE;border:1px solid #938F99;border-radius:8px;padding:6px 10px">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+    </select>
+  </label>
+
+  <div id="screen-idle">
+    <div class="qr-caption" data-i18n="openQrCaption">1) User 1: scan to open the game</div>
+    <div class="qr-wrap"><div id="qr-open"></div></div>
+    <div class="hint" data-i18n="idleHint">2) Then tap Host. Friend scans the next QR.</div>
+    <button id="btn-host" data-i18n="host">Host Game</button>
+    <p class="small" style="margin-top:20px"><a href="howto.html" style="color:#D0BCFF" data-i18n="howto">Help</a></p>
+  </div>
+
+  <div id="screen-hosting" style="display:none">
+    <div class="qr-caption" data-i18n="hostQrCaption">3) User 2: scan to join</div>
+    <div class="qr-wrap"><div id="qr-join"></div></div>
+    <div class="small" id="host-status" data-i18n="waitingOpponent" style="margin-top:12px">Waiting for friend…</div>
+  </div>
+
+  <div id="screen-joining" style="display:none">
+    <div class="hint" data-i18n="joining">Joining…</div>
+    <div class="small" id="join-status"></div>
+  </div>
+
+  <div id="screen-game" style="display:none">
+    <div class="score" id="score">0 : 0</div>
+    <div class="state" id="state-label">MY_SERVE</div>
+    <canvas id="radar" width="180" height="180"></canvas>
+    <div class="hint" id="game-hint">Swing your phone like a paddle when it's your turn.</div>
+    <div class="small" id="sensor-status">Sensors: checking…</div>
+    <div class="small" id="wake-status"></div>
+    <div class="toggle-row"><input type="checkbox" id="debug-toggle"> <span data-i18n="debugZone">show predicted zone (debug)</span></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="game-rules.js"></script>
+<script>
+// ---------- i18n (en / fr / es) ----------
+const I18n = {
+  locale: localStorage.getItem('pp_lang') || (navigator.language || 'en').slice(0, 2),
+  messages: null,
+  t(key) { return (this.messages && this.messages[key]) || key; },
+  async load(locale) {
+    const supported = ['en', 'fr', 'es'];
+    const lang = supported.includes(locale) ? locale : 'en';
+    const res = await fetch(`messages/${lang}.json`);
+    this.messages = await res.json();
+    this.locale = lang;
+    localStorage.setItem('pp_lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach((node) => {
+      node.textContent = this.t(node.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+      node.placeholder = this.t(node.getAttribute('data-i18n-placeholder'));
+    });
+    const sel = document.getElementById('lang-select');
+    if (sel) sel.value = lang;
+  },
+};
+
+// ================= physics.js =================
+// Deterministic projectile simulation. Both phones run this from the SAME
+// swing event, so they agree on ball state without streaming positions.
+//
+// Coordinate frame (sender's frame at moment of the swing):
+//   x: left(-) / right(+)
+//   y: down(0) / up(+)   -- table height = 0
+//   z: 0 (sender) -> TABLE_LENGTH (receiver)
+
+const PhysicsConfig = {
+  GRAVITY: 9.8,
+  TABLE_LENGTH: 2.7,
+  BOUNCE_DAMPING: 0.75,
+  NET_HEIGHT: 0.15,
+};
+
+class BallSimulator {
+  constructor(swing, serveHeight = 0.3) {
+    this.swing = swing;
+    this.serveHeight = serveHeight;
+  }
+
+  stateAt(t) {
+    let vy = this.swing.vy;
+    let y = this.serveHeight;
+    let bounced = false;
+    let elapsed = 0;
+    const dt = 0.005;
+
+    while (elapsed < t) {
+      const step = Math.min(dt, t - elapsed);
+      vy -= PhysicsConfig.GRAVITY * step;
+      y += vy * step;
+      if (y <= 0 && !bounced) {
+        y = 0;
+        vy = -vy * PhysicsConfig.BOUNCE_DAMPING;
+        bounced = true;
+      }
+      elapsed += step;
+    }
+
+    const x = this.swing.vx * t + this._spinDrift(t);
+    const z = this.swing.vz * t;
+    return { elapsedS: t, x, y: Math.max(y, 0), z, hasBounced: bounced };
+  }
+
+  _spinDrift(t) {
+    return 0.5 * this.swing.spin * t * t;
+  }
+
+  timeToArrival() {
+    if (this.swing.vz <= 0) return Infinity;
+    return PhysicsConfig.TABLE_LENGTH / this.swing.vz;
+  }
+
+  predictedIntercept() {
+    const t = this.timeToArrival();
+    const s = this.stateAt(t);
+    return { x: s.x, y: s.y };
+  }
+}
+
+// ================= app.js =================
+const el = (id) => document.getElementById(id);
+const screens = {
+  idle: el('screen-idle'),
+  hosting: el('screen-hosting'),
+  joining: el('screen-joining'),
+  game: el('screen-game'),
+};
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.style.display = 'none');
+  screens[name].style.display = 'block';
+}
+
+// ---------- Audio (synthesized, no files needed) ----------
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function unlockAudio() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function tone(freq, duration, type = 'sine', gainPeak = 0.25) {
+  unlockAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, audioCtx.currentTime);
+  gain.gain.linearRampToValueAtTime(gainPeak, audioCtx.currentTime + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration + 0.02);
+}
+const Sound = {
+  paddleHit: () => tone(520, 0.08, 'triangle', 0.3),
+  tableBounce: () => tone(300, 0.12, 'square', 0.2),
+  miss: () => tone(140, 0.35, 'sawtooth', 0.25),
+};
+
+// ---------- Haptics (Vibration API: duration-based, no amplitude control on web) ----------
+function buzzForError(error) {
+  if (!navigator.vibrate) return; // iOS Safari has no Vibration API
+  if (error < 0.15) return; // dead zone: on target, no buzz
+  const clamped = Math.min(error, 1.5) / 1.5; // 0..1
+  const duration = Math.round(30 + clamped * 90); // 30-120ms
+  navigator.vibrate(duration);
+}
+
+// ---------- Sensor permission (must be from a tap on iOS) ----------
+async function requestSensorPermission() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+      await DeviceMotionEvent.requestPermission();
+    }
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
+      await DeviceOrientationEvent.requestPermission();
+    }
+  } catch (e) {
+    console.warn('Sensor permission denied or unsupported', e);
+  }
+}
+
+// Keep screen awake — browsers freeze sensors when the phone locks
+let wakeLock = null;
+async function requestWakeLock() {
+  const status = el('wake-status');
+  if (!('wakeLock' in navigator)) {
+    if (status) status.textContent = 'Keep screen on (lock stops the web game).';
+    return;
+  }
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    if (status) status.textContent = 'Screen stays on while you play.';
+  } catch (_) {
+    if (status) status.textContent = 'Turn off auto-lock while playing.';
+  }
+}
+async function releaseWakeLock() {
+  try { await wakeLock?.release(); } catch (_) {}
+  wakeLock = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && gameplayStarted) requestWakeLock();
+});
+
+// ---------- Swing detection (motion only) ----------
+const SWING_THRESHOLD = 12;
+const COOLDOWN_MS = 400;
+const VELOCITY_SCALE = 0.35;
+let lastGyroZ = 0;
+let cooldownUntil = 0;
+let onSwingCallback = null;
+// Native Android bridge (WebView) — also used when screen is off via foreground sensors
+window.__nativeSwing = function (vx, vy, vz, spin) {
+  if (onSwingCallback) onSwingCallback(vx, vy, vz, spin);
+};
+
+function handleMotion(event) {
+  const rate = event.rotationRate;
+  if (rate && rate.gamma != null) lastGyroZ = rate.gamma;
+
+  const a = event.acceleration && event.acceleration.x != null
+    ? event.acceleration
+    : event.accelerationIncludingGravity;
+  if (!a || a.x == null) return;
+
+  const magnitude = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+  const now = Date.now();
+
+  if (magnitude > SWING_THRESHOLD && now > cooldownUntil) {
+    cooldownUntil = now + COOLDOWN_MS;
+    const vz = clamp(magnitude * VELOCITY_SCALE, 2, 12);
+    const vx = clamp(a.x * VELOCITY_SCALE * 0.6, -4, 4);
+    const vy = clamp(a.y * VELOCITY_SCALE * 0.5 + 1.5, 0.5, 5);
+    const spin = clamp(lastGyroZ / 6, -1, 1);
+    if (onSwingCallback) onSwingCallback(vx, vy, vz, spin);
+  }
+}
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ---------- Orientation tracking (for haptic aim comparison) ----------
+let currentTiltX = 0; // left/right aim, roughly -1..1
+let currentTiltY = 0; // up/down aim, roughly -1..1
+
+function handleOrientation(event) {
+  if (event.beta == null || event.gamma == null) return;
+  currentTiltY = clamp(event.beta / 45, -1, 1);
+  currentTiltX = clamp(event.gamma / 45, -1, 1);
+}
+
+// ---------- Radar debug view ----------
+const radarCanvas = el('radar');
+const radarCtx = radarCanvas.getContext('2d');
+let debugTarget = null; // {x, y} normalized -1..1, null when no ball in flight
+
+function drawRadar() {
+  const w = radarCanvas.width, h = radarCanvas.height;
+  radarCtx.clearRect(0, 0, w, h);
+  radarCtx.strokeStyle = '#49454F';
+  radarCtx.strokeRect(4, 4, w - 8, h - 8);
+
+  const cx = w / 2, cy = h / 2;
+  const px = cx + currentTiltX * (w / 2 - 20);
+  const py = cy + currentTiltY * (h / 2 - 20);
+  radarCtx.fillStyle = '#D0BCFF';
+  radarCtx.beginPath();
+  radarCtx.arc(px, py, 8, 0, Math.PI * 2);
+  radarCtx.fill();
+
+  if (debugTarget && el('debug-toggle').checked) {
+    const tx = cx + debugTarget.x * (w / 2 - 20);
+    const ty = cy + debugTarget.y * (h / 2 - 20);
+    radarCtx.fillStyle = '#FF7A7A';
+    radarCtx.beginPath();
+    radarCtx.arc(tx, ty, 6, 0, Math.PI * 2);
+    radarCtx.fill();
+  }
+  requestAnimationFrame(drawRadar);
+}
+drawRadar();
+
+// ---------- Game state ----------
+const State = GameRules.State;
+let state = null;
+let myScore = 0, opponentScore = 0;
+let rallyCount = 0;
+let conn = null;
+let isHost = false;
+let guidanceTimer = null;
+let missTimer = null;
+let pendingIncoming = null; // { startTime, arrivalMs, normX, normY }
+
+const halfWidth = 0.8;
+const fullHeight = 1.2;
+
+function setState(s) {
+  state = s;
+  el('state-label').textContent = s;
+  const hint = el('game-hint');
+  if (s === State.MY_SERVE) hint.textContent = "Your serve — swing to start the rally.";
+  else if (s === State.BALL_IN_FLIGHT_MINE) hint.textContent = "Ball's on the way to your opponent…";
+  else if (s === State.WAITING_OPPONENT_SERVE) hint.textContent = "Waiting for opponent to serve.";
+  else if (s === State.BALL_IN_FLIGHT_THEIRS) hint.textContent = "Incoming! Feel for the buzz and swing.";
+}
+
+function updateScore() {
+  el('score').textContent = `${myScore} : ${opponentScore}`;
+}
+
+function send(type, body) {
+  if (conn && conn.open) conn.send({ type, ...body });
+}
+
+function clearMissTimer() {
+  if (missTimer) { clearTimeout(missTimer); missTimer = null; }
+}
+
+function resolveMiss() {
+  if (state !== State.BALL_IN_FLIGHT_THEIRS) return;
+  stopGuidance();
+  clearMissTimer();
+  pendingIncoming = null;
+  debugTarget = null;
+  Sound.miss();
+  send('MISS_ACK', {});
+  opponentScore++;
+  updateScore();
+  setState(State.WAITING_OPPONENT_SERVE);
+}
+
+function commitSwing(vx, vy, vz, spin) {
+  rallyCount++;
+  const swing = { t: Date.now(), vx, vy, vz, spin, rally: rallyCount };
+  send('SWING', swing);
+  Sound.paddleHit();
+  stopGuidance();
+  clearMissTimer();
+  pendingIncoming = null;
+  debugTarget = null;
+  setState(State.BALL_IN_FLIGHT_MINE);
+}
+
+function onMySwing(vx, vy, vz, spin) {
+  if (!GameRules.canSwing(state)) return;
+
+  if (state === State.BALL_IN_FLIGHT_THEIRS) {
+    if (!pendingIncoming) return;
+    const elapsedMs = Date.now() - pendingIncoming.startTime;
+    const aimError = Math.hypot(
+      currentTiltX - pendingIncoming.normX,
+      currentTiltY - pendingIncoming.normY
+    );
+    const result = GameRules.evaluateReturn({
+      aimError,
+      elapsedMs,
+      arrivalMs: pendingIncoming.arrivalMs,
+    });
+    if (!result.hit) {
+      resolveMiss();
+      return;
+    }
+  }
+
+  commitSwing(vx, vy, vz, spin);
+}
+
+function onOpponentSwing(swing) {
+  setState(State.BALL_IN_FLIGHT_THEIRS);
+  const sim = new BallSimulator(swing);
+  const arrivalS = sim.timeToArrival();
+  const target = sim.predictedIntercept();
+  const normX = clamp(target.x / halfWidth, -1, 1);
+  const normY = clamp(target.y / fullHeight, -1, 1);
+  debugTarget = { x: normX, y: normY };
+
+  const arrivalMs = Math.min(arrivalS * 1000, 5000);
+  const startTime = Date.now();
+  pendingIncoming = { startTime, arrivalMs, normX, normY };
+
+  stopGuidance();
+  clearMissTimer();
+  guidanceTimer = setInterval(() => {
+    const elapsed = Date.now() - startTime;
+    if (elapsed >= arrivalMs) {
+      stopGuidance();
+      return;
+    }
+    const error = Math.hypot(currentTiltX - normX, currentTiltY - normY);
+    buzzForError(error);
+  }, 80);
+
+  missTimer = setTimeout(() => resolveMiss(), arrivalMs + GameRules.Defaults.LATE_GRACE_MS);
+}
+
+function stopGuidance() {
+  if (guidanceTimer) { clearInterval(guidanceTimer); guidanceTimer = null; }
+}
+
+function handleIncoming(msg) {
+  switch (msg.type) {
+    case 'CLOCK_PING':
+      send('CLOCK_PONG', { origin: msg.origin, recv: Date.now() });
+      break;
+    case 'CLOCK_PONG':
+      break;
+    case 'SWING':
+      onOpponentSwing(msg);
+      break;
+    case 'MISS_ACK':
+      myScore++;
+      updateScore();
+      Sound.tableBounce();
+      stopGuidance();
+      clearMissTimer();
+      pendingIncoming = null;
+      debugTarget = null;
+      setState(State.MY_SERVE);
+      break;
+  }
+}
+
+let gameplayStarted = false;
+
+function updateSensorStatus() {
+  const status = el('sensor-status');
+  if (!status) return;
+  if (!window.isSecureContext) {
+    status.textContent = 'Need HTTPS for swings — open via the QR (https).';
+  } else {
+    status.textContent = 'Swing to play.';
+  }
+}
+
+function startGameplay() {
+  if (gameplayStarted) return;
+  gameplayStarted = true;
+  unlockAudio();
+  showScreen('game');
+  updateSensorStatus();
+  requestWakeLock();
+  window.addEventListener('devicemotion', handleMotion);
+  window.addEventListener('deviceorientation', handleOrientation);
+  onSwingCallback = onMySwing;
+  setState(isHost ? State.MY_SERVE : State.WAITING_OPPONENT_SERVE);
+}
+
+// ---------- Networking (PeerJS: WebRTC data channel, public broker for signaling) ----------
+function randomCode() {
+  return 'pp' + Math.floor(1000 + Math.random() * 9000);
+}
+
+async function beginSession() {
+  await requestSensorPermission();
+  send('CLOCK_PING', { origin: Date.now() });
+  startGameplay();
+}
+
+function wireConnection(c) {
+  conn = c;
+  // PeerJS often fires 'connection' after DataConnection is already open —
+  // if we only listen for 'open', gameplay never starts.
+  if (c.open) {
+    beginSession();
+  } else {
+    c.on('open', () => beginSession());
+  }
+  c.on('data', handleIncoming);
+  c.on('close', () => {
+    gameplayStarted = false;
+    releaseWakeLock();
+    stopGuidance();
+    clearMissTimer();
+    pendingIncoming = null;
+    onSwingCallback = null;
+    window.removeEventListener('devicemotion', handleMotion);
+    window.removeEventListener('deviceorientation', handleOrientation);
+    showScreen('idle');
+    refreshOpenQr();
+  });
+  c.on('error', (err) => {
+    console.warn('Connection error', err);
+  });
+}
+
+// ---------- QR: (1) open game  (2) host invite for friend ----------
+function isLoopbackHost(hostname) {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
+function getPublicOrigin() {
+  // On a phone already: use current URL. On PC: LAN HTTPS for the open QR.
+  if (!isLoopbackHost(location.hostname)) return location.origin;
+  return 'https://192.168.0.160:3000';
+}
+
+function paintQr(container, text, size) {
+  if (!text || typeof QRCode === 'undefined' || !container) return;
+  container.innerHTML = '';
+  new QRCode(container, {
+    text,
+    width: size || 200,
+    height: size || 200,
+    colorDark: '#1C1B1F',
+    colorLight: '#FFFBFE',
+    correctLevel: QRCode.CorrectLevel.M,
+  });
+}
+
+function refreshOpenQr() {
+  const { gameUrl } = GameRules.buildShareUrls(getPublicOrigin(), null);
+  paintQr(el('qr-open'), gameUrl, 200);
+}
+
+function showJoinQr(code) {
+  const { joinUrl } = GameRules.buildShareUrls(getPublicOrigin(), code);
+  if (!joinUrl) return;
+  paintQr(el('qr-join'), joinUrl, 240);
+}
+
+async function startJoin(code) {
+  const normalized = GameRules.normalizeJoinCode(code) || String(code || '').trim().toLowerCase();
+  if (!normalized) return;
+  unlockAudio();
+  await requestSensorPermission();
+  isHost = false;
+  gameplayStarted = false;
+  showScreen('joining');
+  el('join-status').textContent = I18n.t('joining');
+  const peer = new Peer(undefined, { debug: 1 });
+  peer.on('open', () => {
+    const c = peer.connect(normalized, { reliable: true });
+    c.on('open', () => { el('join-status').textContent = 'Connected!'; });
+    wireConnection(c);
+  });
+  peer.on('error', (err) => {
+    el('join-status').textContent = 'Join failed — rescan host QR. (' + err.type + ')';
+  });
+}
+
+el('btn-host').addEventListener('click', async () => {
+  unlockAudio();
+  await requestSensorPermission();
+  isHost = true;
+  gameplayStarted = false;
+  const code = randomCode();
+  const peer = new Peer(code, { debug: 1 });
+  showScreen('hosting');
+  el('host-status').textContent = I18n.t('waitingLobby');
+  showJoinQr(code);
+  peer.on('open', () => {
+    el('host-status').textContent = I18n.t('waitingOpponent');
+    showJoinQr(code);
+  });
+  peer.on('connection', (c) => {
+    el('host-status').textContent = 'Connected!';
+    wireConnection(c);
+  });
+  peer.on('error', (err) => {
+    el('host-status').textContent = 'Error: ' + err.type + ' — tap Host again.';
+  });
+});
+
+(async function initShareUi() {
+  await I18n.load(I18n.locale);
+  el('lang-select').addEventListener('change', (e) => I18n.load(e.target.value));
+  refreshOpenQr();
+
+  const fromQr = GameRules.parseJoinCodeFromLocation
+    ? GameRules.parseJoinCodeFromLocation(location.search, location.hash)
+    : GameRules.parseJoinCode(location.search);
+  if (fromQr) {
+    history.replaceState({}, '', location.pathname);
+    startJoin(fromQr);
+  }
+})();
+</script>
+</body>
+</html>

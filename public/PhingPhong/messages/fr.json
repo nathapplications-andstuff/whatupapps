@@ -1,0 +1,13 @@
+{
+  "title": "PhingPhong",
+  "lang": "Langue",
+  "openQrCaption": "1) Joueur 1 : scannez pour ouvrir le jeu",
+  "idleHint": "2) Puis touchez Héberger. L’ami scanne le QR suivant.",
+  "host": "Héberger une partie",
+  "howto": "Aide",
+  "hostQrCaption": "3) Joueur 2 : scannez pour rejoindre",
+  "waitingOpponent": "En attente d’un ami…",
+  "waitingLobby": "Ouverture du salon…",
+  "joining": "Connexion…",
+  "debugZone": "afficher la zone prévue (debug)"
+}
