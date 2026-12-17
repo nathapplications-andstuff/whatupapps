@@ -1,4 +1,5 @@
 {
+  "_warning": "Soft-deprecated placeholder. Do NOT firebase deploy this storefront. Hosting is GitHub Pages. See FIREBASE.WARNING.md and README.md.",
   "hosting": {
     "public": "dist",
     "ignore": [
