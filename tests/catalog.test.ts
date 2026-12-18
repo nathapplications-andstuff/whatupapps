@@ -103,6 +103,19 @@ describe('loadCatalog', () => {
     expect(phing?.media.logo).toMatch(/logo\.svg$/)
   })
 
+  it('loads Snake 3D as featured live carousel app', () => {
+    const apps = loadCatalog()
+    const snake = findAppBySlug(apps, 'snake-3d')
+    expect(snake).toBeDefined()
+    expect(snake?.title).toBe('Snake 3D')
+    expect(snake?.tagline).toMatch(/free flight/i)
+    expect(snake?.status).toBe('live')
+    expect(snake?.featured).toBe(true)
+    expect(snake?.urls.play).toMatch(/Snake3D/)
+    expect(snake?.media.capsule).toMatch(/\.png$/)
+    expect(snake?.media.logo).toMatch(/logo\.svg$/)
+  })
+
   it('carousel lists only real owned apps (no invented placeholders)', () => {
     const apps = loadCatalog()
     const carousel = getCarouselApps(apps)
@@ -111,6 +124,7 @@ describe('loadCatalog', () => {
       'slip-this-punch',
       'wooden-park-scan',
       'phing-phong',
+      'snake-3d',
     ])
     expect(findAppBySlug(apps, 'pulse-lane')).toBeUndefined()
     expect(findAppBySlug(apps, 'sky-dock')).toBeUndefined()
