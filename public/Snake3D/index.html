@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Snake 3D</title>
+<style>
+  html, body { margin:0; padding:0; overflow:hidden; background:#10160b; font-family:'Courier New',monospace; }
+  canvas { display:block; touch-action:none; }
+  #ui { position:absolute; top:10px; left:10px; color:#fff; font-size:22px; text-shadow:2px 2px 0 #000; z-index:10; user-select:none; display:none; }
+  #recenter-btn { position:absolute; top:10px; right:10px; z-index:10; display:none; background:rgba(10,14,7,0.7); color:#cfe7b8; border:2px solid #3a5a24; border-radius:4px; padding:7px 12px; font-size:11px; font-family:inherit; cursor:pointer; }
+  .overlay { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; }
+  #start-screen { background:linear-gradient(#1a2410,#0d130a); }
+  #game-over { background:rgba(0,0,0,0.55); display:none; }
+  h1.title { font-size:44px; text-shadow:4px 4px 0 #000; letter-spacing:2px; margin:0; }
+  .sub { font-size:14px; opacity:0.85; text-shadow:2px 2px 0 #000; margin-top:8px; }
+  .btn { margin-top:30px; padding:14px 46px; font-size:20px; font-family:inherit; background:#5b8a35; color:#fff; border:3px solid #2f4a1c; cursor:pointer; text-shadow:2px 2px 0 #000; box-shadow:0 5px 0 #2f4a1c; letter-spacing:1px; }
+  .btn:active { box-shadow:0 2px 0 #2f4a1c; transform:translateY(3px); }
+  .controls { font-size:12px; margin-top:22px; opacity:0.8; text-shadow:1px 1px 0 #000; max-width:320px; }
+  .btn-secondary { margin-top:14px; padding:8px 22px; font-size:13px; font-family:inherit; background:transparent; color:#cfe7b8; border:2px solid #3a5a24; cursor:pointer; letter-spacing:1px; border-radius:3px; }
+  .btn-secondary:active { transform:translateY(1px); }
+  .btn-secondary:disabled { opacity:0.35; cursor:default; }
+  .tilt-status { font-size:11px; margin-top:8px; opacity:0.85; min-height:14px; max-width:280px; }
+  #tutorial {
+    position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:15;
+    display:none; flex-direction:column; align-items:center; text-align:center;
+    background:rgba(10,14,7,0.85); border:2px solid #3a5a24; border-radius:6px;
+    padding:14px 26px; color:#fff; min-width:260px; max-width:92vw;
+    box-shadow:0 4px 14px rgba(0,0,0,0.4);
+  }
+  .tut-progress { display:flex; gap:6px; margin-bottom:8px; }
+  .tut-progress .dot { width:8px; height:8px; border-radius:50%; background:#3a5a24; transition:background 0.2s; }
+  .tut-progress .dot.active { background:#7cbe46; }
+  .tut-title { font-size:20px; text-shadow:2px 2px 0 #000; letter-spacing:1px; }
+  .tut-desc { font-size:13px; opacity:0.9; margin-top:6px; max-width:320px; }
+  .tut-actions { margin-top:12px; display:flex; align-items:center; gap:18px; }
+  #tut-gotit { margin-top:0; padding:9px 24px; font-size:15px; }
+  .tut-skip { font-size:12px; opacity:0.7; text-decoration:underline; cursor:pointer; }
+  #demo-modal { position:absolute; inset:0; z-index:30; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.88); }
+  #demo-modal .demo-box { display:flex; flex-direction:column; align-items:center; max-width:92vw; }
+  #demo-video { max-width:92vw; max-height:70vh; border:2px solid #3a5a24; border-radius:4px; background:#000; }
+  #demo-close { margin-top:16px; }
+  .country-select { margin-top:14px; padding:8px 14px; font-size:13px; font-family:inherit; background:#10160b; color:#cfe7b8; border:2px solid #3a5a24; border-radius:3px; max-width:80vw; }
+  #leaderboard-modal { position:absolute; inset:0; z-index:30; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.88); }
+  .lb-box { display:flex; flex-direction:column; align-items:center; max-width:92vw; background:rgba(10,14,7,0.95); border:2px solid #3a5a24; border-radius:6px; padding:20px 26px; color:#fff; }
+  .lb-list { width:280px; max-width:80vw; max-height:40vh; overflow-y:auto; margin-top:12px; font-size:13px; }
+  .lb-row { display:flex; justify-content:space-between; padding:5px 4px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .lb-row .lb-rank { opacity:0.6; width:26px; }
+  .lb-row .lb-country { flex:1; text-align:left; padding:0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-row .lb-score { font-weight:bold; color:#a6dd63; }
+  .lb-empty { opacity:0.6; font-size:12px; padding:14px 0; }
+  .lb-note { font-size:10px; opacity:0.6; margin-top:12px; max-width:280px; text-align:center; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">Score: <span id="score">0</span></div>
+<button id="recenter-btn">&#10227; Recenter Tilt</button>
+
+<div id="start-screen" class="overlay">
+  <h1 class="title">SNAKE 3D</h1>
+  <div class="sub">no account, just play &mdash; full 3D free flight</div>
+  <button class="btn" id="play-btn">PLAY</button>
+  <button class="btn-secondary" id="howto-btn">HOW TO PLAY</button>
+  <button class="btn-secondary" id="tilt-btn">ENABLE TILT CONTROLS</button>
+  <div class="tilt-status" id="tilt-status"></div>
+  <button class="btn-secondary" id="demo-btn">WATCH DEMO</button>
+  <button class="btn-secondary" id="leaderboard-btn">LEADERBOARD</button>
+  <select id="country-select" class="country-select"></select>
+  <div class="controls">Tilt / WASD / swipe (90&deg; turns) to steer &nbsp;&bull;&nbsp; drag or 2-finger to look &nbsp;&bull;&nbsp; scroll/pinch to zoom &nbsp;&bull;&nbsp; R to restart</div>
+</div>
+
+<div id="leaderboard-modal">
+  <div class="lb-box">
+    <div class="tut-title" style="margin-bottom:10px;">LEADERBOARD</div>
+    <select id="lb-filter" class="country-select"></select>
+    <div id="lb-list" class="lb-list"></div>
+    <div class="lb-note">Stored on this device only &mdash; not synced across players.</div>
+    <button class="btn-secondary" id="lb-close">CLOSE</button>
+  </div>
+</div>
+
+<div id="demo-modal">
+  <div class="demo-box">
+    <video id="demo-video" controls playsinline>
+      <source id="demo-source-webm" type="video/webm">
+      <source id="demo-source-mp4" type="video/mp4">
+    </video>
+    <button class="btn-secondary" id="demo-close">CLOSE</button>
+  </div>
+</div>
+
+<div id="game-over" class="overlay">
+  <h1 class="title">GAME OVER</h1>
+  <div class="sub" id="final-score">Score: 0</div>
+  <button class="btn" id="restart-btn">RESTART</button>
+  <button class="btn-secondary" id="leaderboard-btn-2">LEADERBOARD</button>
+</div>
+
+<div id="tutorial">
+  <div class="tut-progress">
+    <span class="dot" data-i="1"></span><span class="dot" data-i="2"></span><span class="dot" data-i="3"></span><span class="dot" data-i="4"></span>
+  </div>
+  <div class="tut-title" id="tut-title">Steer</div>
+  <div class="tut-desc" id="tut-desc">Tilt your phone, swipe (90&deg; turns), or use WASD/Arrows.</div>
+  <div class="tut-actions">
+    <button class="btn" id="tut-gotit" style="display:none;">LET'S GO</button>
+    <span class="tut-skip" id="tut-skip">Skip tutorial</span>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+// ---------- constants ----------
+const BOUND = 14;
+const FORWARD_SPEED = 5.5;
+const MAX_YAW_RATE = 1.6;
+const MAX_PITCH_RATE = 1.4;
+const PITCH_LIMIT = Math.PI/2;
+const SEGMENT_SPACING = 0.55;
+const EAT_RADIUS = 0.9;
+const SELF_R = 0.45;
+const SAFE_SKIP = 12;
+const NEAR = 0.05;
+const CUBE_HALF = 0.3;
+const CUBE_HALF_HEAD = 0.36;
+
+const COUNTRIES = ["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada", "Cape Verde", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Ivory Coast", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kosovo", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Lucia", "Samoa", "San Marino", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"];
+
+const COLORS = {
+  backdrop: '#10160b',
+  tile: '#4a7530',
+  tileLine: 'rgba(0,0,0,0.4)',
+  mesh: 'rgba(140,225,150,0.3)',
+  snakeTop: '#7cbe46',
+  snakeHead: '#a6dd63',
+  food: '#ffe9a8',
+  foodLine: '#111'
+};
+function shade(hex, f){
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgb(${Math.round(r*f)},${Math.round(g*f)},${Math.round(b*f)})`;
+}
+const CUBE_SHADES = {
+  top: COLORS.snakeTop, bottom: shade(COLORS.snakeTop,0.5),
+  front: shade(COLORS.snakeTop,0.88), back: shade(COLORS.snakeTop,0.7),
+  right: shade(COLORS.snakeTop,0.78), left: shade(COLORS.snakeTop,0.62)
+};
+const HEAD_SHADES = {
+  top: COLORS.snakeHead, bottom: shade(COLORS.snakeHead,0.5),
+  front: shade(COLORS.snakeHead,0.9), back: shade(COLORS.snakeHead,0.72),
+  right: shade(COLORS.snakeHead,0.8), left: shade(COLORS.snakeHead,0.64)
+};
+
+// ---------- vector helpers ----------
+function sub(a,b){ return {x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}; }
+function dot(a,b){ return a.x*b.x+a.y*b.y+a.z*b.z; }
+function cross(a,b){ return {x:a.y*b.z-a.z*b.y, y:a.z*b.x-a.x*b.z, z:a.x*b.y-a.y*b.x}; }
+function length(a){ return Math.sqrt(dot(a,a)); }
+function normalize(a){ const l=length(a)||1e-6; return {x:a.x/l,y:a.y/l,z:a.z/l}; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+function dist3(a,b){ const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z; return Math.sqrt(dx*dx+dy*dy+dz*dz); }
+function headingVector(h){ return { x:Math.cos(h.yaw)*Math.cos(h.pitch), y:Math.sin(h.pitch), z:Math.sin(h.yaw)*Math.cos(h.pitch) }; }
+function negate(v){ return {x:-v.x,y:-v.y,z:-v.z}; }
+function levelBasis(forward){
+  let flat = {x:forward.x, y:0, z:forward.z};
+  if(length(flat) < 1e-4) flat = {x:1,y:0,z:0};
+  flat = normalize(flat);
+  const up = {x:0,y:1,z:0};
+  const right = normalize(cross(flat, up));
+  return {right, up, forward:flat};
+}
+function cubeFaces(center, basis, halfSize, shades){
+  const {right,up,forward} = basis, s=halfSize;
+  function pt(rx,uy,fz){
+    return {
+      x: center.x + right.x*rx + up.x*uy + forward.x*fz,
+      y: center.y + right.y*rx + up.y*uy + forward.y*fz,
+      z: center.z + right.z*rx + up.z*uy + forward.z*fz
+    };
+  }
+  return [
+    { normal:forward,          corners:[pt(-s,-s,s),pt(s,-s,s),pt(s,s,s),pt(-s,s,s)],       color:shades.front, isFront:true },
+    { normal:negate(forward),  corners:[pt(s,-s,-s),pt(-s,-s,-s),pt(-s,s,-s),pt(s,s,-s)],    color:shades.back },
+    { normal:right,            corners:[pt(s,-s,s),pt(s,-s,-s),pt(s,s,-s),pt(s,s,s)],        color:shades.right },
+    { normal:negate(right),    corners:[pt(-s,-s,-s),pt(-s,-s,s),pt(-s,s,s),pt(-s,s,-s)],    color:shades.left },
+    { normal:up,               corners:[pt(-s,s,s),pt(s,s,s),pt(s,s,-s),pt(-s,s,-s)],        color:shades.top },
+    { normal:negate(up),       corners:[pt(-s,-s,-s),pt(s,-s,-s),pt(s,-s,s),pt(-s,-s,s)],    color:shades.bottom }
+  ];
+}
+function tangentAt(i){
+  const ahead = (i===0) ? headPos : trail[i-1];
+  const behind = (i < trail.length-1) ? trail[i+1] : trail[i];
+  const t = sub(ahead, behind);
+  return length(t) < 1e-5 ? headingVector(heading) : normalize(t);
+}
+
+// ---------- canvas / camera ----------
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W=window.innerWidth, H=window.innerHeight, FOCAL=500;
+
+const cam = { pos:{x:0,y:5,z:8}, target:{x:0,y:0,z:0}, fov: 62*Math.PI/180, near:NEAR };
+let camBasis = null;
+
+function resize(){
+  W = window.innerWidth; H = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  FOCAL = (H/2) / Math.tan(cam.fov/2);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function computeBasis(){
+  const forward = normalize(sub(cam.target, cam.pos));
+  const worldUp = {x:0,y:1,z:0};
+  let right = cross(forward, worldUp);
+  if(length(right) < 1e-4) right = {x:1,y:0,z:0};
+  right = normalize(right);
+  const up = normalize(cross(right, forward));
+  return {forward, right, up};
+}
+
+function project(p){
+  const rel = sub(p, cam.pos);
+  const camX = dot(rel, camBasis.right);
+  const camY = dot(rel, camBasis.up);
+  const camZ = dot(rel, camBasis.forward);
+  if(camZ < cam.near) return null;
+  return { x: W/2 + (camX/camZ)*FOCAL, y: H/2 - (camY/camZ)*FOCAL, depth: camZ };
+}
+
+function projectPoly(corners){
+  const pts = [];
+  let depthSum = 0;
+  for(let i=0;i<corners.length;i++){
+    const p = project(corners[i]);
+    if(!p) return null;
+    pts.push(p);
+    depthSum += p.depth;
+  }
+  return { points: pts, depth: depthSum/corners.length };
+}
+
+// ---------- static world geometry: translucent orientation mesh ----------
+const BOX_DIV = 10;
+function buildBoxMesh(bound, divisions){
+  const lines = [];
+  const step = (bound*2)/divisions;
+  for(let i=0;i<=divisions;i++){
+    const v = -bound + i*step;
+    for(const xf of [-bound, bound]){
+      lines.push([{x:xf,y:v,z:-bound},{x:xf,y:v,z:bound}]);
+      lines.push([{x:xf,y:-bound,z:v},{x:xf,y:bound,z:v}]);
+    }
+    for(const yf of [-bound, bound]){
+      lines.push([{x:v,y:yf,z:-bound},{x:v,y:yf,z:bound}]);
+      lines.push([{x:-bound,y:yf,z:v},{x:bound,y:yf,z:v}]);
+    }
+    for(const zf of [-bound, bound]){
+      lines.push([{x:v,y:-bound,z:zf},{x:v,y:bound,z:zf}]);
+      lines.push([{x:-bound,y:v,z:zf},{x:bound,y:v,z:zf}]);
+    }
+  }
+  return lines;
+}
+const boxMeshLines = buildBoxMesh(BOUND, BOX_DIV);
+
+// ---------- game state ----------
+let heading = {yaw:0, pitch:0.15};
+let headPos = {x:0,y:0,z:0};
+let trail = [];
+let trailTarget = 3;
+let distAccum = 0;
+let food = {x:5,y:2,z:-3};
+let score=0, gameOver=false, started=false;
+let tutorialActive=false, tutorialStep=0, tutorialSeen=false, tutDragAccum=0;
+
+// lay out `count` trail segments straight behind headPos along the current heading
+function seedTrail(count){
+  trail = [];
+  const back = headingVector({yaw:heading.yaw+Math.PI, pitch:-heading.pitch});
+  for(let i=1;i<=count;i++){
+    trail.push({
+      x: headPos.x + back.x*i*SEGMENT_SPACING,
+      y: headPos.y + back.y*i*SEGMENT_SPACING,
+      z: headPos.z + back.z*i*SEGMENT_SPACING
+    });
+  }
+}
+seedTrail(3);
+
+function spawnFood(){
+  const m = BOUND*0.7;
+  food = { x:(Math.random()*2-1)*m, y:(Math.random()*2-1)*m, z:(Math.random()*2-1)*m };
+}
+
+function resetState(){
+  score = 0;
+  heading = {yaw:0, pitch:0};
+  headPos = {x:0,y:0,z:0};
+  trailTarget = 3;
+  seedTrail(trailTarget);
+  distAccum = 0;
+  spawnFood();
+  gameOver = false;
+  keyState.left=keyState.right=keyState.up=keyState.down=false;
+  document.getElementById('score').textContent = score;
+}
+
+function integrateHeading(dt){
+  heading.yaw += getYawInput()*MAX_YAW_RATE*dt;
+  heading.pitch = clamp(heading.pitch + getPitchInput()*MAX_PITCH_RATE*dt, -PITCH_LIMIT, PITCH_LIMIT);
+}
+
+function updateFlight(dt){
+  integrateHeading(dt);
+  const fwd = headingVector(heading);
+  headPos.x += fwd.x*FORWARD_SPEED*dt;
+  headPos.y += fwd.y*FORWARD_SPEED*dt;
+  headPos.z += fwd.z*FORWARD_SPEED*dt;
+  distAccum += FORWARD_SPEED*dt;
+  if(distAccum >= SEGMENT_SPACING){ distAccum -= SEGMENT_SPACING; trail.unshift({x:headPos.x,y:headPos.y,z:headPos.z}); }
+  while(trail.length > trailTarget) trail.pop();
+
+  if(Math.abs(headPos.x)>BOUND || Math.abs(headPos.y)>BOUND || Math.abs(headPos.z)>BOUND){ triggerGameOver(); return; }
+  for(let i=SAFE_SKIP;i<trail.length;i++){
+    if(dist3(headPos,trail[i])<SELF_R){ triggerGameOver(); return; }
+  }
+  if(dist3(headPos,food)<EAT_RADIUS){
+    score++; trailTarget += 1; spawnFood();
+    document.getElementById('score').textContent = score;
+  }
+}
+
+function updateFlightTutorial(dt){
+  integrateHeading(dt);
+  const fwd = headingVector(heading);
+  headPos.x += fwd.x*FORWARD_SPEED*dt;
+  headPos.y += fwd.y*FORWARD_SPEED*dt;
+  headPos.z += fwd.z*FORWARD_SPEED*dt;
+  const B=BOUND, span=2*B;
+  headPos.x = ((headPos.x+B)%span+span)%span - B;
+  headPos.y = ((headPos.y+B)%span+span)%span - B;
+  headPos.z = ((headPos.z+B)%span+span)%span - B;
+  distAccum += FORWARD_SPEED*dt;
+  if(distAccum >= SEGMENT_SPACING){ distAccum -= SEGMENT_SPACING; trail.unshift({x:headPos.x,y:headPos.y,z:headPos.z}); }
+  while(trail.length > trailTarget) trail.pop();
+  if(dist3(headPos,food)<EAT_RADIUS){ spawnFood(); }
+}
+
+function triggerGameOver(){
+  gameOver = true;
+  document.getElementById('final-score').textContent = 'Score: '+score;
+  document.getElementById('game-over').style.display = 'flex';
+  recordScore(score);
+}
+
+function actuallyStartGame(){
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('ui').style.display = 'block';
+  started = true;
+  resetState();
+  orbitYaw=0; orbitPitch=0; zoomFactor=1.5;
+  snapCamera();
+  if(tiltEnabled) recenterTilt();
+}
+
+const TUT_STEPS = {
+  1: {title:'Steer', desc:'Tilt your phone, swipe (90\u00b0 turns), or use WASD / Arrows.'},
+  2: {title:'Look', desc:'Drag with a mouse or two fingers to look around.'},
+  3: {title:'Zoom', desc:'Scroll, or pinch, to zoom in and out.'},
+  4: {title:'Goal', desc:"Eat the glowing orb. Avoid walls and your own tail \u2014 fly anywhere, it's full 3D."}
+};
+function updateTutDots(){
+  document.querySelectorAll('#tutorial .dot').forEach(el=>{
+    el.classList.toggle('active', parseInt(el.dataset.i,10)===tutorialStep);
+  });
+}
+function showTutorialStep(){
+  const s = TUT_STEPS[tutorialStep];
+  document.getElementById('tut-title').textContent = s.title;
+  document.getElementById('tut-desc').textContent = s.desc;
+  document.getElementById('tut-gotit').style.display = (tutorialStep===4) ? 'inline-block' : 'none';
+  updateTutDots();
+  tutDragAccum = 0;
+}
+function beginTutorial(){
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('tutorial').style.display = 'flex';
+  tutorialActive = true;
+  tutorialSeen = true;
+  tutorialStep = 1;
+  resetState();
+  orbitYaw=0; orbitPitch=0; zoomFactor=1.5;
+  snapCamera();
+  if(tiltEnabled) recenterTilt();
+  showTutorialStep();
+}
+function advanceTutorial(){
+  tutorialStep++;
+  showTutorialStep();
+}
+function finishTutorial(){
+  tutorialActive = false;
+  document.getElementById('tutorial').style.display = 'none';
+  actuallyStartGame();
+}
+function restartGame(){
+  document.getElementById('game-over').style.display = 'none';
+  resetState();
+  orbitYaw=0; orbitPitch=0; zoomFactor=1.5;
+  snapCamera();
+  if(tiltEnabled) recenterTilt();
+}
+
+// ---------- camera control ----------
+let orbitYaw = 0, orbitPitch = 0, zoomFactor = 1.5;
+const BASE_PITCH = 25*Math.PI/180;
+const DIST_BASE = 6.2;
+let dragging=false, lastMX=0, lastMY=0;
+
+function idealCamera(){
+  const camYaw = heading.yaw + Math.PI + orbitYaw;
+  const camPitch = clamp(BASE_PITCH - heading.pitch*0.4 + orbitPitch, 5*Math.PI/180, 85*Math.PI/180);
+  const distance = DIST_BASE*zoomFactor;
+  const dir = headingVector({yaw:camYaw, pitch:camPitch});
+  return {
+    pos: { x: headPos.x+dir.x*distance, y: headPos.y+dir.y*distance, z: headPos.z+dir.z*distance },
+    target: { x: headPos.x, y: headPos.y, z: headPos.z }
+  };
+}
+function snapCamera(){
+  const ideal = idealCamera();
+  cam.pos = {x:ideal.pos.x,y:ideal.pos.y,z:ideal.pos.z};
+  cam.target = {x:ideal.target.x,y:ideal.target.y,z:ideal.target.z};
+}
+function updateCamera(){
+  const ideal = idealCamera();
+  cam.pos.x = lerp(cam.pos.x, ideal.pos.x, 0.14);
+  cam.pos.y = lerp(cam.pos.y, ideal.pos.y, 0.14);
+  cam.pos.z = lerp(cam.pos.z, ideal.pos.z, 0.14);
+  cam.target.x = lerp(cam.target.x, ideal.target.x, 0.24);
+  cam.target.y = lerp(cam.target.y, ideal.target.y, 0.24);
+  cam.target.z = lerp(cam.target.z, ideal.target.z, 0.24);
+  if(!dragging){ orbitYaw *= 0.93; orbitPitch *= 0.93; }
+}
+
+// ---------- keyboard hold-to-steer ----------
+const keyState = {left:false,right:false,up:false,down:false};
+function keyForCode(k){
+  if(k==='a'||k==='arrowleft') return 'left';
+  if(k==='d'||k==='arrowright') return 'right';
+  if(k==='w'||k==='arrowup') return 'up';
+  if(k==='s'||k==='arrowdown') return 'down';
+  return null;
+}
+function keyYawInput(){ return (keyState.right?1:0)-(keyState.left?1:0); }
+function keyPitchInput(){ return (keyState.up?1:0)-(keyState.down?1:0); }
+
+window.addEventListener('keydown', (e)=>{
+  const k = e.key.toLowerCase();
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  const kf = keyForCode(k);
+  if(kf){
+    keyState[kf] = true;
+    if(tutorialActive && tutorialStep===1) advanceTutorial();
+  }
+  if(tutorialActive) return;
+  if(!started) return;
+  if(gameOver){ if(k==='r') restartGame(); return; }
+});
+window.addEventListener('keyup', (e)=>{
+  const kf = keyForCode(e.key.toLowerCase());
+  if(kf) keyState[kf] = false;
+});
+
+// safety: clear all continuous input state if the tab/window loses focus or is backgrounded,
+// so a key/drag/touch that never gets its "up" event can't leave the snake turning forever
+function clearContinuousInput(){
+  keyState.left=keyState.right=keyState.up=keyState.down=false;
+  dragging=false;
+  touchMode=null;
+}
+window.addEventListener('blur', clearContinuousInput);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) clearContinuousInput(); });
+
+// ---------- mouse look / zoom (desktop) ----------
+canvas.addEventListener('mousedown', (e)=>{ dragging=true; lastMX=e.clientX; lastMY=e.clientY; });
+window.addEventListener('mousemove', (e)=>{
+  if(!dragging) return;
+  const dx = e.clientX-lastMX, dy = e.clientY-lastMY;
+  lastMX=e.clientX; lastMY=e.clientY;
+  orbitYaw = clamp(orbitYaw - dx*0.005, -1.2, 1.2);
+  orbitPitch = clamp(orbitPitch - dy*0.008, -0.35, 0.8);
+  if(tutorialActive && tutorialStep===2){
+    tutDragAccum += Math.abs(dx)+Math.abs(dy);
+    if(tutDragAccum > 60) advanceTutorial();
+  }
+});
+window.addEventListener('mouseup', ()=>{ dragging=false; });
+canvas.addEventListener('wheel', (e)=>{
+  zoomFactor = clamp(zoomFactor + e.deltaY*0.001, 0.55, 2.2);
+  e.preventDefault();
+  if(tutorialActive && tutorialStep===3) advanceTutorial();
+}, {passive:false});
+
+// ---------- tilt (device orientation) ----------
+const tiltSupported = ('DeviceOrientationEvent' in window);
+const tiltPermissionNeeded = tiltSupported && typeof DeviceOrientationEvent.requestPermission === 'function';
+let tiltEnabled = false;
+let tiltBaselineBeta = null, tiltBaselineGamma = null;
+let tiltYawVal = 0, tiltPitchVal = 0;
+const TILT_DEADZONE = 4, TILT_MAX = 35;
+
+function normalizeTilt(delta){
+  const sign = delta<0?-1:1, mag=Math.abs(delta);
+  if(mag<TILT_DEADZONE) return 0;
+  return sign*Math.min(1,(mag-TILT_DEADZONE)/(TILT_MAX-TILT_DEADZONE));
+}
+window.addEventListener('deviceorientation', (e)=>{
+  if(!tiltEnabled || e.beta===null || e.gamma===null) return;
+  if(tiltBaselineBeta===null){ tiltBaselineBeta=e.beta; tiltBaselineGamma=e.gamma; return; }
+  tiltYawVal = normalizeTilt(e.gamma - tiltBaselineGamma);
+  tiltPitchVal = normalizeTilt(-(e.beta - tiltBaselineBeta));
+  if(tutorialActive && tutorialStep===1 && (tiltYawVal!==0 || tiltPitchVal!==0)) advanceTutorial();
+});
+function recenterTilt(){ tiltBaselineBeta=null; tiltBaselineGamma=null; tiltYawVal=0; tiltPitchVal=0; }
+
+async function enableTilt(){
+  const statusEl = document.getElementById('tilt-status');
+  if(!tiltSupported){ statusEl.textContent='Tilt not available on this browser \u2014 use touch or keyboard.'; return; }
+  if(tiltPermissionNeeded){
+    try{
+      const res = await DeviceOrientationEvent.requestPermission();
+      if(res==='granted'){
+        tiltEnabled=true; recenterTilt();
+        statusEl.textContent='Tilt enabled \u2713';
+        document.getElementById('recenter-btn').style.display='block';
+      } else {
+        statusEl.textContent='Tilt permission denied \u2014 use touch or keyboard.';
+      }
+    } catch(err){
+      statusEl.textContent='Tilt permission error \u2014 use touch or keyboard.';
+    }
+  } else {
+    tiltEnabled=true; recenterTilt();
+    statusEl.textContent='Tilt enabled \u2713';
+    document.getElementById('recenter-btn').style.display='block';
+  }
+}
+if(!tiltSupported){
+  document.getElementById('tilt-status').textContent = 'Tilt not available on this browser \u2014 use touch or keyboard.';
+  document.getElementById('tilt-btn').disabled = true;
+}
+
+// ---------- touch: 1-finger swipe = instant 90° turn, 2-finger look/pinch-zoom ----------
+let touchStartX=0, touchStartY=0, touchMode=null;
+let pinchDist=0, twoFingerMidX=0, twoFingerMidY=0;
+const SWIPE_THRESHOLD = 30;
+
+function applySwipeTurn(dx,dy){
+  if(Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return false;
+  if(Math.abs(dx) > Math.abs(dy)){
+    heading.yaw += (dx>0 ? 1 : -1) * (Math.PI/2);
+  } else {
+    const sign = dy<0 ? 1 : -1; // dy<0: finger swiped up the screen -> climb
+    heading.pitch = clamp(heading.pitch + sign*(Math.PI/2), -PITCH_LIMIT, PITCH_LIMIT);
+  }
+  return true;
+}
+
+canvas.addEventListener('touchstart', (e)=>{
+  if(e.touches.length===1){
+    touchMode='one';
+    touchStartX=e.touches[0].clientX; touchStartY=e.touches[0].clientY;
+  } else if(e.touches.length>=2){
+    touchMode='two';
+    const [a,b]=e.touches;
+    twoFingerMidX=(a.clientX+b.clientX)/2; twoFingerMidY=(a.clientY+b.clientY)/2;
+    pinchDist=Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+  }
+}, {passive:true});
+
+canvas.addEventListener('touchmove', (e)=>{
+  if(touchMode==='one' && e.touches.length===1){
+    e.preventDefault();
+  } else if(touchMode==='two' && e.touches.length>=2){
+    e.preventDefault();
+    const [a,b]=e.touches;
+    const midX=(a.clientX+b.clientX)/2, midY=(a.clientY+b.clientY)/2;
+    const dist=Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+    const dx=midX-twoFingerMidX, dy=midY-twoFingerMidY;
+    orbitYaw = clamp(orbitYaw - dx*0.005, -1.2, 1.2);
+    orbitPitch = clamp(orbitPitch - dy*0.008, -0.35, 0.8);
+    const pinchDelta = dist-pinchDist;
+    zoomFactor = clamp(zoomFactor - pinchDelta*0.004, 0.55, 2.2);
+    if(tutorialActive){
+      if(tutorialStep===2){
+        tutDragAccum += Math.abs(dx)+Math.abs(dy);
+        if(tutDragAccum > 60) advanceTutorial();
+      } else if(tutorialStep===3 && Math.abs(dist-pinchDist) > 6){
+        advanceTutorial();
+      }
+    }
+    twoFingerMidX=midX; twoFingerMidY=midY; pinchDist=dist;
+  }
+}, {passive:false});
+
+canvas.addEventListener('touchend', (e)=>{
+  if(touchMode==='one' && !gameOver && (started || tutorialActive)){
+    const t = e.changedTouches[0];
+    const dx = t.clientX-touchStartX, dy = t.clientY-touchStartY;
+    const turned = applySwipeTurn(dx,dy);
+    if(turned && tutorialActive && tutorialStep===1) advanceTutorial();
+  }
+  if(e.touches.length===0){ touchMode=null; }
+  else if(e.touches.length===1){
+    touchMode='one';
+    touchStartX=e.touches[0].clientX; touchStartY=e.touches[0].clientY;
+  }
+}, {passive:true});
+canvas.addEventListener('touchcancel', ()=>{ touchMode=null; }, {passive:true});
+
+function getYawInput(){ return clamp(tiltYawVal + keyYawInput(), -1, 1); }
+function getPitchInput(){ return clamp(tiltPitchVal + keyPitchInput(), -1, 1); }
+
+// ---------- button wiring ----------
+document.getElementById('play-btn').addEventListener('click', ()=>{
+  if(!tutorialSeen){ beginTutorial(); } else { actuallyStartGame(); }
+});
+document.getElementById('howto-btn').addEventListener('click', beginTutorial);
+document.getElementById('tilt-btn').addEventListener('click', enableTilt);
+document.getElementById('recenter-btn').addEventListener('click', recenterTilt);
+document.getElementById('tut-skip').addEventListener('click', finishTutorial);
+document.getElementById('tut-gotit').addEventListener('click', finishTutorial);
+document.getElementById('restart-btn').addEventListener('click', restartGame);
+
+// ---------- demo video modal ----------
+function openDemo(){
+  const v = document.getElementById('demo-video');
+  if(!v.dataset.loaded){
+    document.getElementById('demo-source-webm').src = 'demo.webm';
+    document.getElementById('demo-source-mp4').src = 'demo.mp4';
+    v.load();
+    v.dataset.loaded = '1';
+  }
+  document.getElementById('demo-modal').style.display = 'flex';
+  v.currentTime = 0;
+  v.play().catch(()=>{});
+}
+function closeDemo(){
+  const v = document.getElementById('demo-video');
+  v.pause();
+  document.getElementById('demo-modal').style.display = 'none';
+}
+document.getElementById('demo-btn').addEventListener('click', openDemo);
+document.getElementById('demo-close').addEventListener('click', closeDemo);
+document.getElementById('demo-modal').addEventListener('click', (e)=>{
+  if(e.target.id === 'demo-modal') closeDemo();
+});
+
+// ---------- leaderboard (local, per-device) ----------
+const LB_SCORES_KEY = 'snake3d_scores';
+const LB_COUNTRY_KEY = 'snake3d_country';
+const LB_MAX_ENTRIES = 50;
+
+function guessDefaultCountry(){
+  try{
+    const loc = (navigator.language || '').toUpperCase();
+    const map = { 'EN-US':'United States', 'EN-GB':'United Kingdom', 'EN-CA':'Canada', 'EN-AU':'Australia',
+      'FR':'France', 'FR-CA':'Canada', 'FR-FR':'France', 'DE':'Germany', 'ES':'Spain', 'PT-BR':'Brazil',
+      'PT':'Portugal', 'IT':'Italy', 'JA':'Japan', 'KO':'South Korea', 'ZH':'China', 'RU':'Russia', 'NL':'Netherlands' };
+    if(map[loc]) return map[loc];
+    const short = loc.split('-')[0];
+    if(map[short]) return map[short];
+  } catch(e){}
+  return 'United States';
+}
+
+function populateCountrySelects(){
+  const savedCountry = localStorage.getItem(LB_COUNTRY_KEY) || guessDefaultCountry();
+  const sel = document.getElementById('country-select');
+  sel.innerHTML = '';
+  for(const c of COUNTRIES){
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    sel.appendChild(opt);
+  }
+  sel.value = savedCountry;
+  if(sel.value !== savedCountry) sel.value = COUNTRIES[0];
+  localStorage.setItem(LB_COUNTRY_KEY, sel.value);
+
+  const filt = document.getElementById('lb-filter');
+  filt.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = 'ALL'; allOpt.textContent = 'All Countries';
+  filt.appendChild(allOpt);
+  for(const c of COUNTRIES){
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    filt.appendChild(opt);
+  }
+  filt.value = 'ALL';
+}
+
+function getSelectedCountry(){
+  return document.getElementById('country-select').value || 'United States';
+}
+
+function loadScores(){
+  try{
+    const raw = localStorage.getItem(LB_SCORES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e){ return []; }
+}
+
+function recordScore(finalScore){
+  if(finalScore <= 0) return;
+  try{
+    const scores = loadScores();
+    scores.push({ score: finalScore, country: getSelectedCountry(), date: new Date().toISOString() });
+    scores.sort((a,b)=>b.score-a.score);
+    localStorage.setItem(LB_SCORES_KEY, JSON.stringify(scores.slice(0, LB_MAX_ENTRIES)));
+  } catch(e){ /* localStorage unavailable, fail silently */ }
+}
+
+function renderLeaderboard(){
+  const filter = document.getElementById('lb-filter').value;
+  const scores = loadScores().filter(s => filter==='ALL' || s.country===filter).sort((a,b)=>b.score-a.score);
+  const list = document.getElementById('lb-list');
+  list.innerHTML = '';
+  if(scores.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'lb-empty';
+    empty.textContent = 'No scores yet for this filter \u2014 go play!';
+    list.appendChild(empty);
+    return;
+  }
+  scores.slice(0, 20).forEach((s,i)=>{
+    const row = document.createElement('div');
+    row.className = 'lb-row';
+    const rank = document.createElement('span'); rank.className = 'lb-rank'; rank.textContent = '#'+(i+1);
+    const country = document.createElement('span'); country.className = 'lb-country'; country.textContent = s.country;
+    const scoreEl = document.createElement('span'); scoreEl.className = 'lb-score'; scoreEl.textContent = s.score;
+    row.append(rank, country, scoreEl);
+    list.appendChild(row);
+  });
+}
+
+function openLeaderboard(){
+  document.getElementById('lb-filter').value = 'ALL';
+  renderLeaderboard();
+  document.getElementById('leaderboard-modal').style.display = 'flex';
+}
+function closeLeaderboard(){
+  document.getElementById('leaderboard-modal').style.display = 'none';
+}
+
+populateCountrySelects();
+document.getElementById('country-select').addEventListener('change', (e)=>{
+  localStorage.setItem(LB_COUNTRY_KEY, e.target.value);
+});
+document.getElementById('leaderboard-btn').addEventListener('click', openLeaderboard);
+document.getElementById('leaderboard-btn-2').addEventListener('click', openLeaderboard);
+document.getElementById('lb-close').addEventListener('click', closeLeaderboard);
+document.getElementById('lb-filter').addEventListener('change', renderLeaderboard);
+document.getElementById('leaderboard-modal').addEventListener('click', (e)=>{
+  if(e.target.id === 'leaderboard-modal') closeLeaderboard();
+});
+
+// ---------- rendering ----------
+function drawPoly(pts, fill, lineWidth){
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = lineWidth;
+  ctx.strokeStyle = COLORS.tileLine;
+  ctx.stroke();
+}
+
+function drawEyes(points){
+  const p0=points[0], p1=points[1], p2=points[2], p3=points[3];
+  const top = { x:(p2.x+p3.x)/2, y:(p2.y+p3.y)/2 };
+  const bottom = { x:(p0.x+p1.x)/2, y:(p0.y+p1.y)/2 };
+  const eyeY = lerp(bottom.y, top.y, 0.6);
+  const spread = Math.max(Math.abs(p1.x-p0.x)*0.22, 3);
+  const cx = (p0.x+p1.x+p2.x+p3.x)/4;
+  ctx.fillStyle = '#111';
+  ctx.beginPath(); ctx.arc(cx-spread, eyeY, 1.6, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx+spread, eyeY, 1.6, 0, Math.PI*2); ctx.fill();
+}
+
+function drawBillboard(x,y,size){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.beginPath();
+  ctx.moveTo(0,-size); ctx.lineTo(size*0.6,0); ctx.lineTo(0,size); ctx.lineTo(-size*0.6,0);
+  ctx.closePath();
+  ctx.fillStyle = COLORS.food;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = COLORS.foodLine;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-size*1.3,0); ctx.lineTo(size*1.3,0);
+  ctx.moveTo(0,-size*1.3); ctx.lineTo(0,size*1.3);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function buildDrawList(){
+  const list = [];
+
+  function addCube(center, tangent, halfSize, shades, isHeadCube){
+    const basis = levelBasis(tangent);
+    const faces = cubeFaces(center, basis, halfSize, shades);
+    for(const f of faces){
+      const fc = { x:(f.corners[0].x+f.corners[2].x)/2, y:(f.corners[0].y+f.corners[2].y)/2, z:(f.corners[0].z+f.corners[2].z)/2 };
+      const toCam = normalize(sub(cam.pos, fc));
+      if(dot(toCam, f.normal) <= 0) continue;
+      const proj = projectPoly(f.corners);
+      if(!proj) continue;
+      const entry = { depth:proj.depth, type:'poly', points:proj.points, fill:f.color, lineWidth:1.4 };
+      if(isHeadCube && f.isFront) entry.eyes = true;
+      list.push(entry);
+    }
+  }
+
+  trail.forEach((seg,i)=>{ addCube(seg, tangentAt(i), CUBE_HALF, CUBE_SHADES, false); });
+  addCube(headPos, headingVector(heading), CUBE_HALF_HEAD, HEAD_SHADES, true);
+
+  const fp = project(food);
+  if(fp){
+    const size = clamp(340/fp.depth, 6, 34);
+    list.push({ depth:fp.depth, type:'billboard', x:fp.x, y:fp.y, size });
+  }
+  list.sort((a,b)=>b.depth-a.depth);
+  return list;
+}
+
+function render(){
+  ctx.fillStyle = COLORS.backdrop;
+  ctx.fillRect(0,0,W,H);
+
+  ctx.strokeStyle = COLORS.mesh;
+  ctx.lineWidth = 1.2;
+  for(const line of boxMeshLines){
+    const pa = project(line[0]), pb = project(line[1]);
+    if(!pa || !pb) continue;
+    ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
+  }
+
+  const list = buildDrawList();
+  for(const item of list){
+    if(item.type==='poly'){
+      drawPoly(item.points, item.fill, item.lineWidth);
+      if(item.eyes) drawEyes(item.points);
+    } else if(item.type==='billboard'){
+      drawBillboard(item.x, item.y, item.size);
+    }
+  }
+
+}
+
+// ---------- main loop ----------
+let lastT = performance.now();
+function loop(t){
+  requestAnimationFrame(loop);
+  const dt = Math.min((t-lastT)/1000, 0.05);
+  lastT = t;
+  if(started && !gameOver){ updateFlight(dt); }
+  else if(tutorialActive){ updateFlightTutorial(dt); }
+  updateCamera();
+  camBasis = computeBasis();
+  render();
+}
+
+snapCamera();
+camBasis = computeBasis();
+requestAnimationFrame(loop);
+
+window.__snakeDebug = () => ({score, started, gameOver, headPos, heading, trailLen:trail.length, trailTarget, food, tutorialActive, tutorialStep, tutorialSeen, tiltEnabled});
+window.__testPlaceFood = (f) => { food = f; };
+window.__testSetHeading = (yaw, pitch) => { heading.yaw = yaw; heading.pitch = pitch; };
+window.__testCollision = (hp, trailArr, skip, r) => {
+  for(let i=skip;i<trailArr.length;i++){ if(dist3(hp,trailArr[i])<r) return true; }
+  return false;
+};
+
+})();
+</script>
+</body>
+</html>

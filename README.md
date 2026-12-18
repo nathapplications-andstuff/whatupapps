@@ -98,6 +98,17 @@ Two-phone motion ping-pong (PeerJS + QR + DeviceMotion) ships from [`public/Phin
 
 Needs HTTPS (for sensors) and CDN egress for PeerJS / QRCode. Store art under [`public/media/phing-phong/`](public/media/phing-phong/).
 
+### Snake 3D on Pages
+
+Self-contained canvas Snake in free-flight 3D ships from [`public/Snake3D/`](public/Snake3D/) → **`/Snake3D/`** on the same Pages deploy (includes local demo video).
+
+| URL | Notes |
+|-----|--------|
+| https://nathapplications-andstuff.github.io/whatupapps/Snake3D/ | Live once this branch is on `master` |
+| https://whatupapps.com/Snake3D/ | Same path after DNS points at Pages |
+
+Store art under [`public/media/snake-3d/`](public/media/snake-3d/).
+
 ## Add an app to the catalog
 
 
@@ -126,3 +137,4 @@ List **only real apps you own**. Never invent placeholder / “coming soon” ti
 - **Slip This Punch** — featured + carousel — play URL `https://slipthispunch.com/`
 - **Wooden park scan** — featured + carousel — play URL `https://whatupapps.com/WoodenParkScan` (static files in `public/WoodenParkScan/`)
 - **PhingPhong** — featured + carousel — play URL `https://whatupapps.com/PhingPhong` (static files in `public/PhingPhong/`)
+- **Snake 3D** — featured + carousel — play URL `https://whatupapps.com/Snake3D` (static files in `public/Snake3D/`)

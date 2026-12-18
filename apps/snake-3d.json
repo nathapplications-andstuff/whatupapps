@@ -1,0 +1,23 @@
+{
+  "slug": "snake-3d",
+  "title": "Snake 3D",
+  "tagline": "No account, just play — full 3D free flight.",
+  "description": "Classic snake in free-flight 3D. Tilt your phone, swipe for 90° turns, or use WASD to steer through a cube arena, eat cubes, and grow. Drag to look, pinch to zoom, local leaderboard on device. Self-contained HTML on GitHub Pages.",
+  "status": "live",
+  "urls": {
+    "play": "https://whatupapps.com/Snake3D"
+  },
+  "media": {
+    "capsule": "/media/snake-3d/capsule.png",
+    "hero": "/media/snake-3d/hero.png",
+    "logo": "/media/snake-3d/logo.svg",
+    "screenshots": [
+      "/media/snake-3d/shot-1.png",
+      "/media/snake-3d/shot-2.png"
+    ]
+  },
+  "tags": ["arcade", "3d"],
+  "featured": true,
+  "carouselOrder": 5,
+  "releasedAt": "2026-12-18"
+}

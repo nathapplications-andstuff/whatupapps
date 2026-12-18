@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Snake 3D">
+  <rect width="64" height="64" rx="12" fill="#10160b"/>
+  <rect x="8" y="8" width="48" height="48" rx="4" fill="none" stroke="#3a5a24" stroke-width="2"/>
+  <rect x="14" y="28" width="10" height="10" rx="1.5" fill="#7cbe46"/>
+  <rect x="24" y="28" width="10" height="10" rx="1.5" fill="#7cbe46"/>
+  <rect x="34" y="28" width="10" height="10" rx="1.5" fill="#a6dd63"/>
+  <rect x="34" y="18" width="10" height="10" rx="1.5" fill="#a6dd63"/>
+  <circle cx="41" cy="21" r="1.6" fill="#10160b"/>
+  <rect x="40" y="40" width="8" height="8" rx="1.5" fill="#ffe9a8" stroke="#111" stroke-width="1"/>
+</svg>
