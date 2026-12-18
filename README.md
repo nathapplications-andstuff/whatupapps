@@ -109,6 +109,21 @@ Self-contained canvas Snake in free-flight 3D ships from [`public/Snake3D/`](pub
 
 Store art under [`public/media/snake-3d/`](public/media/snake-3d/).
 
+## Store Back control (required on hosted apps)
+
+Every app hosted under this Pages site must include the shared **← Store** control so players can return to the catalog home (`https://whatupapps.com/`, or `/whatupapps/` on the github.io URL).
+
+1. Keep using the shared script: [`public/shared/store-back.js`](public/shared/store-back.js).
+2. In the app entry `index.html` (and any other top-level play HTML), add:
+
+```html
+<script src="../shared/store-back.js" defer></script>
+```
+
+(Use `../../shared/store-back.js` from one nesting level deeper, e.g. `SlipThisPunch/app/`.)
+
+Do **not** invent placeholder apps; only real hosted paths get this control.
+
 ## Add an app to the catalog
 
 
@@ -117,7 +132,8 @@ Store art under [`public/media/snake-3d/`](public/media/snake-3d/).
 3. Drop capsule/hero/screenshot media under `public/media/<slug>/`.
 4. Set `urls.play` to the live path or absolute URL (example: `https://whatupapps.com/BouncyRail` or `/BouncyRail`).
 5. Set `featured` / `carouselOrder` if it should appear in the hero carousel.
-6. Run `npm test` and `npm run build`, then push to `main`/`master` (Pages redeploys the store).
+6. Include the [Store Back control](#store-back-control-required-on-hosted-apps) on the hosted entry HTML.
+7. Run `npm test` and `npm run build`, then push to `main`/`master` (Pages redeploys the store).
 
 Catalog fields (minimum): `slug`, `title`, `tagline`, `description`, `status` (`live` | `coming-soon` | `hidden`), `urls.play`, `media`, `tags`, `featured`, `carouselOrder`, `releasedAt`.
 

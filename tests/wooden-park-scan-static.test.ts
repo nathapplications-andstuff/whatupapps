@@ -21,7 +21,12 @@ describe('Wooden park scan static publish', () => {
     expect(html).toContain('id="geo"')
     expect(html).toContain('data:image/jpeg;base64,')
     expect(html).toContain('cdn.jsdelivr.net/npm/three@0.147.0')
-    expect(html).not.toMatch(/src=["'](?!https?:)[^"']+\.(js|glb|gltf|png|jpg)["']/)
+    // Shared store Back script is the only allowed local asset reference.
+    expect(html).toContain('src="../shared/store-back.js"')
+    const localAssets = [
+      ...html.matchAll(/src=["'](?!https?:)([^"']+\.(?:js|glb|gltf|png|jpg))["']/g),
+    ].map((m) => m[1])
+    expect(localAssets).toEqual(['../shared/store-back.js'])
   })
 
   it('catalog play URL points at /WoodenParkScan', () => {
