@@ -1,0 +1,23 @@
+{
+  "slug": "la-note-voyageuse",
+  "title": "La Note voyageuse",
+  "tagline": "A music theory journey across a full score.",
+  "description": "Pixel-art music theory adventure. Play as a quarter note travelling eight measures, learning how music is written, counted, and built. Finish lessons and a studio round, place notes on empty staves, then take the final exam for a game certificate. French and English. Self-contained HTML on GitHub Pages.",
+  "status": "live",
+  "urls": {
+    "play": "https://whatupapps.com/LaNoteVoyageuse"
+  },
+  "media": {
+    "capsule": "/media/la-note-voyageuse/capsule.png",
+    "hero": "/media/la-note-voyageuse/hero.png",
+    "logo": "/media/la-note-voyageuse/logo.svg",
+    "screenshots": [
+      "/media/la-note-voyageuse/shot-1.png",
+      "/media/la-note-voyageuse/shot-2.png"
+    ]
+  },
+  "tags": ["education", "pixel", "music"],
+  "featured": true,
+  "carouselOrder": 8,
+  "releasedAt": "2026-12-20"
+}

@@ -97,5 +97,21 @@ describe('store listing media', () => {
     expect(listing.media.hero).toBe('/media/snake-3d/hero.png')
     expect(listing.media.logo).toBe('/media/snake-3d/logo.svg')
   })
+
+  it('ships Les Agrognomes, Électron, and La Note voyageuse media from title screenshots', () => {
+    for (const slug of ['agrognomes', 'electron', 'la-note-voyageuse']) {
+      const dir = join(root, 'public', 'media', slug)
+      for (const file of ['capsule.png', 'hero.png', 'shot-1.png', 'shot-2.png', 'logo.svg']) {
+        expect(existsSync(join(dir, file)), `${slug}/${file}`).toBe(true)
+      }
+      const listing = JSON.parse(
+        readFileSync(join(root, 'apps', `${slug}.json`), 'utf8'),
+      ) as { media: { capsule: string; hero: string; logo?: string } }
+      expect(listing.media.capsule).toBe(`/media/${slug}/capsule.png`)
+      expect(listing.media.hero).toBe(`/media/${slug}/hero.png`)
+      expect(listing.media.logo).toBe(`/media/${slug}/logo.svg`)
+    }
+  })
 })
+
 
