@@ -109,6 +109,39 @@ Self-contained canvas Snake in free-flight 3D ships from [`public/Snake3D/`](pub
 
 Store art under [`public/media/snake-3d/`](public/media/snake-3d/).
 
+### Les Agrognomes on Pages
+
+Self-contained pixel agronomy adventure ships from [`public/Agrognomes/`](public/Agrognomes/) → **`/Agrognomes/`**.
+
+| URL | Notes |
+|-----|--------|
+| https://nathapplications-andstuff.github.io/whatupapps/Agrognomes/ | Live once this branch is on `master` |
+| https://whatupapps.com/Agrognomes/ | Same path after DNS points at Pages |
+
+Store art under [`public/media/agrognomes/`](public/media/agrognomes/).
+
+### Électron · Cyberdéfense on Pages
+
+Self-contained pixel cyber defence adventure ships from [`public/Electron/`](public/Electron/) → **`/Electron/`**.
+
+| URL | Notes |
+|-----|--------|
+| https://nathapplications-andstuff.github.io/whatupapps/Electron/ | Live once this branch is on `master` |
+| https://whatupapps.com/Electron/ | Same path after DNS points at Pages |
+
+Store art under [`public/media/electron/`](public/media/electron/).
+
+### La Note voyageuse on Pages
+
+Self-contained pixel music theory adventure ships from [`public/LaNoteVoyageuse/`](public/LaNoteVoyageuse/) → **`/LaNoteVoyageuse/`**. The upload filename was `music.html`; the live path uses the in-app title.
+
+| URL | Notes |
+|-----|--------|
+| https://nathapplications-andstuff.github.io/whatupapps/LaNoteVoyageuse/ | Live once this branch is on `master` |
+| https://whatupapps.com/LaNoteVoyageuse/ | Same path after DNS points at Pages |
+
+Store art under [`public/media/la-note-voyageuse/`](public/media/la-note-voyageuse/).
+
 ## Store Back control (required on hosted apps)
 
 Every app hosted under this Pages site must include the shared **← Store** control so players can return to the catalog home (`https://whatupapps.com/`, or `/whatupapps/` on the github.io URL).
@@ -154,3 +187,6 @@ List **only real apps you own**. Never invent placeholder / “coming soon” ti
 - **Wooden park scan** — featured + carousel — play URL `https://whatupapps.com/WoodenParkScan` (static files in `public/WoodenParkScan/`)
 - **PhingPhong** — featured + carousel — play URL `https://whatupapps.com/PhingPhong` (static files in `public/PhingPhong/`)
 - **Snake 3D** — featured + carousel — play URL `https://whatupapps.com/Snake3D` (static files in `public/Snake3D/`)
+- **Les Agrognomes** — featured + carousel — play URL `https://whatupapps.com/Agrognomes` (static files in `public/Agrognomes/`)
+- **Électron · Cyberdéfense** — featured + carousel — play URL `https://whatupapps.com/Electron` (static files in `public/Electron/`)
+- **La Note voyageuse** — featured + carousel — play URL `https://whatupapps.com/LaNoteVoyageuse` (static files in `public/LaNoteVoyageuse/`)

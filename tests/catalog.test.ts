@@ -116,6 +116,45 @@ describe('loadCatalog', () => {
     expect(snake?.media.logo).toMatch(/logo\.svg$/)
   })
 
+  it('loads Les Agrognomes as featured live carousel app', () => {
+    const apps = loadCatalog()
+    const agro = findAppBySlug(apps, 'agrognomes')
+    expect(agro).toBeDefined()
+    expect(agro?.title).toBe('Les Agrognomes')
+    expect(agro?.tagline).toMatch(/agronomy/i)
+    expect(agro?.status).toBe('live')
+    expect(agro?.featured).toBe(true)
+    expect(agro?.urls.play).toMatch(/Agrognomes/)
+    expect(agro?.media.capsule).toMatch(/\.png$/)
+    expect(agro?.media.logo).toMatch(/logo\.svg$/)
+  })
+
+  it('loads Électron · Cyberdéfense as featured live carousel app', () => {
+    const apps = loadCatalog()
+    const electron = findAppBySlug(apps, 'electron')
+    expect(electron).toBeDefined()
+    expect(electron?.title).toBe('Électron · Cyberdéfense')
+    expect(electron?.tagline).toMatch(/cyber defence/i)
+    expect(electron?.status).toBe('live')
+    expect(electron?.featured).toBe(true)
+    expect(electron?.urls.play).toMatch(/Electron/)
+    expect(electron?.media.capsule).toMatch(/\.png$/)
+    expect(electron?.media.logo).toMatch(/logo\.svg$/)
+  })
+
+  it('loads La Note voyageuse as featured live carousel app', () => {
+    const apps = loadCatalog()
+    const note = findAppBySlug(apps, 'la-note-voyageuse')
+    expect(note).toBeDefined()
+    expect(note?.title).toBe('La Note voyageuse')
+    expect(note?.tagline).toMatch(/music theory/i)
+    expect(note?.status).toBe('live')
+    expect(note?.featured).toBe(true)
+    expect(note?.urls.play).toMatch(/LaNoteVoyageuse/)
+    expect(note?.media.capsule).toMatch(/\.png$/)
+    expect(note?.media.logo).toMatch(/logo\.svg$/)
+  })
+
   it('carousel lists only real owned apps (no invented placeholders)', () => {
     const apps = loadCatalog()
     const carousel = getCarouselApps(apps)
@@ -125,6 +164,9 @@ describe('loadCatalog', () => {
       'wooden-park-scan',
       'phing-phong',
       'snake-3d',
+      'agrognomes',
+      'electron',
+      'la-note-voyageuse',
     ])
     expect(findAppBySlug(apps, 'pulse-lane')).toBeUndefined()
     expect(findAppBySlug(apps, 'sky-dock')).toBeUndefined()
