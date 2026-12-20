@@ -1,4 +1,4 @@
-/* Bounce pose and the black rider mark used on the main page. */
+/* Bounce pose and the rider photo painted onto the main-page rail. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;

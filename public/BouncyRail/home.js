@@ -71,7 +71,7 @@
   function refreshRider() {
     if (!riderTex || !rider) return;
     const canvas = riderTex.image;
-    const blackout = defaultRider || $("blackout").checked;
+    const blackout = $("blackout").checked;
     if (photo) {
       const iw = photo.naturalWidth || photo.width;
       const ih = photo.naturalHeight || photo.height;
@@ -340,11 +340,8 @@
     if (photoUrl && photoUrl !== url) URL.revokeObjectURL(photoUrl);
     photoUrl = url.indexOf("blob:") === 0 ? url : "";
     defaultRider = url === SAMPLE_RIDER;
-    const box = $("blackout");
-    box.checked = defaultRider;
-    box.disabled = defaultRider;
     refreshRider();
-    if (defaultRider) setStatus("The default rider is on the rail, blacked out.");
+    if (defaultRider) setStatus("The default rider is on the rail.");
     else if (crossFailed) setStatus(label + " is on the rail. If Create GIF fails, download the photo and use Upload a photo.");
     else setStatus(label + " is on the rail.");
   }
