@@ -1,4 +1,4 @@
-/* Bounce pose and the rider photo painted onto the main-page rail. */
+/* Bounce pose and the black rider silhouette painted onto the main-page rail. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -23,16 +23,10 @@
     return data;
   }
 
-  /* Near-white and near-black become clear. Everything else becomes solid black. */
+  /* Keep knocked-out pixels clear. Paint every remaining rider pixel solid black. */
   function blackOutPixels(data) {
     for (let i = 0; i < data.length; i += 4) {
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      const a = data[i + 3];
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      if (a < 16 || max < 28 || min > 235) data[i + 3] = 0;
+      if (data[i + 3] < 16) data[i + 3] = 0;
       else {
         data[i] = 0;
         data[i + 1] = 0;
