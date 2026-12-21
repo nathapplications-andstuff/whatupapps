@@ -98,8 +98,9 @@ describe('store listing media', () => {
     expect(listing.media.logo).toBe('/media/snake-3d/logo.svg')
   })
 
-  it('ships Les Agrognomes, Électron, and La Note voyageuse media from title screenshots', () => {
-    for (const slug of ['agrognomes', 'electron', 'la-note-voyageuse']) {
+  it('ships Électron and La Note voyageuse media from title screenshots', () => {
+    expect(existsSync(join(root, 'public', 'media', 'agrognomes'))).toBe(false)
+    for (const slug of ['electron', 'la-note-voyageuse']) {
       const dir = join(root, 'public', 'media', slug)
       for (const file of ['capsule.png', 'hero.png', 'shot-1.png', 'shot-2.png', 'logo.svg']) {
         expect(existsSync(join(dir, file)), `${slug}/${file}`).toBe(true)

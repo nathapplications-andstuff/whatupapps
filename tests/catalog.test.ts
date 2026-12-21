@@ -116,17 +116,14 @@ describe('loadCatalog', () => {
     expect(snake?.media.logo).toMatch(/logo\.svg$/)
   })
 
-  it('loads Les Agrognomes as featured live carousel app', () => {
+  it('does not list Les Agrognomes in the catalog', () => {
     const apps = loadCatalog()
-    const agro = findAppBySlug(apps, 'agrognomes')
-    expect(agro).toBeDefined()
-    expect(agro?.title).toBe('Les Agrognomes')
-    expect(agro?.tagline).toMatch(/agronomy/i)
-    expect(agro?.status).toBe('live')
-    expect(agro?.featured).toBe(true)
-    expect(agro?.urls.play).toMatch(/Agrognomes/)
-    expect(agro?.media.capsule).toMatch(/\.png$/)
-    expect(agro?.media.logo).toMatch(/logo\.svg$/)
+    expect(findAppBySlug(apps, 'agrognomes')).toBeUndefined()
+    for (const app of apps) {
+      expect(app.title).not.toMatch(/Agrognome/i)
+      expect(app.slug).not.toMatch(/agrognome/i)
+      expect(app.urls.play).not.toMatch(/Agrognomes/i)
+    }
   })
 
   it('loads Électron · Cyberdéfense as featured live carousel app', () => {
@@ -164,7 +161,6 @@ describe('loadCatalog', () => {
       'wooden-park-scan',
       'phing-phong',
       'snake-3d',
-      'agrognomes',
       'electron',
       'la-note-voyageuse',
     ])
