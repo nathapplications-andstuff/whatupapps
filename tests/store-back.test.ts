@@ -11,7 +11,6 @@ const hostedEntries: { path: string; scriptSrc: string }[] = [
   { path: join('public', 'WoodenParkScan', 'index.html'), scriptSrc: '../shared/store-back.js' },
   { path: join('public', 'PhingPhong', 'index.html'), scriptSrc: '../shared/store-back.js' },
   { path: join('public', 'Snake3D', 'index.html'), scriptSrc: '../shared/store-back.js' },
-  { path: join('public', 'Agrognomes', 'index.html'), scriptSrc: '../shared/store-back.js' },
   { path: join('public', 'Electron', 'index.html'), scriptSrc: '../shared/store-back.js' },
   { path: join('public', 'LaNoteVoyageuse', 'index.html'), scriptSrc: '../shared/store-back.js' },
   { path: join('public', 'SlipThisPunch', 'index.html'), scriptSrc: '../shared/store-back.js' },

@@ -6,14 +6,6 @@ const root = process.cwd()
 
 const apps = [
   {
-    path: 'Agrognomes',
-    slug: 'agrognomes',
-    title: 'Les Agrognomes',
-    marker: 'LES AGROGNOMES',
-    carouselOrder: 6,
-    play: /Agrognomes/,
-  },
-  {
     path: 'Electron',
     slug: 'electron',
     title: 'Électron · Cyberdéfense',
@@ -31,7 +23,14 @@ const apps = [
   },
 ] as const
 
-describe('Agrognomes, Electron, and La Note voyageuse static publish', () => {
+describe('Electron and La Note voyageuse static publish', () => {
+  it('does not ship Les Agrognomes static files or catalog entry', () => {
+    expect(existsSync(join(root, 'public', 'Agrognomes'))).toBe(false)
+    expect(existsSync(join(root, 'public', 'Agrognomes', 'index.html'))).toBe(false)
+    expect(existsSync(join(root, 'apps', 'agrognomes.json'))).toBe(false)
+    expect(existsSync(join(root, 'public', 'media', 'agrognomes'))).toBe(false)
+  })
+
   for (const app of apps) {
     it(`ships public/${app.path}/index.html with the real title and Store Back`, () => {
       const indexPath = join(root, 'public', app.path, 'index.html')
