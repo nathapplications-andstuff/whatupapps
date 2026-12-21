@@ -116,40 +116,16 @@ describe('loadCatalog', () => {
     expect(snake?.media.logo).toMatch(/logo\.svg$/)
   })
 
-  it('does not list Les Agrognomes in the catalog', () => {
+  it('does not list Les Agrognomes, Électron, or La Note voyageuse', () => {
     const apps = loadCatalog()
     expect(findAppBySlug(apps, 'agrognomes')).toBeUndefined()
+    expect(findAppBySlug(apps, 'electron')).toBeUndefined()
+    expect(findAppBySlug(apps, 'la-note-voyageuse')).toBeUndefined()
     for (const app of apps) {
-      expect(app.title).not.toMatch(/Agrognome/i)
-      expect(app.slug).not.toMatch(/agrognome/i)
-      expect(app.urls.play).not.toMatch(/Agrognomes/i)
+      expect(app.title).not.toMatch(/Agrognome|Électron|Electron|Cyberdéfense|La Note voyageuse/i)
+      expect(app.slug).not.toMatch(/agrognome|electron|la-note-voyageuse/i)
+      expect(app.urls.play).not.toMatch(/Agrognomes|\/Electron|LaNoteVoyageuse/i)
     }
-  })
-
-  it('loads Électron · Cyberdéfense as featured live carousel app', () => {
-    const apps = loadCatalog()
-    const electron = findAppBySlug(apps, 'electron')
-    expect(electron).toBeDefined()
-    expect(electron?.title).toBe('Électron · Cyberdéfense')
-    expect(electron?.tagline).toMatch(/cyber defence/i)
-    expect(electron?.status).toBe('live')
-    expect(electron?.featured).toBe(true)
-    expect(electron?.urls.play).toMatch(/Electron/)
-    expect(electron?.media.capsule).toMatch(/\.png$/)
-    expect(electron?.media.logo).toMatch(/logo\.svg$/)
-  })
-
-  it('loads La Note voyageuse as featured live carousel app', () => {
-    const apps = loadCatalog()
-    const note = findAppBySlug(apps, 'la-note-voyageuse')
-    expect(note).toBeDefined()
-    expect(note?.title).toBe('La Note voyageuse')
-    expect(note?.tagline).toMatch(/music theory/i)
-    expect(note?.status).toBe('live')
-    expect(note?.featured).toBe(true)
-    expect(note?.urls.play).toMatch(/LaNoteVoyageuse/)
-    expect(note?.media.capsule).toMatch(/\.png$/)
-    expect(note?.media.logo).toMatch(/logo\.svg$/)
   })
 
   it('carousel lists only real owned apps (no invented placeholders)', () => {
@@ -161,8 +137,6 @@ describe('loadCatalog', () => {
       'wooden-park-scan',
       'phing-phong',
       'snake-3d',
-      'electron',
-      'la-note-voyageuse',
     ])
     expect(findAppBySlug(apps, 'pulse-lane')).toBeUndefined()
     expect(findAppBySlug(apps, 'sky-dock')).toBeUndefined()
